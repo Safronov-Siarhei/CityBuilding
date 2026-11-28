@@ -74,6 +74,7 @@ namespace CityBuilder.PlayGames
                     page.playerRank = data.PlayerScore.rank;
                     page.playerScore = Math.Max(own, data.PlayerScore.value);
                 }
+                InvasionPrizes.Remember(page);   // the last known place: its prize once the period is over
                 var scores = data.Scores ?? Array.Empty<IScore>();
                 if (scores.Length == 0)
                 {
@@ -104,7 +105,11 @@ namespace CityBuilder.PlayGames
         {
             var games = PlayGamesPlatform.Instance;
             if (score <= 0 || !games.IsAuthenticated()) return;
-            games.ReportScore(score, IdOf(period), ok => Debug.Log($"PlayGamesRating: {period} score {score} sent = {ok}"));
+            games.ReportScore(score, IdOf(period), ok =>
+            {
+                Debug.Log($"PlayGamesRating: {period} score {score} sent = {ok}");
+                if (ok) Load(period, 1, null);   // the new place, remembered for the period's prize
+            });
         }
     }
 }

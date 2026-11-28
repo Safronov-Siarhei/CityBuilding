@@ -113,6 +113,20 @@ namespace CityBuilder.Invasion
             }
             return config.InvasionRatingOthersPrize(week);
         }
+
+        /// <summary>The «best N%» tier a place falls in (0: places 1-3, the rest, or the board's size not known).</summary>
+        public static float TierPercent(InvasionRecords.Period period, int rank, long total)
+        {
+            var config = BalanceConfig.Instance;
+            if (config == null || rank <= 0 || total <= 0) return 0f;
+            var week = period == InvasionRecords.Period.Week;
+            if (rank <= config.InvasionRatingPlacePrize(week).Length) return 0f;
+            var pct = config.InvasionRatingPercent(week);
+            var prize = config.InvasionRatingPercentPrize(week);
+            for (var i = 0; i < pct.Length && i < prize.Length; i++)
+                if (rank <= Math.Ceiling(total * pct[i] / 100.0)) return pct[i];
+            return 0f;
+        }
     }
 
     /// <summary>The device alone: the player's own points for the period, no board, no place.</summary>

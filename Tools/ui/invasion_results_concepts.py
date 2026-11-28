@@ -230,6 +230,8 @@ def seal(img, cx, cy, top, big):
     d.polygon([(x + 5, y + 8) for x, y in pts], fill=(0, 0, 0, 90))
     d.polygon(pts, fill=(176, 36, 40), outline=(90, 14, 16))
     d.ellipse((cx - r + 18, cy - r + 18, cx + r - 18, cy + r - 18), outline=(230, 120, 110), width=3)
+    if top is None:
+        return
     d.text((cx, cy - 26), top, font=k.font(26, 'Rubik-Bold.ttf'), fill=(255, 230, 210), anchor='mm')
     d.text((cx, cy + 16), big, font=k.font(52), fill=(255, 246, 230), anchor='mm', stroke_width=2, stroke_fill=(90, 14, 16))
 
@@ -471,9 +473,63 @@ def concept_c2(week=False):
     return k.caption(img, 'C v2 «Сундук»: ' + ('неделя, 2-е место: корона над сундуком, золотая печать «место 2»' if week else
                                                  'день, 37-е место: сундук с кристаллами и монетами, печать «лучшие 5%», кристаллы летят к награде'))
 
+# ================================================================ the game's pieces of the APPROVED first C (2026-11-28)
+GAME = R + 'Assets/_Project/UI/InvasionResults/'
+C_SEAL = (W / 2 + 250, 500)
+C_PLAQUE = (W / 2 - 360, 715, W / 2 + 360, 800)
+C_REWARD = (W / 2 - 150, 807, W / 2 + 150, 903)
+C_CLAIM = (W / 2, 950, 440)
+
+
+def game_pieces_c():
+    """Window (frame, field, King, Queen, chest), Band, Seal, Plaque, RewardPlaque, ClaimButton + layout.json for
+    SetupProject.BuildInvasionResultsWindow; every word and number is the game's."""
+    import json
+    win = k.window(k.field(k.IX1 - k.IX0, k.IY1 - k.IY0, (236, 150, 60), (130, 50, 20), field_icons(), 41))
+    win = k.figure(win, 'King', 640, 300)
+    win = k.figure(win, 'Queen', 600, 1630)
+    chest(win, W / 2, 700, 360)
+    band = k.ribbon(k.layer(), None, k.RED_RIB)
+    sl = k.layer()
+    seal(sl, C_SEAL[0], C_SEAL[1], None, None)
+    plaque = k.layer()
+    ImageDraw.Draw(plaque).rounded_rectangle(C_PLAQUE, 26, fill=(247, 232, 196), outline=(150, 96, 52), width=4)
+    reward = k.layer()
+    ImageDraw.Draw(reward).rounded_rectangle(C_REWARD, 26, fill=(232, 212, 166), outline=(176, 140, 80), width=4)
+    btn = k.layer()
+    k.button(btn, C_CLAIM[0], C_CLAIM[1], C_CLAIM[2], None, 'green')
+    rx0, rx1, ry0, ry1 = 455, 1465, k.Y0 - 82, k.IY0 + 66
+    sx, sy = C_SEAL
+    cx = W / 2
+    texts = {
+        'Title': (rx0 + 40, ry0 + 24, rx1 - 40, ry1 - 10),
+        'SealTop': (sx - 70, sy - 46, sx + 70, sy - 8),
+        'SealBig': (sx - 76, sy - 14, sx + 76, sy + 46),
+        'Line1': (C_PLAQUE[0] + 20, 722, C_PLAQUE[2] - 20, 764),
+        'Line2': (C_PLAQUE[0] + 20, 764, C_PLAQUE[2] - 20, 794),
+        'Reward': (C_REWARD[0] + 20, C_REWARD[1] + 6, cx + 40, C_REWARD[3] - 6),
+        'RewardIcon': (cx + 50, C_REWARD[1] + 16, cx + 120, C_REWARD[3] - 16),
+        'ClaimLabel': (cx - C_CLAIM[2] / 2 + 24, C_CLAIM[1] - 46, cx + C_CLAIM[2] / 2 - 24, C_CLAIM[1] + 50),
+    }
+    os.makedirs(GAME, exist_ok=True)
+    layout = {'reference': [W, H], 'frame': [k.X0, k.Y0, k.X1, k.Y1], 'pieces': [], 'texts': []}
+    for name, lay in (('Window', win), ('Band', band), ('Seal', sl), ('Plaque', plaque), ('RewardPlaque', reward), ('ClaimButton', btn)):
+        bb = lay.getbbox()
+        lay.crop(bb).save(GAME + name + '.png', optimize=True)
+        layout['pieces'].append({'name': name, 'rect': list(bb)})
+    for name, rect in texts.items():
+        layout['texts'].append({'name': name, 'rect': [round(v) for v in rect]})
+    with open(GAME + 'layout.json', 'w', encoding='utf-8') as f:
+        json.dump(layout, f, indent=1)
+    print(GAME + 'layout.json')
+
+
 if __name__ == '__main__':
     shots = []
     import sys
+    if 'game' in sys.argv:
+        game_pieces_c()
+        sys.exit(0)
     if 'c2' in sys.argv:
         for name, week in (('C2_Day', False), ('C2_Week', True)):
             img = concept_c2(week).convert('RGB')

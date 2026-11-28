@@ -288,3 +288,19 @@ icon (sun = day, calendar «7» = week); the top 3 get a crown over the chest. W
 C v2 REJECTED by the user («эти два не нравится, первый лучше, оставь его», 2026-11-28): the «Итоги» window is the FIRST
 C (`Design/ui/InvasionResults_C.png`: centred chest with light, wax seal «лучшие N%», King + Queen, «Ты N-й из M
 защитников» plaque, «+N», «Забрать»). The C2 pictures stay only as a record of what was turned down.
+
+**«Награда дня!» window + prize delivery IN THE CODE 2026-11-28 (the user: «Да, строй»; NOT COMPILED, not seen):**
+- Art: `python Tools/ui/invasion_results_concepts.py game` → `Assets/_Project/UI/InvasionResults/` (Window, Band, Seal,
+  Plaque, RewardPlaque, ClaimButton + layout.json; `UiTextureImport.InvasionResultsFolder`). The .meta files appear at
+  the next setup -- commit them then.
+- `Invasion/InvasionPrizes.cs`: the last known place per period kind in Prefs `invasion.prize.{day|week}`
+  («endTicks|rank|total|score», travels with the cloud save); `Remember(page)` from every online board read with a
+  place (`PlayGamesRating.Load`; after each sent score a 1-row read refreshes it); an over, unclaimed record is never
+  overwritten; `Pending` = the first over period with a prize (day before week; a 0 prize is dropped); `Claim` → crystals.
+- `UI/InvasionResultsWindow.cs` (built by `SetupProject.BuildInvasionResultsWindow` on the MainMenu canvas): opens
+  itself after 1 s of calm (no loading, ModalGate, SimpleDialog, rate-us, daily bonus) and blocks ModalGate while open,
+  so the daily bonus waits for it. Seal: «лучшие N%» (`InvasionRating.TierPercent`) or «место N» for places 1-3.
+  Texts `#results_*` («Тексты: интерфейс и меню» rows 350-360).
+- Photo: `UiPhotos.InvasionResults` (run.ps1 -Steps settingsshot → RunLogs/ui/invasion_results_day/_week.png).
+- Traps: the place is the LAST one read before the reset (a player who never opens the game near the end gets the
+  place from their last read); Google's count is approximate.

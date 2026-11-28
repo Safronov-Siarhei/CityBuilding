@@ -100,6 +100,28 @@ namespace CityBuilder.EditorTools
             Shoot(Shop.AdConsent.Show(true), "consent_settings");
             Shoot(CloudNudge.Show(), "cloud_nudge");
             InvasionSignIn();
+            InvasionResults();
+        }
+
+        /// <summary>The rating's «Награда дня!» window with sample numbers: a «best 5%» day and a 2nd place week.</summary>
+        public static void InvasionResults()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/MainMenu.unity");
+            InvasionResultsWindow window = null;
+            foreach (var w in UnityEngine.Resources.FindObjectsOfTypeAll<InvasionResultsWindow>())
+                if (w.gameObject.scene.IsValid()) window = w;
+            if (window == null)
+            {
+                Debug.LogError("[UiPhotos] no InvasionResultsWindow in the scene");
+                return;
+            }
+            var canvas = window.GetComponentInParent<Canvas>(true).rootCanvas;
+            foreach (var other in Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                if (other.isRootCanvas && other != canvas) other.gameObject.SetActive(false);
+            window.Show(new Invasion.InvasionPrizes.Result { period = Invasion.InvasionRecords.Period.Day, rank = 37, total = 2140, score = 12450, prize = 30 });
+            Shoot(canvas, "invasion_results_day");
+            window.Show(new Invasion.InvasionPrizes.Result { period = Invasion.InvasionRecords.Period.Week, rank = 2, total = 2140, score = 61300, prize = 400 });
+            Shoot(canvas, "invasion_results_week");
         }
 
         /// <summary>The «Доска славы» sign-in banner before the Invasion, over the main menu's canvas.</summary>

@@ -123,6 +123,8 @@ namespace CityBuilder.EditorTools
             BuildFreedomBanner(canvas, SandLayout(), new[] { sandboxFront }, false);
             // «Доска славы»: in front of the Invasion while not signed in to Google Play
             var invasionSignIn = BuildInvasionSignInBanner(canvas);
+            // «Награда дня!»: the rating's results and prize, at the first calm moment after a period is over
+            BuildInvasionResultsWindow(canvas);
 
             UnityEventTools.AddPersistentListener(play.onClick, controller.OpenModes);
             UnityEventTools.AddPersistentListener(offers.onClick, controller.OpenShop);
