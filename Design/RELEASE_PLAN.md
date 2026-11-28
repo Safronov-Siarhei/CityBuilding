@@ -72,7 +72,8 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
 
 ### C. Must-have features before players (C, decisions U)
 - [x] Cloud save of crystals + campaign progress (Play Games Saved Games) -- monetization card «BEFORE RELEASE».
-- [ ] Invasion leaderboards on Play Games (day / week), decided 2026-11-17.
+- [~] Invasion leaderboards on Play Games (day / week), decided 2026-11-17. IN THE CODE 2026-11-28 (PlayGamesRating);
+      U: two boards in Play Console, ids into `Assets/_Project/Resources/play_games_leaderboards.txt`. Prizes by place not given yet.
 - [~] Payments: Google Play Billing via Unity IAP 5.5.1 (`Core/Billing.cs`, IN THE CODE 2026-11-25) behind `Store`; 14
       products (`Design/store/product_ids.txt`). U: payments profile, first AAB, create + activate the products, license
       testers -- `Design/store/PLAY_BILLING_AND_GAMES.md`.
@@ -88,8 +89,8 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
       crystals came back). Data safety updated 2026-11-28 (outside-account sign-in = Да, «Другое»; Personal info → User
       IDs: collected, not shared, not ephemeral, OPTIONAL, purpose App functionality). Before release: PGS properties
       (description, category, icon) + «Опубликовать» in Play Games Services → Публикация.
-- [~] CLOUD SIGN-IN UI (the user, 2026-11-28; part (2) BUILT 2026-11-28 in the new settings «Аккаунт» tab, part (1) the
-      after-purchase warning NOT yet): Google's sign-in window shows once per install, so a player who declined
+- [x] CLOUD SIGN-IN UI (the user, 2026-11-28; part (2) BUILT 2026-11-28 in the new settings «Аккаунт» tab, part (1) the
+      after-purchase warning BUILT 2026-11-28 too: UI/CloudNudge): Google's sign-in window shows once per install, so a player who declined
       has no way back. (1) After a consumable purchase (crystals_*, sale_crystals_*, piggy_*) while NOT signed in to Play
       Games: a window «not signed in -- crystals and progress live only on this phone and are lost on uninstall» with
       «Войти» / «Позже» (not for crystal_mine / sandbox_freedom: Google Play restores those anyway). (2) Main-menu

@@ -116,6 +116,7 @@ namespace CityBuilder.UI
 
         private void ShowPlaces()
         {
+            InvasionRating.SubmitCurrent();   // a run ended offline goes up now
             for (var p = 0; p < bannerPlace.Length; p++)
             {
                 var label = bannerPlace[p];

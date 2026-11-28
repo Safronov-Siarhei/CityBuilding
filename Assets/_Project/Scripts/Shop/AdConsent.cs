@@ -4,7 +4,6 @@ using CityBuilder.UI;
 using Unity.Services.LevelPlay;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 namespace CityBuilder.Shop
 {
@@ -25,7 +24,6 @@ namespace CityBuilder.Shop
         public const string AnswerKey = "settings.ads_consent";
         private const string MenuScene = "MainMenu";
 
-        private static GameObject _window;
         private static bool _menuSeen;
         private static string _country;
 
@@ -81,7 +79,6 @@ namespace CityBuilder.Shop
             PlayerPrefs.SetInt(AnswerKey, consent ? 1 : 0);
             PlayerPrefs.Save();
             Apply();
-            Close();
             Answered?.Invoke();
         }
 
@@ -119,130 +116,25 @@ namespace CityBuilder.Shop
         // ---- the window ---------------------------------------------------------------------
 
         /// <summary>
-        /// Puts the window up. <paramref name="fromSettings"/>: opened by the player (a cross closes it without a change);
-        /// the first question has none -- one of the two answers is needed.
+        /// Puts the window up (SimpleDialog). <paramref name="fromSettings"/>: opened by the player (a cross closes it
+        /// without a change); the first question has none -- one of the two answers is needed. The two answers are the
+        /// same size; the current one (if any) is gold.
         /// </summary>
         public static Canvas Show(bool fromSettings)
         {
-            Close();
-            _window = new GameObject("AdConsent", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            if (Application.isPlaying) UnityEngine.Object.DontDestroyOnLoad(_window);
-            var canvas = _window.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 5000;
-            var scaler = _window.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
-
-            var dim = Child(_window.transform, "Dim", Vector2.zero, Vector2.zero);
-            var dimRect = (RectTransform)dim.transform;
-            dimRect.anchorMin = Vector2.zero;
-            dimRect.anchorMax = Vector2.one;
-            dim.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.72f);
-
-            var card = Child(_window.transform, "Card", Vector2.zero, new Vector2(1160f, 700f));
-            var cardImage = card.AddComponent<Image>();
-            cardImage.sprite = Skin("panel");
-            cardImage.type = Image.Type.Sliced;
-            cardImage.color = UiTheme.Parchment;
-
-            var title = MakeText(card.transform, "Title", "#consent_title", 44, UiTheme.Heavy, new Vector2(0f, 280f), new Vector2(1000f, 70f));
-            title.color = UiTheme.Wood;
-            var body = MakeText(card.transform, "Body", "#consent_body", 27, UiTheme.Regular, new Vector2(0f, 60f), new Vector2(1000f, 340f));
-            body.alignment = TextAnchor.UpperLeft;
-
-            var policy = MakeButton(card.transform, "Policy", "#settings_privacy", new Vector2(0f, -150f), new Vector2(520f, 64f), UiTheme.TabIdle, 24);
-            policy.onClick.AddListener(() =>
-            {
-                var url = Localization.Get("#link_privacy");
-                if (!string.IsNullOrEmpty(url) && url.StartsWith("http")) Application.OpenURL(url);
-            });
-
-            // the two answers, the same size and weight: neither is the «easy» one
             var chosen = Decided ? (Consent ? 1 : 0) : -1;
-            var yes = MakeButton(card.transform, "Yes", "#consent_yes", new Vector2(-250f, -260f), new Vector2(440f, 92f), chosen == 1 ? UiTheme.Gold : UiTheme.Parchment, 32);
-            yes.onClick.AddListener(() => Answer(true));
-            var no = MakeButton(card.transform, "No", "#consent_no", new Vector2(250f, -260f), new Vector2(440f, 92f), chosen == 0 ? UiTheme.Gold : UiTheme.Parchment, 32);
-            no.onClick.AddListener(() => Answer(false));
-
-            if (fromSettings)
-            {
-                var cross = Child(card.transform, "Close", new Vector2(-24f, -24f), new Vector2(84f, 84f));
-                var crossRect = (RectTransform)cross.transform;
-                crossRect.anchorMin = crossRect.anchorMax = new Vector2(1f, 1f);
-                var crossImage = cross.AddComponent<Image>();
-                crossImage.sprite = Skin("round");
-                crossImage.color = UiTheme.Danger;
-                var crossButton = cross.AddComponent<UnityEngine.UI.Button>();
-                crossButton.targetGraphic = crossImage;
-                crossButton.onClick.AddListener(Close);
-                var x = new GameObject("X", typeof(RectTransform), typeof(Text));
-                x.transform.SetParent(cross.transform, false);
-                ((RectTransform)x.transform).sizeDelta = new Vector2(84f, 84f);
-                var xText = x.GetComponent<Text>();
-                xText.font = UiTheme.Heavy;
-                xText.fontSize = 44;
-                xText.text = "×";
-                xText.alignment = TextAnchor.MiddleCenter;
-                xText.color = UiTheme.Parchment;
-            }
-            if (Application.isPlaying) ModalGate.SetBlocked(true);
-            return canvas;
-        }
-
-        private static void Close()
-        {
-            if (_window == null) return;
-            if (Application.isPlaying)
-            {
-                UnityEngine.Object.Destroy(_window);
-                ModalGate.SetBlocked(false);
-            }
-            else UnityEngine.Object.DestroyImmediate(_window);
-            _window = null;
-        }
-
-        private static Sprite Skin(string role) =>
-            UnityEngine.Resources.Load<Sprite>($"MenuSkins/{HudSkin.Classic}/{role}");
-
-        private static GameObject Child(Transform parent, string name, Vector2 at, Vector2 size)
-        {
-            var go = new GameObject(name, typeof(RectTransform));
-            go.transform.SetParent(parent, false);
-            var rect = (RectTransform)go.transform;
-            rect.anchoredPosition = at;
-            rect.sizeDelta = size;
-            return go;
-        }
-
-        private static Text MakeText(Transform parent, string name, string key, int size, Font font, Vector2 at, Vector2 box)
-        {
-            var go = Child(parent, name, at, box);
-            var text = go.AddComponent<Text>();
-            text.font = font;
-            text.fontSize = size;
-            text.color = UiTheme.Ink;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
-            text.raycastTarget = false;
-            text.text = Localization.Get(key);
-            return text;
-        }
-
-        private static UnityEngine.UI.Button MakeButton(Transform parent, string name, string key, Vector2 at, Vector2 size, Color colour, int fontSize)
-        {
-            var go = Child(parent, name, at, size);
-            var image = go.AddComponent<Image>();
-            image.sprite = Skin("button");
-            image.type = Image.Type.Sliced;
-            image.color = colour;
-            var button = go.AddComponent<UnityEngine.UI.Button>();
-            button.targetGraphic = image;
-            var label = MakeText(go.transform, "Label", key, fontSize, UiTheme.Bold, Vector2.zero, size - new Vector2(24f, 12f));
-            label.color = UiTheme.Ink;
-            return button;
+            return SimpleDialog.Show("#consent_title", "#consent_body",
+                new[]
+                {
+                    new SimpleDialog.Choice("#consent_yes", chosen == 1, () => Answer(true)),
+                    new SimpleDialog.Choice("#consent_no", chosen == 0, () => Answer(false)),
+                },
+                new SimpleDialog.Choice("#settings_privacy", false, () =>
+                {
+                    var url = Localization.Get("#link_privacy");
+                    if (!string.IsNullOrEmpty(url) && url.StartsWith("http")) Application.OpenURL(url);
+                }),
+                fromSettings ? () => { } : (Action)null);
         }
     }
 }

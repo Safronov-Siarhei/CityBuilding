@@ -61,3 +61,10 @@ player's own Google account (no server of ours). Backend: `ICloudBackend.LoadFil
 Also `Core/SandboxHistory` (`sandbox.played`, rides in the progress snapshot): a NEW player's first sandbox visit goes
 straight into the start map (no map table: `SandboxScreenController.StartFirstGame`, MainMenuController.ChooseMode); a
 player who played before (the flag back from the cloud, or a save here) gets the table and any map at once.
+
+## Cloud from the settings + the purchase warning (2026-11-28)
+- `CloudSave.Enabled` (`cloud.enabled`, phone key; off = no read/write), `Available`, `SignInNow` (Google's sign-in
+  window on the player's tap via `ICloudBackend.SignInManually`, then the start's read), `Changed` event -- the settings
+  «Аккаунт» tab (hud-and-ui.md). `UI/CloudNudge`: 1.5 s after crystals are granted (not the mine / freedom) while the
+  cloud exists, is on and not signed in -> «Вы не вошли в Google Play Игры» with «Войти через Google Play» / «Позже»
+  (SimpleDialog). Texts #cloud_nudge_* («Тексты: настройки» 74-76).

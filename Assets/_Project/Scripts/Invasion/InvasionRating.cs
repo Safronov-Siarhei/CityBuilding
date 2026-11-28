@@ -71,6 +71,22 @@ namespace CityBuilder.Invasion
             return TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(end, DateTimeKind.Unspecified), Pacific);
         }
 
+        /// <summary>
+        /// Sends the player's day and week points (the sums of the best runs, as the hub shows them) to the boards. A
+        /// board keeps the best score of its period, and the sums only grow inside one, so the newest is always taken.
+        /// </summary>
+        public static void SubmitCurrent()
+        {
+            var counted = BalanceConfig.Instance != null ? BalanceConfig.Instance.InvasionRunsCountedPerDay : 5;
+            var days = InvasionRecords.LoadDays();
+            foreach (var period in new[] { InvasionRecords.Period.Day, InvasionRecords.Period.Week })
+            {
+                long sum = 0;
+                foreach (var run in InvasionRecords.TopRuns(days, DateTime.Now, period, counted)) sum += run;
+                if (sum > 0) Source.Submit(period, sum);
+            }
+        }
+
         /// <summary>The prize for a place (0 if none or the place is not known).</summary>
         public static int PrizeFor(InvasionRecords.Period period, int rank)
         {

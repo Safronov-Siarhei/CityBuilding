@@ -29,6 +29,7 @@ namespace CityBuilder.PlayGames
             if (settings == null || string.IsNullOrEmpty(settings.AppId)) return;
             PlayGamesPlatform.Activate();
             CloudSave.Backend = new PlayGamesCloud();
+            PlayGamesRating.Install();
         }
 
         private static ISavedGameClient Client => PlayGamesPlatform.Instance.SavedGame;

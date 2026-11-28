@@ -98,6 +98,7 @@ namespace CityBuilder.EditorTools
                 if (other.isRootCanvas) other.gameObject.SetActive(false);
             Shoot(Shop.AdConsent.Show(false), "consent_first");
             Shoot(Shop.AdConsent.Show(true), "consent_settings");
+            Shoot(CloudNudge.Show(), "cloud_nudge");
         }
 
         private static void Shoot(Canvas canvas, string name)

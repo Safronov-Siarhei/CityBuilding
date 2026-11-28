@@ -216,6 +216,16 @@ NOT done: the GPGS plugin (a download -- the user's OK), the Play Console boards
 
 **The hall + rating UI APPROVED by the user («утверждаю», 2026-11-17)** after the covering fix. Open for later: the GPGS plugin and boards (the user said «Позже»).
 
+**Play Games boards IN THE CODE 2026-11-28 (the user: «делаем ... 3»; not on a phone):** `PlayGames/PlayGamesRating.cs`
+(IRatingSource, installed by `PlayGamesCloud.Install` when `Resources/play_games_leaderboards.txt` holds the ids: line 1
+«Нашествие: день», line 2 «Нашествие: неделя» -- EMPTY until the user makes the two boards in Play Console → Play Games
+Services → Таблицы лидеров: numeric, larger is better, then «Опубликовать»). Read: TopScores up to 25, Public, the day
+board in its Daily span and the week board in its Weekly span, names by LoadUsers, the player's place from PlayerScore;
+not signed in → the device's own page. Write: `InvasionRating.SubmitCurrent()` (the day's and the week's sums of the best
+runs) after every run (`InvasionScore.Finish`) and when the hub shows places. Trap: the game sums days by the PHONE's
+date, the boards reset on US Pacific time -- a run near midnight may count in a different day (accepted). Rewards by
+place: still not given (the game must read the place before the reset).
+
 ## Playtest 2026-11-17 (BUILT, not seen)
 - The Town Hall's room counts toward the cap in the SANDBOX only (`HousePeople.HallRoomCounts`): in a run it had raised the people.
 - Every workplace of a run fills itself (`ProductionBuilding.AutoStaffed`, not the Lab).

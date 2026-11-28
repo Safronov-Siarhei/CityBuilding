@@ -97,6 +97,7 @@ namespace CityBuilder.Invasion
             foreach (var day in InvasionRecords.LoadDays())
                 foreach (var run in day.runs) best = Math.Max(best, run);
             InvasionRecords.Record(Total, DateTime.Now, BalanceConfig.Instance.InvasionRunsCountedPerDay);
+            InvasionRating.SubmitCurrent();   // the day's and the week's sums to the online boards
             if (Total > best) UI.RateUsDirector.Note("invasion_record", menu: true);
             Core.PiggyTasks.Report(Core.PiggyTasks.InvasionRun);
         }
