@@ -285,3 +285,6 @@ lock, lid thrown back with a gold rim, crystals AND coins glowing inside, spille
 results on a parchment at the right (wax seal «лучшие N%» / gold seal «место N» for 1-3, place big, «из N защитников»,
 points, «+N» gold plaque, «Забрать»), crystals flying from the chest to the plaque; the ribbon carries the leaderboard
 icon (sun = day, calendar «7» = week); the top 3 get a crown over the chest. Waiting for approval.
+C v2 REJECTED by the user («эти два не нравится, первый лучше, оставь его», 2026-11-28): the «Итоги» window is the FIRST
+C (`Design/ui/InvasionResults_C.png`: centred chest with light, wax seal «лучшие N%», King + Queen, «Ты N-й из M
+защитников» plaque, «+N», «Забрать»). The C2 pictures stay only as a record of what was turned down.
