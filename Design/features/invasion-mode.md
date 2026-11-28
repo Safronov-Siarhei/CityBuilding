@@ -279,3 +279,9 @@ B «Пьедестал» (the player's crest with the place over the podium, cry
 run); C «Сундук» (open chest of crystals with light, wax seal «лучшие 5%», King + Queen). One green «Забрать». Waiting
 for the pick. The plan: the game remembers the last known place + total per period; after the period ends, the next
 menu visit shows the window (day and week one after the other on a Sunday).
+«Итоги» C v2 (the user: «улучши вариант С», 2026-11-28): `invasion_results_concepts.py c2` →
+`Design/ui/InvasionResults_C2_Day.png` / `_C2_Week.png`: a bigger chest in 3/4 view (planks, gold bands, iron corners,
+lock, lid thrown back with a gold rim, crystals AND coins glowing inside, spilled on the floor, rays), the King left, the
+results on a parchment at the right (wax seal «лучшие N%» / gold seal «место N» for 1-3, place big, «из N защитников»,
+points, «+N» gold plaque, «Забрать»), crystals flying from the chest to the plaque; the ribbon carries the leaderboard
+icon (sun = day, calendar «7» = week); the top 3 get a crown over the chest. Waiting for approval.

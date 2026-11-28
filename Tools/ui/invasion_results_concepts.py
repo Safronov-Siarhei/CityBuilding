@@ -251,8 +251,236 @@ def concept_c():
     return k.caption(img, 'C «Сундук»: открытый сундук с кристаллами и светом, сургучная печать «лучшие 5%», Король и Королева')
 
 
+# ================================================================ C v2 «Сундук» (the user, 2026-11-28: «улучши вариант С»)
+WOOD, WOOD_D, WOOD_L, IRON, IRON_D = (150, 90, 40), (96, 54, 22), (186, 120, 60), (120, 124, 132), (60, 62, 70)
+GOLD, GOLD_D, GOLD_L = (236, 178, 64), (150, 96, 24), (255, 226, 130)
+
+
+def coin(size):
+    im = Image.new('RGBA', (size, size), 0)
+    d = ImageDraw.Draw(im)
+    d.ellipse((0, 0, size - 1, size - 1), fill=GOLD, outline=GOLD_D, width=max(2, size // 12))
+    d.ellipse((size * 0.22, size * 0.22, size * 0.78, size * 0.78), outline=GOLD_D, width=max(1, size // 18))
+    d.arc((size * 0.12, size * 0.12, size * 0.6, size * 0.6), 180, 260, fill=GOLD_L, width=max(2, size // 12))
+    return im
+
+
+def sparkle(d, x, y, r, colour=(255, 250, 220, 235)):
+    d.polygon([(x, y - r * 2), (x + r * 0.4, y), (x, y + r * 2), (x - r * 0.4, y)], fill=colour)
+    d.polygon([(x - r * 2, y), (x, y + r * 0.4), (x + r * 2, y), (x, y - r * 0.4)], fill=colour)
+
+
+def chest2(img, cx, base, w, glow=(255, 226, 140), crown=False):
+    """A treasure chest in three-quarter view: planks with grain, iron corners with rivets, a gold lock, the lid thrown
+    back with its gold-trimmed inside, a mound of crystals and coins glowing from within."""
+    h = w * 0.5
+    depth = w * 0.16
+    top = base - h
+    x0, x1 = cx - w / 2, cx + w / 2
+    g = k.layer()
+    ImageDraw.Draw(g).ellipse((cx - w * 1.1, top - w * 0.95, cx + w * 1.1, top + w * 0.35), fill=glow + (190,))
+    img.alpha_composite(g.filter(ImageFilter.GaussianBlur(80)))
+    rays = k.layer()
+    rd = ImageDraw.Draw(rays)
+    for i in range(13):
+        a = math.radians(-90 + (i - 6) * 11)
+        wid = 0.035 if i % 2 else 0.055
+        rd.polygon([(cx, top), (cx + math.cos(a - wid) * 1000, top + math.sin(a - wid) * 1000),
+                    (cx + math.cos(a + wid) * 1000, top + math.sin(a + wid) * 1000)], fill=(255, 248, 210, 85 if i % 2 else 55))
+    rays = rays.filter(ImageFilter.GaussianBlur(6))
+    k.clip_to_field(rays)
+    img.alpha_composite(rays)
+    d = ImageDraw.Draw(img)
+    lid_h = h * 0.95
+    lid = [(x0 - 6, top + 4), (x1 + 6, top + 4), (x1 + depth + 18, top - lid_h * 0.55), (x1 + 30, top - lid_h), (x0 - 30, top - lid_h)]
+    d.polygon(lid, fill=WOOD_D, outline=(50, 28, 10))
+    inner = [(x0 + 18, top), (x1 - 18, top), (x1 + 10, top - lid_h * 0.86), (x0 - 10, top - lid_h * 0.86)]
+    d.polygon(inner, fill=(64, 32, 12))
+    d.line(inner + [inner[0]], fill=GOLD, width=7)
+    for t in (0.33, 0.66):
+        ya = top - lid_h * 0.86 * t
+        d.line((x0 + 18 - 28 * t, ya, x1 - 18 + 28 * t, ya), fill=(84, 44, 16), width=3)
+    ig = k.layer()
+    ImageDraw.Draw(ig).ellipse((x0 + 20, top - h * 0.35, x1 - 20, top + h * 0.35), fill=glow + (230,))
+    img.alpha_composite(ig.filter(ImageFilter.GaussianBlur(24)))
+    rnd = random.Random(12)
+    items = []
+    for i in range(30):
+        x = rnd.uniform(x0 + 30, x1 - 30)
+        mound = 1 - ((x - cx) / (w / 2)) ** 2
+        y = top + 10 - mound * h * 0.55 + rnd.uniform(-14, 14)
+        items.append((y, x, 'c' if rnd.random() < 0.72 else 'o'))
+    for y, x, kind in sorted(items):
+        if kind == 'c':
+            c = k.piece(k.ICONS + 'Res_UpgradeCrystal.png', h=rnd.randint(64, 104)).rotate(rnd.uniform(-28, 28), Image.BICUBIC, expand=True)
+        else:
+            c = coin(48).resize((54, 30)) if rnd.random() < 0.5 else coin(rnd.randint(40, 54))
+        img.alpha_composite(c, (round(x - c.width / 2), round(y - c.height * 0.75)))
+    d = ImageDraw.Draw(img)
+    side = [(x1, top), (x1 + depth, top - depth * 0.45), (x1 + depth, base - depth * 0.45), (x1, base)]
+    d.polygon(side, fill=WOOD_D, outline=(50, 28, 10))
+    d.rectangle((x0, top, x1, base), fill=WOOD, outline=(50, 28, 10), width=5)
+    plank = h / 3
+    for j in range(3):
+        y0 = top + plank * j
+        d.line((x0 + 4, y0 + plank - 1, x1 - 4, y0 + plank - 1), fill=WOOD_D, width=4)
+        d.line((x0 + 8, y0 + 8, x1 - 8, y0 + 8), fill=WOOD_L, width=3)
+        for q in range(3):
+            gy = y0 + plank * (0.35 + 0.2 * q)
+            gx = rnd.uniform(x0 + 30, x1 - 160)
+            d.arc((gx, gy - 8, gx + rnd.uniform(80, 150), gy + 8), 200, 340, fill=(126, 74, 30), width=2)
+    for bx in (x0 + w * 0.17, x1 - w * 0.17):
+        d.rectangle((bx - 20, top, bx + 20, base), fill=GOLD, outline=GOLD_D, width=3)
+        d.line((bx - 12, top + 4, bx - 12, base - 4), fill=GOLD_L, width=3)
+    for (ax, ay), (sx, sy) in (((x0, top), (1, 1)), ((x1, top), (-1, 1)), ((x0, base), (1, -1)), ((x1, base), (-1, -1))):
+        d.polygon([(ax, ay), (ax + sx * 56, ay), (ax, ay + sy * 56)], fill=IRON, outline=IRON_D)
+        d.ellipse((ax + sx * 14 - 5, ay + sy * 14 - 5, ax + sx * 14 + 5, ay + sy * 14 + 5), fill=(200, 204, 210), outline=IRON_D)
+    d.rectangle((x0, top - 4, x1, top + 20), fill=GOLD, outline=GOLD_D, width=3)
+    d.line((x0 + 6, top + 4, x1 - 6, top + 4), fill=GOLD_L, width=3)
+    d.rounded_rectangle((cx - 40, top + 6, cx + 40, top + 100), 12, fill=GOLD, outline=GOLD_D, width=4)
+    d.rounded_rectangle((cx - 28, top + 18, cx + 28, top + 88), 8, outline=GOLD_L, width=3)
+    d.ellipse((cx - 10, top + 38, cx + 10, top + 58), fill=(70, 40, 10))
+    d.polygon([(cx - 6, top + 52), (cx + 6, top + 52), (cx + 9, top + 76), (cx - 9, top + 76)], fill=(70, 40, 10))
+    for i in range(9):
+        x = cx + rnd.uniform(-w * 0.75, w * 0.75)
+        if abs(x - cx) < w * 0.2:
+            continue
+        if rnd.random() < 0.55:
+            c = k.piece(k.ICONS + 'Res_UpgradeCrystal.png', h=rnd.randint(44, 62)).rotate(rnd.uniform(-50, 50), Image.BICUBIC, expand=True)
+        else:
+            c = coin(44).resize((52, 26))
+        img.alpha_composite(c, (round(x - c.width / 2), round(base - c.height * 0.55 + rnd.uniform(0, 14))))
+    if crown:
+        cr = crown_shape(170)
+        img.alpha_composite(cr, (round(cx - cr.width / 2), round(top - h * 0.55 - cr.height - 10)))
+    d = ImageDraw.Draw(img)
+    for _ in range(18):
+        a = rnd.uniform(math.pi * 1.05, math.pi * 1.95)
+        rr = rnd.uniform(w * 0.45, w * 0.95)
+        sparkle(d, cx + math.cos(a) * rr, top - h * 0.2 + math.sin(a) * rr * 0.7, rnd.randint(4, 9))
+
+
+def flying_crystals(img, start, end, n=4, lift=160):
+    """Crystals flying from the chest to the reward along an arc, each with a fading trail."""
+    (sx, sy), (ex, ey) = start, end
+    for j in range(n):
+        t = 0.25 + j * 0.18
+        mx = sx + (ex - sx) * t
+        my = sy + (ey - sy) * t - math.sin(math.pi * t) * lift
+        trail = k.layer()
+        td = ImageDraw.Draw(trail)
+        for q in range(8):
+            tt = t - q * 0.02
+            if tt < 0:
+                break
+            qx = sx + (ex - sx) * tt
+            qy = sy + (ey - sy) * tt - math.sin(math.pi * tt) * lift
+            r = 12 - q
+            td.ellipse((qx - r, qy - r, qx + r, qy + r), fill=(255, 236, 255, 150 - q * 17))
+        img.alpha_composite(trail.filter(ImageFilter.GaussianBlur(3)))
+        c = k.piece(k.ICONS + 'Res_UpgradeCrystal.png', h=48 + j * 4).rotate(-20 + j * 12, Image.BICUBIC, expand=True)
+        img.alpha_composite(c, (round(mx - c.width / 2), round(my - c.height / 2)))
+
+
+def wax_seal(img, cx, cy, top, big, wax=(176, 36, 40)):
+    """A wax seal on two ribbon tails."""
+    d = ImageDraw.Draw(img)
+    dark = tuple(round(c * 0.5) for c in wax)
+    for side in (-1, 1):
+        d.polygon([(cx + side * 20, cy + 40), (cx + side * 62, cy + 40), (cx + side * 74, cy + 150), (cx + side * 50, cy + 132),
+                   (cx + side * 30, cy + 156)], fill=(236, 178, 64), outline=(150, 96, 24))
+    r = 96
+    pts = []
+    rnd = random.Random(3)
+    for i in range(30):
+        a = math.pi * 2 * i / 30
+        rr = r + rnd.uniform(-4, 10)
+        pts.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr))
+    d.polygon([(x + 6, y + 10) for x, y in pts], fill=(0, 0, 0, 100))
+    d.polygon(pts, fill=wax, outline=dark)
+    d.ellipse((cx - r + 16, cy - r + 16, cx + r - 16, cy + r - 16), fill=tuple(min(255, round(c * 1.12)) for c in wax), outline=dark, width=4)
+    d.arc((cx - r + 24, cy - r + 24, cx + r - 24, cy + r - 24), 200, 260, fill=(255, 190, 180), width=5)
+    d.text((cx, cy - 28), top, font=k.font(26, 'Rubik-Bold.ttf'), fill=(255, 232, 214), anchor='mm')
+    d.text((cx, cy + 16), big, font=k.font(56), fill=(255, 248, 236), anchor='mm', stroke_width=3, stroke_fill=dark)
+
+
+def scroll(img, cx, cy, w, line1, line2):
+    """A parchment scroll with rolled ends: the place, big, and the board under it."""
+    d = ImageDraw.Draw(img)
+    h = 120
+    d.rounded_rectangle((cx - w / 2 + 6, cy - h / 2 + 12, cx + w / 2 + 6, cy + h / 2 + 12), 18, fill=(0, 0, 0, 90))
+    d.rectangle((cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), fill=(247, 232, 196), outline=(150, 96, 52), width=4)
+    for side in (-1, 1):
+        ex = cx + side * w / 2
+        d.ellipse((ex - 26, cy - h / 2 - 10, ex + 26, cy + h / 2 + 10), fill=(226, 200, 150), outline=(150, 96, 52), width=4)
+        d.ellipse((ex - 10, cy - h / 2 + 6, ex + 10, cy + h / 2 - 6), fill=(200, 168, 112))
+    d.text((cx, cy - 22), line1, font=k.font(46), fill=INK, anchor='mm')
+    d.text((cx, cy + 32), line2, font=k.font(27, 'Rubik-Medium.ttf'), fill=(110, 80, 40), anchor='mm')
+
+
+def big_reward(img, cx, cy, amount):
+    """«+30» with a crystal: a gold plaque."""
+    d = ImageDraw.Draw(img)
+    f = k.font(68)
+    ic = k.piece(k.ICONS + 'Res_UpgradeCrystal.png', h=84)
+    text = '+%d' % amount
+    tw = d.textlength(text, font=f)
+    w = tw + ic.width + 90
+    d.rounded_rectangle((cx - w / 2, cy - 54 + 8, cx + w / 2, cy + 54 + 8), 34, fill=(150, 96, 24))
+    d.rounded_rectangle((cx - w / 2, cy - 54, cx + w / 2, cy + 54), 34, fill=(255, 222, 130), outline=(150, 96, 24), width=5)
+    d.rounded_rectangle((cx - w / 2 + 10, cy - 46, cx + w / 2 - 10, cy - 4), 26, fill=(255, 238, 180))
+    x = cx - w / 2 + 34
+    d.text((x, cy + 4), text, font=f, fill=(92, 52, 8), anchor='lm', stroke_width=3, stroke_fill=(255, 246, 214))
+    img.alpha_composite(ic, (round(x + tw + 16), round(cy - ic.height / 2)))
+
+
+def concept_c2(week=False):
+    if week:
+        top, bottom, rib, glow = (120, 60, 170), (52, 18, 80), k.PURPLE_RIB, (255, 214, 150)
+    else:
+        top, bottom, rib, glow = (240, 150, 60), (130, 46, 20), k.RED_RIB, (255, 226, 140)
+    img = k.backdrop()
+    img = Image.alpha_composite(img, k.window(k.field(k.IX1 - k.IX0, k.IY1 - k.IY0, top, bottom, field_icons(), 43 if week else 41)))
+    img = k.figure(img, 'King', 640, 290)
+    chest_x = 830
+    chest2(img, chest_x, 890, 480, glow, crown=week)
+    # the results on a parchment at the right
+    px0, px1 = 1170, 1790
+    img = k.parchment(img, (px0, 350, px1, 990))
+    img = k.ribbon(img, 'Итоги недели' if week else 'Итоги дня', rib)
+    # the period's badge at the ribbon's left end: the leaderboard icon (sun / calendar «7»)
+    icon = k.piece(R + 'Design/store/' + ('Leaderboard_Week.png' if week else 'Leaderboard_Day.png'), h=150)
+    mask = Image.new('L', icon.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, icon.width - 1, icon.height - 1), 34, fill=255)
+    icon.putalpha(mask)
+    img.alpha_composite(icon, (395, 150))
+    pcx = (px0 + px1) / 2
+    if week:
+        wax_seal(img, pcx, 490, 'место', '2', wax=(200, 150, 30))
+        place, sub, amount = '2-е место!', '61 300 очков за неделю', 400
+    else:
+        wax_seal(img, pcx, 490, 'лучшие', '5%')
+        place, sub, amount = '37-е место', '12 450 очков за день', 30
+    d = ImageDraw.Draw(img)
+    d.text((pcx, 650), place, font=k.font(58), fill=INK, anchor='mm')
+    d.text((pcx, 702), 'из 2 140 защитников', font=k.font(30, 'Rubik-Medium.ttf'), fill=(110, 80, 40), anchor='mm')
+    d.text((pcx, 742), sub, font=k.font(30, 'Rubik-Medium.ttf'), fill=(110, 80, 40), anchor='mm')
+    big_reward(img, pcx, 830, amount)
+    k.button(img, pcx, 930, 380, 'Забрать', 'green')
+    flying_crystals(img, (chest_x + 250, 770), (pcx - 150, 850), lift=40)
+    return k.caption(img, 'C v2 «Сундук»: ' + ('неделя, 2-е место: корона над сундуком, золотая печать «место 2»' if week else
+                                                 'день, 37-е место: сундук с кристаллами и монетами, печать «лучшие 5%», кристаллы летят к награде'))
+
 if __name__ == '__main__':
     shots = []
+    import sys
+    if 'c2' in sys.argv:
+        for name, week in (('C2_Day', False), ('C2_Week', True)):
+            img = concept_c2(week).convert('RGB')
+            img.save(OUT + 'InvasionResults_%s.png' % name, optimize=True)
+            img.resize((960, 540)).save(os.environ.get('TEMP', '.') + '/results_%s.jpg' % name, quality=80)
+            print(OUT + 'InvasionResults_%s.png' % name)
+        sys.exit(0)
     for name, make in (('A', concept_a), ('B', concept_b), ('C', concept_c)):
         img = make().convert('RGB')
         path = OUT + 'InvasionResults_%s.png' % name
