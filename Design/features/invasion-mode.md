@@ -262,3 +262,13 @@ hall / Later = close, back to the modes; Back closes it), `MainMenuController.in
 and «Без рейтинга» are gone. Texts `#invasion_signin_title/body/perk0-2/go/later` («Тексты: настройки» rows 77-83).
 Photo: `UiPhotos.InvasionSignIn` (run.ps1 -Steps settingsshot → RunLogs/ui/invasion_signin.png). Next: setup ×2 (Editor
 code changed), then the photo (a run right after setup photographs with the OLD editor code -- run settingsshot again).
+
+**Rating prizes by SHARE of the board (the user, 2026-11-28: «таблица одна для всех» -- the top places are out of reach
+for most; IN THE CODE, NOT COMPILED):** places 1-3 have their own prizes, then from the 4th place «the best N%» of the
+board (Google's approximate player count, `RatingPage.total` from `LeaderboardScoreData.ApproximateCount`):
+place <= ceil(total * N / 100). Day / week: 1st 100/500, 2nd 50/400, 3rd 60/300 (the user's numbers; day's 2nd < 3rd as
+given -- asked), best 1% 40/150, 5% 30/100, 10% 20/60, 25% 10/40, 50% 5/20, the rest 0/0. Keys «Нашествие: настройки»
+`inv_rating_{day|week}_place_1..3`, `_pct_1..5`, `_pct_prize_1..5`, `_others` (the old _upto/_prize rows replaced);
+`InvasionRating.PrizeFor(period, rank, total)`; the window's rewards column has 8 rows (3 places + 5 shares; text
+`#rating_top_pct` «Лучшие {0}%»); «остальные» shows only if its prize > 0 and there is no 9th row for it yet
+(`invasion_hall_art.py` RATE_TIERS). Still NOT done: GIVING the prizes (how and when -- to decide).

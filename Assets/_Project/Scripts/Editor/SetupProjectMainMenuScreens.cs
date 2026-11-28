@@ -684,9 +684,9 @@ namespace CityBuilder.EditorTools
             // the rewards by place
             HallPiece(w, layout, "RateRewards");
             var rewardsTitle = HallText(w, layout, "RateRewardsTitle", null, 32, cream, wood);
-            var tierWho = new Object[6];
-            var tierPrize = new Object[6];
-            for (var k = 0; k < 6; k++)
+            var tierWho = new Object[8];
+            var tierPrize = new Object[8];
+            for (var k = 0; k < 8; k++)
             {
                 var tier = HallFrame(w, $"Tier{k}");
                 tierWho[k] = HallText(tier, layout, $"RateTier{k}Who", null, 28, cream, wood, align: TextAnchor.MiddleLeft);

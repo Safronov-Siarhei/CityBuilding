@@ -41,6 +41,7 @@ namespace CityBuilder.UI
         [SerializeField] private InvasionHubController hub;
 
         private InvasionRecords.Period _period;
+        private long _total;   // players on the board (the % prizes)
         private readonly List<GameObject> _rows = new List<GameObject>();
         private float _nextTick;
         private int _asked;
@@ -89,30 +90,36 @@ namespace CityBuilder.UI
             timerText.text = string.Format(Localization.Get(_period == InvasionRecords.Period.Week ? "#rating_ends_week" : "#rating_ends_day"), span);
         }
 
+        /// <summary>The prizes: «1 место», «2 место», «3 место», then «Лучшие N%», then «Остальные» if they get anything.</summary>
         private void ShowTiers()
         {
             var config = BalanceConfig.Instance;
             if (config == null) return;
             var week = _period == InvasionRecords.Period.Week;
-            var upTo = config.InvasionRatingUpTo(week);
-            var prize = config.InvasionRatingPrize(week);
-            var from = 1;
-            for (var i = 0; i < tierWho.Length; i++)
+            var place = config.InvasionRatingPlacePrize(week);
+            var pct = config.InvasionRatingPercent(week);
+            var pctPrize = config.InvasionRatingPercentPrize(week);
+            var others = config.InvasionRatingOthersPrize(week);
+            var k = 0;
+            void Tier(string who, int prize)
             {
-                var has = i < upTo.Length && i < prize.Length;
-                if (tierWho[i] != null) tierWho[i].transform.parent.gameObject.SetActive(has);
-                if (!has) continue;
-                var to = upTo[i];
-                tierWho[i].text = to <= 0 ? Localization.Get("#rating_others")
-                    : to == from ? string.Format(Localization.Get("#rating_place_one"), to)
-                    : string.Format(Localization.Get("#rating_places"), from, to);
-                if (i < tierPrize.Length && tierPrize[i] != null) tierPrize[i].text = prize[i].ToString();
-                from = to + 1;
+                if (k >= tierWho.Length || tierWho[k] == null) { k++; return; }
+                tierWho[k].transform.parent.gameObject.SetActive(true);
+                tierWho[k].text = who;
+                if (k < tierPrize.Length && tierPrize[k] != null) tierPrize[k].text = prize.ToString();
+                k++;
             }
+            for (var i = 0; i < place.Length; i++) Tier(string.Format(Localization.Get("#rating_place_one"), i + 1), place[i]);
+            for (var i = 0; i < pct.Length && i < pctPrize.Length; i++)
+                if (pctPrize[i] > 0) Tier(string.Format(Localization.Get("#rating_top_pct"), pct[i]), pctPrize[i]);
+            if (others > 0) Tier(Localization.Get("#rating_others"), others);
+            for (; k < tierWho.Length; k++)
+                if (tierWho[k] != null) tierWho[k].transform.parent.gameObject.SetActive(false);
         }
 
         private void Show(RatingPage page)
         {
+            _total = page.total;
             for (var k = 0; k < podium.Length; k++)
             {
                 var has = k < page.top.Count;
@@ -143,7 +150,7 @@ namespace CityBuilder.UI
             if (you.place != null) you.place.text = page.playerRank > 0 ? page.playerRank.ToString() : "—";
             if (you.name != null) you.name.text = Localization.Get("#invasion_you");
             if (you.points != null) you.points.text = page.playerScore.ToString();
-            var mine = InvasionRating.PrizeFor(_period, page.playerRank);
+            var mine = InvasionRating.PrizeFor(_period, page.playerRank, _total);
             if (you.prizeGroup != null) you.prizeGroup.SetActive(mine > 0);
             if (you.prize != null) you.prize.text = mine.ToString();
         }
@@ -154,7 +161,7 @@ namespace CityBuilder.UI
             if (line.place != null) line.place.text = entry.rank.ToString();
             if (line.name != null) line.name.text = has ? entry.name : "—";
             if (line.points != null) line.points.text = has ? entry.score.ToString() : string.Empty;
-            var prize = InvasionRating.PrizeFor(_period, entry.rank);
+            var prize = InvasionRating.PrizeFor(_period, entry.rank, _total);
             if (line.prizeGroup != null) line.prizeGroup.SetActive(prize > 0);
             if (line.prize != null) line.prize.text = prize.ToString();
         }

@@ -68,6 +68,7 @@ namespace CityBuilder.PlayGames
                     done?.Invoke(page);
                     return;
                 }
+                page.total = (long)Math.Min(data.ApproximateCount, (ulong)long.MaxValue);   // the % tiers of the prizes
                 if (data.PlayerScore != null && data.PlayerScore.rank > 0)
                 {
                     page.playerRank = data.PlayerScore.rank;

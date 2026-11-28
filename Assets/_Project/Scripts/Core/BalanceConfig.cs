@@ -1342,10 +1342,15 @@ namespace CityBuilder.Core
         [SerializeField] private int invasionRunsCountedPerDay = 5;
         // the online rating's rewards by place (the user, 2026-11-17): tier N covers places up to upto_N (0 = everyone
         // else) and pays prize_N crystals; the sheet's inv_rating_{day|week}_upto_N / _prize_N
-        [SerializeField] private int[] invasionRatingDayUpTo = { 1, 3, 10, 100, 1000, 0 };
-        [SerializeField] private int[] invasionRatingDayPrize = { 100, 60, 30, 15, 8, 4 };
-        [SerializeField] private int[] invasionRatingWeekUpTo = { 1, 3, 10, 100, 1000, 0 };
-        [SerializeField] private int[] invasionRatingWeekPrize = { 500, 300, 150, 60, 30, 20 };
+        // the rating's prizes (the user, 2026-11-28): places 1-3, then the best N% of the board, then the rest
+        [SerializeField] private int[] invasionRatingDayPlace = { 100, 50, 60 };
+        [SerializeField] private float[] invasionRatingDayPercent = { 1f, 5f, 10f, 25f, 50f };
+        [SerializeField] private int[] invasionRatingDayPercentPrize = { 40, 30, 20, 10, 5 };
+        [SerializeField] private int invasionRatingDayOthers;
+        [SerializeField] private int[] invasionRatingWeekPlace = { 500, 400, 300 };
+        [SerializeField] private float[] invasionRatingWeekPercent = { 1f, 5f, 10f, 25f, 50f };
+        [SerializeField] private int[] invasionRatingWeekPercentPrize = { 150, 100, 60, 40, 20 };
+        [SerializeField] private int invasionRatingWeekOthers;
 
         /// <summary>What a new game opens with, before the Town Hall goes down.</summary>
         [SerializeField] private int startWood = 80;
@@ -2676,8 +2681,10 @@ namespace CityBuilder.Core
         public int InvasionScoreBoss => invasionScoreBoss;
         public int InvasionScoreCampBuilding => invasionScoreCampBuilding;
         public int InvasionRunsCountedPerDay => invasionRunsCountedPerDay;
-        public int[] InvasionRatingUpTo(bool week) => week ? invasionRatingWeekUpTo : invasionRatingDayUpTo;
-        public int[] InvasionRatingPrize(bool week) => week ? invasionRatingWeekPrize : invasionRatingDayPrize;
+        public int[] InvasionRatingPlacePrize(bool week) => week ? invasionRatingWeekPlace : invasionRatingDayPlace;
+        public float[] InvasionRatingPercent(bool week) => week ? invasionRatingWeekPercent : invasionRatingDayPercent;
+        public int[] InvasionRatingPercentPrize(bool week) => week ? invasionRatingWeekPercentPrize : invasionRatingDayPercentPrize;
+        public int InvasionRatingOthersPrize(bool week) => week ? invasionRatingWeekOthers : invasionRatingDayOthers;
 
         /// <summary>A jungle monster (wolf, bear, troll, giant) as a unit row, built from its mon_ID_* keys like the King's.</summary>
         public UnitBalance MonsterUnit(string id)
@@ -3668,8 +3675,8 @@ namespace CityBuilder.Core
             invasionScoreBoss = (int)Read(economy, "inv_score_boss", invasionScoreBoss);
             invasionScoreCampBuilding = (int)Read(economy, "inv_score_camp_building", invasionScoreCampBuilding);
             invasionRunsCountedPerDay = (int)Read(economy, "inv_runs_per_day", invasionRunsCountedPerDay);
-            ReadTiers(economy, "inv_rating_day", invasionRatingDayUpTo, invasionRatingDayPrize);
-            ReadTiers(economy, "inv_rating_week", invasionRatingWeekUpTo, invasionRatingWeekPrize);
+            invasionRatingDayOthers = ReadPrizes(economy, "inv_rating_day", invasionRatingDayPlace, invasionRatingDayPercent, invasionRatingDayPercentPrize, invasionRatingDayOthers);
+            invasionRatingWeekOthers = ReadPrizes(economy, "inv_rating_week", invasionRatingWeekPlace, invasionRatingWeekPercent, invasionRatingWeekPercentPrize, invasionRatingWeekOthers);
             startWood = (int)Read(economy, "start_wood", startWood);
             startStone = (int)Read(economy, "start_stone", startStone);
             startFood = (int)Read(economy, "start_food", startFood);
@@ -3741,13 +3748,16 @@ namespace CityBuilder.Core
             return skills;
         }
 
-        private static void ReadTiers(Dictionary<string, float> economy, string prefix, int[] upTo, int[] prize)
+        /// <summary>The rating's prizes: _place_N (N = 1..3), _pct_N + _pct_prize_N (the best N% tiers), _others.</summary>
+        private static int ReadPrizes(Dictionary<string, float> economy, string prefix, int[] place, float[] pct, int[] pctPrize, int others)
         {
-            for (var i = 0; i < upTo.Length && i < prize.Length; i++)
+            for (var i = 0; i < place.Length; i++) place[i] = (int)Read(economy, $"{prefix}_place_{i + 1}", place[i]);
+            for (var i = 0; i < pct.Length && i < pctPrize.Length; i++)
             {
-                upTo[i] = (int)Read(economy, $"{prefix}_upto_{i + 1}", upTo[i]);
-                prize[i] = (int)Read(economy, $"{prefix}_prize_{i + 1}", prize[i]);
+                pct[i] = Read(economy, $"{prefix}_pct_{i + 1}", pct[i]);
+                pctPrize[i] = (int)Read(economy, $"{prefix}_pct_prize_{i + 1}", pctPrize[i]);
             }
+            return (int)Read(economy, $"{prefix}_others", others);
         }
 
         private static float Read(Dictionary<string, float> economy, string key, float fallback)

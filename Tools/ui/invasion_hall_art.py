@@ -252,7 +252,7 @@ RATE_INNER = (RATE_BOX[0] + 30, RATE_BOX[1] + 150, RATE_BOX[2] - 30, RATE_BOX[3]
 RATE_LIST = (RATE_INNER[0] + 30, RATE_INNER[0] + 900)          # the list's x span
 RATE_BASE = RATE_INNER[1] + 336                                # the podium's floor
 RATE_ROW_H, RATE_ROW_STEP = 40, 46
-RATE_TIERS = 6
+RATE_TIERS = 8   # 3 places + 5 percent tiers (the rest: 0 = no row; a 9th row needs RATE_TIERS = 9) (the user, 2026-11-28)
 PARCH = (247, 232, 196)
 PARCH_EDGE = (227, 196, 136)       # c.parchment's colour at its rim
 BROWN = (90, 56, 24)
