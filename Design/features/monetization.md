@@ -308,8 +308,17 @@ Mockups for approval: `Design/store/ExitOffer_Pack1-3.png`, `ExitOffer_Packs_She
 - First «AdMob as mediation hub», then dropped: ADMOB IS NOT AVAILABLE to the studio (do not suggest it again, nor
   Google demand via MAX/LevelPlay -- that needs AdMob). The user: «поставить самую простую сеть», tune later. So: Unity Ads
   alone, through Unity LevelPlay (Unity's supported SDK; more networks join later from its dashboard).
-- Rewarded ads only, always started by the player's tap. Consent: own simple EEA/UK prompt (LevelPlay has none) --
-  NOT BUILT yet. Policy page names Unity Ads.
+- Rewarded ads only, always started by the player's tap. Policy page names Unity Ads.
+- **Ad consent window BUILT 2026-11-28 (not on a phone)** -- `Shop/AdConsent.cs`, built in code over everything
+  (canvas order 5000, MenuSkins/Classic panel + buttons): title, body (who shows ads, what consent allows, where to
+  change it), «Политика конфиденциальности», two EQUAL buttons «Согласен» / «Не согласен» (no cross on the first ask;
+  from the settings a cross closes without a change, the current answer is gold). Asked once in the main menu when the
+  country is in `#consent_countries` (EEA + GB + CH; SIM -> network -> locale country on Android, the PC region in the
+  editor) and no answer is stored. Answer = `settings.ads_consent` (a phone key, not in the cloud). `RewardedAds.Boot`
+  waits for the answer before `LevelPlay.Init` where it is due; `AdConsent.Apply` sets
+  `LevelPlayPrivacySettings.SetGDPRConsent(answer)` + `SetCCPA(!answer)` before Init and on every change.
+  Settings → Помощь → «Настройки рекламы» opens it (`SettingsPanelController.OpenAdSettings`). Texts #consent_* in
+  «Тексты: настройки» rows 69-73. Photos: `run.ps1 -Steps settingsshot` -> RunLogs/ui/consent_*.png.
 - **IN THE CODE 2026-11-28 (not on a phone; the user: «Да, реклама», and for this release «игнорируем порог» -- the
   99 MB install ceiling is NOT kept for the ads SDK, nothing was freed):**
   - Package `com.unity.services.levelplay` 9.6.0 (Ads Mediation; Java bridge as sources in the package), `Unity.LevelPlay`
@@ -330,7 +339,7 @@ Mockups for approval: `Design/store/ExitOffer_Pack1-3.png`, `ExitOffer_Packs_She
   - Networks: Unity Ads ONLY (the user, 2026-11-28: «пока что хватит и этой рекламы, не будем подключать айрон сорс»;
     ironSource Ads would cost no size -- it is inside mediation-sdk -- but stays off; more networks only after
     post-release fill data, never AdMob/Google).
-  - Open: the EEA/UK consent prompt; Play Console «Advertising ID» -> «Да» in the release that brings this; the
+  - Open: Play Console «Advertising ID» -> «Да» in the release that brings this; the
     install size after the SDK (measure in the next AAB).
 
 ## BEFORE RELEASE (the user, 2026-11-11: «запомни»)

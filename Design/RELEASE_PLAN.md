@@ -101,8 +101,8 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
       com.google.android.gms.permission.AD_ID; check the AAB manifest), or Play Console blocks the release.
 - [ ] Ads: Unity LevelPlay package + Unity Ads adapter, rewarded only, behind `Shop/RewardedAds`: IN THE CODE
       2026-11-28 (package 9.6.0, SDK via LevelPlaySetup gradle; card monetization.md). LevelPlay app + Unity Ads
-      connected and ids in `Assets/_Project/Resources/levelplay_ids.txt` (2026-11-28). Left: own
-      EEA/UK consent prompt; phone test. The 99 MB ceiling is waived for this SDK (the user, 2026-11-28).
+      connected and ids in `Assets/_Project/Resources/levelplay_ids.txt` (2026-11-28). Consent window BUILT 2026-11-28 (Shop/AdConsent).
+      Left: phone test. The 99 MB ceiling is waived for this SDK (the user, 2026-11-28).
 - [x] IN-GAME privacy link -- BUILT 2026-11-28 in the settings «Помощь» tab (+ terms, support mail). (Google: the policy must be linked on the store page AND inside the app): a «Политика
       конфиденциальности» button in the main-menu settings opening the URL; none exists yet (checked 2026-11-25).
 - [ ] SITE HOME PAGE `docs/index.html` (the user, 2026-11-26: «потом сделаем»): the root https://citycraft-game.web.app/

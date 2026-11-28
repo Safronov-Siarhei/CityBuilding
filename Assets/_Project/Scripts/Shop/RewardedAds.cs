@@ -99,7 +99,21 @@ namespace CityBuilder.Shop
             }
             LevelPlay.OnInitSuccess += _ => Created(unitId);
             LevelPlay.OnInitFailed += error => Debug.LogWarning("RewardedAds: LevelPlay init failed: " + error.ErrorMessage);
-            LevelPlay.Init(appKey);
+            // where the consent question is due, no ad starts before the answer (AdConsent)
+            var started = false;
+            void Start()
+            {
+                if (started) return;
+                started = true;
+                AdConsent.Apply();
+                LevelPlay.Init(appKey);
+            }
+            if (AdConsent.Required && !AdConsent.Decided)
+            {
+                Debug.Log("RewardedAds: waiting for the ad consent answer");
+                AdConsent.Answered += Start;
+            }
+            else Start();
         }
 
         private static void Created(string unitId)

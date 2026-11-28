@@ -130,6 +130,8 @@ foreach ($step in $Steps) {
             $log = "$logs/uishot_run.log"
             $code = Invoke-Unity "settingsshot$i" @('-batchmode', '-quit', '-projectPath', $project,
                 '-executeMethod', 'CityBuilder.EditorTools.UiPhotos.Settings', '-logFile', $log)
+            $code = Invoke-Unity "consentshot$i" @('-batchmode', '-quit', '-projectPath', $project,
+                '-executeMethod', 'CityBuilder.EditorTools.UiPhotos.AdConsent', '-logFile', "$logs/consentshot_run.log")
             Write-Output "=== settingsshot$i exit $code ($([int]((Get-Date) - $started).TotalSeconds) s)"
             Write-LogProblems $log
         }

@@ -90,6 +90,16 @@ namespace CityBuilder.EditorTools
             }
         }
 
+        /// <summary>The ad consent window (run.ps1 -Steps settingsshot too): the first question and the one from the settings.</summary>
+        public static void AdConsent()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/MainMenu.unity");
+            foreach (var other in Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                if (other.isRootCanvas) other.gameObject.SetActive(false);
+            Shoot(Shop.AdConsent.Show(false), "consent_first");
+            Shoot(Shop.AdConsent.Show(true), "consent_settings");
+        }
+
         private static void Shoot(Canvas canvas, string name)
         {
             const int w = 1920, h = 1080;
