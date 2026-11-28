@@ -271,3 +271,11 @@ place <= ceil(total * N / 100). Day / week: 1st 100/500, 2nd 80/400, 3rd 60/300 
 `InvasionRating.PrizeFor(period, rank, total)`; the window's rewards column has 8 rows (3 places + 5 shares; text
 `#rating_top_pct` «Лучшие {0}%»); «остальные» shows only if its prize > 0 and there is no 9th row for it yet
 (`invasion_hall_art.py` RATE_TIERS). Still NOT done: GIVING the prizes (how and when -- to decide).
+
+**Prize delivery = a separate «Итоги» window (the user, 2026-11-28: «отдельное окно итогов ... интересным как окно входа»).**
+Concepts `Tools/ui/invasion_results_concepts.py` (imports the sign-in kit) → `Design/ui/InvasionResults_A/B/C.png`:
+A «Медаль места» (place on a gold medal, «Лучшие 5%» ribbon, reward, «до следующей ступени не хватило N очков»);
+B «Пьедестал» (the player's crest with the place over the podium, crystals, a stats board: place of total, points, best
+run); C «Сундук» (open chest of crystals with light, wax seal «лучшие 5%», King + Queen). One green «Забрать». Waiting
+for the pick. The plan: the game remembers the last known place + total per period; after the period ends, the next
+menu visit shows the window (day and week one after the other on a Sunday).
