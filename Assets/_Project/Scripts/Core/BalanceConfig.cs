@@ -1343,7 +1343,7 @@ namespace CityBuilder.Core
         // the online rating's rewards by place (the user, 2026-11-17): tier N covers places up to upto_N (0 = everyone
         // else) and pays prize_N crystals; the sheet's inv_rating_{day|week}_upto_N / _prize_N
         // the rating's prizes (the user, 2026-11-28): places 1-3, then the best N% of the board, then the rest
-        [SerializeField] private int[] invasionRatingDayPlace = { 100, 50, 60 };
+        [SerializeField] private int[] invasionRatingDayPlace = { 100, 80, 60 };
         [SerializeField] private float[] invasionRatingDayPercent = { 1f, 5f, 10f, 25f, 50f };
         [SerializeField] private int[] invasionRatingDayPercentPrize = { 40, 30, 20, 10, 5 };
         [SerializeField] private int invasionRatingDayOthers;

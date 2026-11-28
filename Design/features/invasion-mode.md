@@ -266,8 +266,7 @@ code changed), then the photo (a run right after setup photographs with the OLD 
 **Rating prizes by SHARE of the board (the user, 2026-11-28: «таблица одна для всех» -- the top places are out of reach
 for most; IN THE CODE, NOT COMPILED):** places 1-3 have their own prizes, then from the 4th place «the best N%» of the
 board (Google's approximate player count, `RatingPage.total` from `LeaderboardScoreData.ApproximateCount`):
-place <= ceil(total * N / 100). Day / week: 1st 100/500, 2nd 50/400, 3rd 60/300 (the user's numbers; day's 2nd < 3rd as
-given -- asked), best 1% 40/150, 5% 30/100, 10% 20/60, 25% 10/40, 50% 5/20, the rest 0/0. Keys «Нашествие: настройки»
+place <= ceil(total * N / 100). Day / week: 1st 100/500, 2nd 80/400, 3rd 60/300 (the day's 2nd was a typo «50», fixed to 80), best 1% 40/150, 5% 30/100, 10% 20/60, 25% 10/40, 50% 5/20, the rest 0/0. Keys «Нашествие: настройки»
 `inv_rating_{day|week}_place_1..3`, `_pct_1..5`, `_pct_prize_1..5`, `_others` (the old _upto/_prize rows replaced);
 `InvasionRating.PrizeFor(period, rank, total)`; the window's rewards column has 8 rows (3 places + 5 shares; text
 `#rating_top_pct` «Лучшие {0}%»); «остальные» shows only if its prize > 0 and there is no 9th row for it yet
