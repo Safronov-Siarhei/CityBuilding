@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b1d12">
+<title>CityCraft — build a medieval island kingdom</title>
+<meta name="description" content="CityCraft: build a medieval kingdom on an archipelago, sail the seas and hold back the orc hordes. A city builder for Android by Depigo Games.">
+<meta property="og:title" content="CityCraft">
+<meta property="og:description" content="Build a medieval island kingdom, sail the seas and hold back the orc hordes!">
+<meta property="og:image" content="https://citycraft-game.web.app/assets/mode_sandbox.jpg">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<!-- The site's home page (the user, 2026-11-28: «давай сделаем сайт»): https://citycraft-game.web.app/ is the OAuth
+     consent screen's «Application home page» and the Play listing's «Веб-сайт». Same kit as privacy-policy.html and
+     terms.html (art: Tools/store/privacy_page_assets.py, the mode pictures Tools/store/site_assets.py). Phone first.
+     Promise only what the release build has (Design/store/listing.md). When the game is live: the «Google Play» button
+     gets the store link (PLAY_URL below) and loses .soon. Deploy: firebase deploy --only hosting (the user's terminal). -->
+<style>
+  @font-face { font-family: Rubik; src: url(assets/Rubik-Medium.ttf) format("truetype"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: Rubik; src: url(assets/Rubik-Bold.ttf) format("truetype"); font-weight: 700; font-display: swap; }
+  :root { --ink: #3b2414; --soft: #7a5532; --gold: #e0a83a; --cream: #fff4d6; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    font: 500 16px/1.6 Rubik, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #2b1d12;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    background: #2b1d12 url(assets/bg.jpg) center / cover no-repeat;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 12px 40px; }
+  header { text-align: center; padding: 8px 0 4px; }
+  header .logo { width: min(420px, 86vw); height: auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+  .ribbon {
+    display: inline-block; margin: 6px auto 0; padding: 0 22px 4px; line-height: 1.25;
+    border: 24px solid transparent; border-image: url(assets/title.png) 48 48 56 48 fill / 24px 24px 28px 24px stretch;
+    color: var(--cream); font-weight: 700; font-size: clamp(17px, 4.6vw, 26px); letter-spacing: .3px;
+    text-shadow: 0 2px 0 rgba(40,20,6,.7);
+  }
+  .lang { position: relative; display: flex; justify-content: center; margin: 14px 0 6px; }
+  .lang-btn {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 54px; cursor: pointer;
+    font: 700 17px Rubik, Arial, sans-serif; color: #5a3010; background: none;
+    padding: 0 6px 6px; border: 26px solid transparent;
+    border-image: url(assets/button.png) 52 52 62 52 fill / 26px 26px 31px 26px stretch;
+    transition: transform .1s;
+  }
+  .lang-btn:active { transform: scale(.96); }
+  .lang-btn .flag { width: 33px; height: 22px; }
+  .lang-btn .chev { width: 18px; height: 18px; transition: transform .15s; }
+  .lang-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .flag { border-radius: 3px; box-shadow: 0 1px 2px rgba(0,0,0,.35); }
+  .lang-list {
+    position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); z-index: 5;
+    list-style: none; margin: 0; min-width: 230px;
+    padding: 10px 8px; background: #ead39f; border: 2px solid #c79a5a; border-radius: 9px;
+    box-shadow: inset 0 0 0 1px #f3e3bd, 0 8px 18px rgba(0,0,0,.45);
+  }
+  .lang-list li {
+    display: flex; align-items: center; gap: 12px; padding: 8px 10px; min-height: 48px; cursor: pointer;
+    font-weight: 700; font-size: 17px; border: 2px solid transparent; border-radius: 7px; margin: 4px 0;
+  }
+  .lang-list li .flag { width: 36px; height: 24px; }
+  .lang-list li .tick { width: 24px; height: 24px; margin-left: auto; visibility: hidden; }
+  .lang-list li[aria-selected="true"] { background: #fff3cf; border-color: #e0a83a; }
+  .lang-list li[aria-selected="true"] .tick { visibility: visible; }
+  .lang-list li:not([aria-selected="true"]):hover { background: rgba(160,106,36,.1); }
+  html:not(.js) .lang { display: none; }
+  .sheet {
+    margin-top: 14px; padding: 8px 6px 14px;
+    border: 30px solid transparent; border-image: url(assets/panel.png) 46 46 56 46 fill / 30px 30px 36px 30px stretch;
+    filter: drop-shadow(0 10px 18px rgba(0,0,0,.5));
+  }
+  h2 {
+    display: flex; align-items: center; gap: 10px; margin: 6px 0 12px;
+    font-weight: 700; font-size: 21px; line-height: 1.3;
+  }
+  h2::before {
+    content: ""; flex: none; width: 14px; height: 14px; transform: rotate(45deg);
+    background: var(--gold); border: 2px solid #8a5a1c; border-radius: 2px; box-shadow: 0 1px 0 rgba(0,0,0,.25);
+  }
+  h2::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, #c49a5c, transparent); }
+  p { margin: 0 0 10px; }
+  b { font-weight: 700; }
+  a { color: #8a3c0c; text-underline-offset: 2px; }
+  .lead { font-size: clamp(16px, 4.2vw, 19px); text-align: center; margin: 4px 0 14px; }
+  .cta { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 6px 0 2px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px;
+    text-decoration: none; font-weight: 700; font-size: clamp(17px, 4.6vw, 21px); color: #5a3010;
+    padding: 0 14px 6px; border: 26px solid transparent;
+    border-image: url(assets/button.png) 52 52 62 52 fill / 26px 26px 31px 26px stretch;
+    transition: transform .1s;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn svg { width: 26px; height: 26px; flex: none; }
+  .btn.soon { cursor: default; filter: saturate(.75); }
+  .note { color: var(--soft); font-size: 14px; text-align: center; margin: 0; }
+  .modes { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .mode { background: #fff3cf; border: 2px solid #c79a5a; border-radius: 12px; overflow: hidden;
+          box-shadow: inset 0 0 0 1px #f3e3bd, 0 4px 10px rgba(80,40,10,.25); }
+  .mode img { display: block; width: 100%; height: 190px; object-fit: cover; }
+  .mode div { padding: 10px 14px 12px; }
+  .mode h3 { margin: 0 0 4px; font-size: 19px; font-weight: 700; color: #5a3010; }
+  .mode p { margin: 0; font-size: 15px; }
+  .features { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr; gap: 10px 22px; }
+  .features li { display: flex; gap: 12px; align-items: flex-start; }
+  .features .ico { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+                   background: #ead39f; border: 2px solid #c79a5a; }
+  .features .ico img { width: 24px; height: 24px; }
+  .features b { display: block; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; }
+  footer { text-align: center; color: rgba(255,244,214,.88); font-size: 13px; margin-top: 18px; text-shadow: 0 1px 2px #000; }
+  footer a { color: inherit; }
+  footer img { width: 44px; height: 44px; border-radius: 11px; vertical-align: middle; margin-right: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+  .js article[hidden] { display: none; }
+  @media (min-width: 720px) {
+    body { font-size: 17px; }
+    .wrap { padding-top: 30px; }
+    .sheet { padding: 18px 26px 22px; border-width: 40px; border-image-width: 40px 40px 48px 40px; }
+    .modes { grid-template-columns: repeat(3, 1fr); }
+    .mode img { height: 230px; }
+    .features { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" src="assets/logo.png" alt="CityCraft" width="600" height="160">
+    <div><span class="ribbon" id="title">Build a medieval island kingdom</span></div>
+    <div class="lang">
+      <button type="button" class="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+        <img class="flag" id="lang-flag" src="assets/Flag_en.png" alt=""><span id="lang-name">English</span>
+        <img class="chev" src="assets/Chevron.png" alt="">
+      </button>
+      <ul class="lang-list" role="listbox" hidden>
+        <li role="option" data-lang="en" data-name="English"><img class="flag" src="assets/Flag_en.png" alt="">English<img class="tick" src="assets/Tick.png" alt=""></li>
+        <li role="option" data-lang="ru" data-name="Русский"><img class="flag" src="assets/Flag_ru.png" alt="">Русский<img class="tick" src="assets/Tick.png" alt=""></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- ======================================================== English -->
+  <article lang="en">
+    <section class="sheet">
+      <p class="lead">Raise a medieval kingdom on an archipelago of untamed islands, sail the seas, command your army
+        and hold your walls against the orc hordes.</p>
+      <div class="cta">
+        <a class="btn soon play" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3a8a2a" d="M4 2.5v19l16-9.5z"/></svg>Coming soon to Google Play</a>
+        <p class="note">Android · free to play · offline</p>
+      </div>
+    </section>
+
+    <section class="sheet">
+      <h2>Ways to play</h2>
+      <div class="modes">
+        <div class="mode"><img src="assets/mode_sandbox.jpg" alt="A town in the sandbox" loading="lazy" width="560" height="630">
+          <div><h3>Sandbox</h3><p>Every map is a new archipelago. Grow a muddy village into a walled capital at your own pace.</p></div></div>
+        <div class="mode"><img src="assets/mode_invasion.jpg" alt="The Invasion mode" loading="lazy" width="560" height="630">
+          <div><h3>Invasion</h3><p>Hold your castle as the King against endless waves and climb the daily and weekly Hall of Fame.</p></div></div>
+        <div class="mode"><img src="assets/mode_campaign.jpg" alt="The story campaign" loading="lazy" width="560" height="630">
+          <div><h3>Campaign</h3><p>Follow Ardan as he flees his burning village and stands with the town against the monsters.</p></div></div>
+      </div>
+    </section>
+
+    <section class="sheet">
+      <h2>What awaits you</h2>
+      <ul class="features">
+        <li><span class="ico"><img src="assets/ico_build.png" alt=""></span><span><b>Build your city</b>Roads, houses, farms, mines and smelters; every building grows through five levels.</span></li>
+        <li><span class="ico"><img src="assets/ico_islands.png" alt=""></span><span><b>Explore the islands</b>Build a shipyard, scout through the fog, carry settlers across the sea.</span></li>
+        <li><span class="ico"><img src="assets/ico_army.png" alt=""></span><span><b>Command your army</b>Spearmen, archers, cavalry and siege machines in squads, walls, towers and moats.</span></li>
+        <li><span class="ico"><img src="assets/ico_dungeons.png" alt=""></span><span><b>Dungeons and treasure</b>Descend into dungeons full of monsters and bosses.</span></li>
+        <li><span class="ico"><img src="assets/ico_research.png" alt=""></span><span><b>Research and grow</b>Unlock buildings and upgrades in the Laboratory; keep your people fed and happy.</span></li>
+        <li><span class="ico"><img src="assets/ico_cloud.png" alt=""></span><span><b>Your progress is safe</b>Sign in with Google Play Games and your kingdom follows you to a new phone.</span></li>
+      </ul>
+    </section>
+
+    <section class="sheet">
+      <h2>Community and support</h2>
+      <div class="row">
+        <a class="btn" href="https://discord.gg/xrCRD2smMP" rel="noopener">Discord</a>
+        <a class="btn" href="https://www.youtube.com/@DepigoGames" rel="noopener">YouTube</a>
+        <a class="btn" href="mailto:depigogames@gmail.com">depigogames@gmail.com</a>
+      </div>
+    </section>
+  </article>
+
+  <!-- ======================================================== Русский -->
+  <article lang="ru">
+    <section class="sheet">
+      <p class="lead">Построй средневековое королевство на архипелаге диких островов, исследуй моря, веди армию
+        и удержи стены против орочьих орд.</p>
+      <div class="cta">
+        <a class="btn soon play" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3a8a2a" d="M4 2.5v19l16-9.5z"/></svg>Скоро в Google Play</a>
+        <p class="note">Android · бесплатно · без интернета</p>
+      </div>
+    </section>
+
+    <section class="sheet">
+      <h2>Режимы</h2>
+      <div class="modes">
+        <div class="mode"><img src="assets/mode_sandbox.jpg" alt="Город в песочнице" loading="lazy" width="560" height="630">
+          <div><h3>Песочница</h3><p>Каждая карта — новый архипелаг. Преврати деревушку в столицу за крепостными стенами в своём темпе.</p></div></div>
+        <div class="mode"><img src="assets/mode_invasion.jpg" alt="Режим Нашествие" loading="lazy" width="560" height="630">
+          <div><h3>Нашествие</h3><p>Удерживай замок в роли Короля против бесконечных волн и поднимайся на Доске славы дня и недели.</p></div></div>
+        <div class="mode"><img src="assets/mode_campaign.jpg" alt="Сюжетная кампания" loading="lazy" width="560" height="630">
+          <div><h3>Кампания</h3><p>История Ардана, который бежит из горящей деревни и встаёт вместе с городом против чудовищ.</p></div></div>
+      </div>
+    </section>
+
+    <section class="sheet">
+      <h2>Что тебя ждёт</h2>
+      <ul class="features">
+        <li><span class="ico"><img src="assets/ico_build.png" alt=""></span><span><b>Строй город</b>Дороги, дома, фермы, шахты и плавильни; каждое здание растёт до пятого уровня.</span></li>
+        <li><span class="ico"><img src="assets/ico_islands.png" alt=""></span><span><b>Исследуй острова</b>Построй верфь, разведай туман, перевези поселенцев через море.</span></li>
+        <li><span class="ico"><img src="assets/ico_army.png" alt=""></span><span><b>Веди армию</b>Копейщики, лучники, конница и осадные машины в отрядах; стены, башни и рвы.</span></li>
+        <li><span class="ico"><img src="assets/ico_dungeons.png" alt=""></span><span><b>Подземелья и сокровища</b>Спускайся в подземелья, полные чудовищ и боссов.</span></li>
+        <li><span class="ico"><img src="assets/ico_research.png" alt=""></span><span><b>Исследования</b>Открывай здания и улучшения в Лаборатории; корми и радуй жителей.</span></li>
+        <li><span class="ico"><img src="assets/ico_cloud.png" alt=""></span><span><b>Прогресс в сохранности</b>Войди через Google Play Игры, и королевство переедет с тобой на новый телефон.</span></li>
+      </ul>
+    </section>
+
+    <section class="sheet">
+      <h2>Сообщество и поддержка</h2>
+      <div class="row">
+        <a class="btn" href="https://discord.gg/xrCRD2smMP" rel="noopener">Discord</a>
+        <a class="btn" href="https://www.youtube.com/@DepigoGames" rel="noopener">YouTube</a>
+        <a class="btn" href="mailto:depigogames@gmail.com">depigogames@gmail.com</a>
+      </div>
+    </section>
+  </article>
+
+  <footer><img src="assets/icon.png" alt="">© 2026 Depigo Games · CityCraft ·
+    <a href="privacy-policy.html" id="link-privacy">Privacy Policy</a> · <a href="terms.html" id="link-terms">Terms of Use</a></footer>
+</div>
+<script>
+  (function () {
+    document.documentElement.classList.add('js');
+    var PLAY_URL = '';   // the store page once the game is live: the «Google Play» buttons become links
+    var t = {
+      en: { title: 'Build a medieval island kingdom', privacy: 'Privacy Policy', terms: 'Terms of Use' },
+      ru: { title: 'Построй королевство на островах', privacy: 'Политика конфиденциальности', terms: 'Условия использования' }
+    };
+    if (PLAY_URL) document.querySelectorAll('.play').forEach(function (a) { a.href = PLAY_URL; a.classList.remove('soon'); a.removeAttribute('aria-disabled'); });
+    var btn = document.querySelector('.lang-btn'), list = document.querySelector('.lang-list');
+    function open(on) { list.hidden = !on; btn.setAttribute('aria-expanded', on); }
+    function show(lang) {
+      document.querySelectorAll('article').forEach(function (a) { a.hidden = a.lang !== lang; });
+      document.querySelectorAll('.lang-list li').forEach(function (li) {
+        var on = li.dataset.lang === lang;
+        li.setAttribute('aria-selected', on);
+        if (on) { document.getElementById('lang-name').textContent = li.dataset.name; }
+      });
+      document.getElementById('lang-flag').src = 'assets/Flag_' + lang + '.png';
+      document.getElementById('title').textContent = t[lang].title;
+      document.getElementById('link-privacy').textContent = t[lang].privacy;
+      document.getElementById('link-privacy').href = 'privacy-policy.html#' + lang;
+      document.getElementById('link-terms').textContent = t[lang].terms;
+      document.getElementById('link-terms').href = 'terms.html#' + lang;
+      document.documentElement.lang = lang;
+    }
+    btn.addEventListener('click', function (e) { e.stopPropagation(); open(list.hidden); });
+    document.querySelectorAll('.lang-list li').forEach(function (li) {
+      li.addEventListener('click', function () { show(li.dataset.lang); open(false); history.replaceState(null, '', '#' + li.dataset.lang); });
+    });
+    document.addEventListener('click', function (e) { if (!list.hidden && !list.contains(e.target)) open(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(false); });
+    var hash = location.hash.slice(1);
+    show(hash === 'ru' || hash === 'en' ? hash : ((navigator.language || 'en').toLowerCase().indexOf('ru') === 0 ? 'ru' : 'en'));
+  })();
+</script>
+</body>
+</html>
