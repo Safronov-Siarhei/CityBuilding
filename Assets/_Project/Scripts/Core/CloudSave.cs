@@ -49,6 +49,9 @@ namespace CityBuilder.Core
         /// <summary>Signed in to the cloud (after <see cref="Ready"/>) and the player keeps it on: CloudSaves may read and write.</summary>
         public static bool SignedIn => _signedIn && Enabled;
 
+        /// <summary>Signed in to Google Play Games, whether or not the cloud switch is on (the Invasion's rating needs this).</summary>
+        public static bool Authenticated => _signedIn;
+
         public const string EnabledKey = "cloud.enabled";
 
         /// <summary>

@@ -229,6 +229,13 @@ place: still not given (the game must read the place before the reset).
 numeric, highest first, tamper protection on, icons `Tools/store/leaderboard_icons.py`); ids in the Resources file. Still
 DRAFTS: seen only by accounts in Play Games → «Тестировщики»; publishing waits for the game's properties (description,
 category, 512 icon, 1024x500 feature graphic) -- with the store listing.
+**Sign-in window before the Invasion (the user, 2026-11-28: «принуждать игрока заходить в гугл плей аккаунт»; BUILT, not
+on a phone):** tapping the Invasion mode while Play Games exists (`CloudSave.Available`) and the player is not signed in
+(`CloudSave.Authenticated` -- the Google sign-in itself, whatever the cloud switch says) puts up a SimpleDialog
+(`MainMenuController.InvasionSignInDialog`): «Рейтинговая игра» + text, «Войти через Google Play» (gold: Google's sign-in,
+success opens the hall) and «Без рейтинга» (opens the hall anyway), cross = stay. Not a hard lock on purpose: Google's
+Play Games quality rules forbid locking gameplay behind sign-in. Texts `#invasion_signin_*` («Тексты: настройки»).
+Photo: `run.ps1 -Steps settingsshot` → RunLogs/ui/invasion_signin.png.
 
 ## Playtest 2026-11-17 (BUILT, not seen)
 - The Town Hall's room counts toward the cap in the SANDBOX only (`HousePeople.HallRoomCounts`): in a run it had raised the people.

@@ -99,6 +99,7 @@ namespace CityBuilder.EditorTools
             Shoot(Shop.AdConsent.Show(false), "consent_first");
             Shoot(Shop.AdConsent.Show(true), "consent_settings");
             Shoot(CloudNudge.Show(), "cloud_nudge");
+            Shoot(MainMenuController.InvasionSignInDialog(null, null), "invasion_signin");
         }
 
         private static void Shoot(Canvas canvas, string name)
