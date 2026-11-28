@@ -99,7 +99,26 @@ namespace CityBuilder.EditorTools
             Shoot(Shop.AdConsent.Show(false), "consent_first");
             Shoot(Shop.AdConsent.Show(true), "consent_settings");
             Shoot(CloudNudge.Show(), "cloud_nudge");
-            Shoot(MainMenuController.InvasionSignInDialog(null, null), "invasion_signin");
+            InvasionSignIn();
+        }
+
+        /// <summary>The «Доска славы» sign-in banner before the Invasion, over the main menu's canvas.</summary>
+        public static void InvasionSignIn()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/MainMenu.unity");
+            InvasionSignInBanner banner = null;
+            foreach (var b in UnityEngine.Resources.FindObjectsOfTypeAll<InvasionSignInBanner>())
+                if (b.gameObject.scene.IsValid()) banner = b;
+            if (banner == null)
+            {
+                Debug.LogError("[UiPhotos] no InvasionSignInBanner in the scene");
+                return;
+            }
+            var canvas = banner.GetComponentInParent<Canvas>(true).rootCanvas;
+            foreach (var other in Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                if (other.isRootCanvas && other != canvas) other.gameObject.SetActive(false);
+            banner.Show(null);
+            Shoot(canvas, "invasion_signin");
         }
 
         private static void Shoot(Canvas canvas, string name)

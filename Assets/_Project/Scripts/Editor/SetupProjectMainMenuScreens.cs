@@ -121,6 +121,8 @@ namespace CityBuilder.EditorTools
             var savesDialog = BuildSavesDialog(canvas, controller, out var loadPanel);
             // «Свобода песочницы»'s purchase banner, over everything; it hides the sandbox screen's front
             BuildFreedomBanner(canvas, SandLayout(), new[] { sandboxFront }, false);
+            // «Доска славы»: in front of the Invasion while not signed in to Google Play
+            var invasionSignIn = BuildInvasionSignInBanner(canvas);
 
             UnityEventTools.AddPersistentListener(play.onClick, controller.OpenModes);
             UnityEventTools.AddPersistentListener(offers.onClick, controller.OpenShop);
@@ -139,6 +141,7 @@ namespace CityBuilder.EditorTools
             so.FindProperty("infoTitle").objectReferenceValue = infoTitle;
             so.FindProperty("infoText").objectReferenceValue = infoText;
             so.FindProperty("savesDialog").objectReferenceValue = savesDialog;
+            so.FindProperty("invasionSignIn").objectReferenceValue = invasionSignIn;
             so.FindProperty("settingsPanel").objectReferenceValue = settingsPanel;
             so.FindProperty("sandbox").objectReferenceValue = sandbox;
             so.FindProperty("loadGamePanel").objectReferenceValue = loadPanel;

@@ -254,4 +254,11 @@ Photo: `run.ps1 -Steps settingsshot` → RunLogs/ui/invasion_signin.png.
 песочнице, чтобы игроку хотелось войти»; buttons «Войти» / «Позже», «Позже» = back to the choice of mode, NO «Без
 рейтинга»): `Tools/ui/invasion_signin_concepts.py` → `Design/ui/InvasionSignIn_A/B/C.png` (A «Доска славы» medallion +
 King + perks; B «Пьедестал» podium with crystals and «?» + prize table, numbers made up; C «Зов короля» King + Queen +
-the King's words). Waiting for the user's pick; the SimpleDialog version in MainMenuController stays until then.
+the King's words). PICKED: A, with «Войти» centred and an underlined «Позже» under it (2026-11-28). IN THE CODE, NOT
+COMPILED (the user stopped the setup: more edits first): pieces + layout.json in `Assets/_Project/UI/InvasionSignIn/`
+(the script writes them), `UiTextureImport.InvasionSignInFolder`, `SetupProject.BuildInvasionSignInBanner` (MainMenu
+canvas, SetupProjectInvasionSignIn.cs), `UI/InvasionSignInBanner.cs` (Show(signedIn) / SignIn → CloudSave.SignInNow → the
+hall / Later = close, back to the modes; Back closes it), `MainMenuController.invasionSignIn`; the SimpleDialog version
+and «Без рейтинга» are gone. Texts `#invasion_signin_title/body/perk0-2/go/later` («Тексты: настройки» rows 77-83).
+Photo: `UiPhotos.InvasionSignIn` (run.ps1 -Steps settingsshot → RunLogs/ui/invasion_signin.png). Next: setup ×2 (Editor
+code changed), then the photo (a run right after setup photographs with the OLD editor code -- run settingsshot again).

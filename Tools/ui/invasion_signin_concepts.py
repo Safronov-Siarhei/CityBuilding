@@ -9,6 +9,7 @@ a ribbon on the top edge, a parchment in the middle, a green button. Three takes
 
     python Tools/ui/invasion_signin_concepts.py  ->  Design/ui/InvasionSignIn_A.png, _B.png, _C.png
 """
+import json
 import math
 import os
 import random
@@ -156,6 +157,8 @@ def ribbon(img, text, rib, size=72):
     db.rounded_rectangle((rx0, ry0, rx1, ry1), 24, fill=RIB, outline=RIB_O, width=6, corners=(True, True, False, False))
     db.line((rx0 + 26, ry0 + 18, rx1 - 26, ry0 + 18), fill=RIB_L, width=5)
     img = Image.alpha_composite(img, band)
+    if text is None:
+        return img
     ImageDraw.Draw(img).text((W / 2, (ry0 + ry1) / 2 + 6), text, font=font(size), fill=(255, 246, 214), anchor='mm',
                              stroke_width=5, stroke_fill=RIB_O)
     return img
@@ -167,6 +170,7 @@ RED_RIB = ((190, 52, 40), (110, 24, 16), (240, 120, 90), (70, 14, 8), (150, 36, 
 
 
 def button(img, cx, cy, wdt, text, kind):
+    """text None: the button alone (the game writes its label)."""
     if kind == 'green':
         colour, light, out, tc = (70, 170, 44), (118, 214, 72), (28, 84, 18), (255, 255, 255)
     else:
@@ -176,8 +180,9 @@ def button(img, cx, cy, wdt, text, kind):
     d.rounded_rectangle((x0, y0 + 11, x1, y1 + 11), 40, fill=out)
     d.rounded_rectangle((x0, y0, x1, y1), 40, fill=colour, outline=out, width=7)
     d.rounded_rectangle((x0 + 11, y0 + 10, x1 - 11, (y0 + y1) / 2), 30, fill=light)
-    d.text((cx, cy + 2), text, font=font(46), fill=tc, anchor='mm', stroke_width=4 if kind == 'green' else 0,
-           stroke_fill=out)
+    if text is not None:
+        d.text((cx, cy + 2), text, font=font(46), fill=tc, anchor='mm', stroke_width=4 if kind == 'green' else 0,
+               stroke_fill=out)
 
 
 def buttons(img, cx, cy):
@@ -226,24 +231,64 @@ def medal(img, cx, cy, size):
     return img
 
 
-# ================================================================ A «Доска славы»
+# ================================================================ A «Доска славы» (APPROVED 2026-11-28, with «Войти» centred
+# and an underlined «Позже» under it) -- also writes the game's pieces + layout.json (SetupProject.BuildInvasionSignInBanner)
+GAME = R + 'Assets/_Project/UI/InvasionSignIn/'
+A_PARCH = (640, IY0 + 60, 1280, IY1 - 40)
+A_PERK_X, A_PERK_Y, A_PERK_GAP = 720, 520, 78
+A_BTN = (W / 2, 820, 440)        # centre x, centre y, width
+A_LATER_Y = 922
+
+
 def concept_a():
     icons = [piece(GLYPHS + 'Hud_Trophy.png', h=200), piece(ICONS + 'Res_UpgradeCrystal.png', h=200),
              piece(GLYPHS + 'Star.png', h=200)]
     icons = [tinted(icons[0], (255, 200, 80)), icons[1], tinted(icons[2], (255, 220, 120))]
+    # the game's layers: Window (frame, field, King, medallion), Parchment (+ the perks' round icons), Band, SignInButton
+    win = window(field(IX1 - IX0, IY1 - IY0, (120, 60, 170), (52, 18, 80), icons, 5))
+    win = figure(win, 'King', 700, 330)
+    win = medal(win, 1570, 560, 330)
+    parch = parchment(layer(), A_PARCH)
+    parch = perk_rows(parch, A_PERK_X, A_PERK_Y, [(TROPHY, ''), (CRYSTAL, ''), (CLOUD, '')], gap=A_PERK_GAP)
+    band = ribbon(layer(), None, PURPLE_RIB)
+    btn = layer()
+    button(btn, A_BTN[0], A_BTN[1], A_BTN[2], None, 'green')
+    rx0, rx1, ry0, ry1 = 455, 1465, Y0 - 82, IY0 + 66
+    texts = {'Title': (rx0 + 40, ry0 + 24, rx1 - 40, ry1 - 10), 'Body': (A_PARCH[0] + 40, 350, A_PARCH[2] - 40, 450)}
+    for i in range(3):
+        y = A_PERK_Y + i * A_PERK_GAP
+        texts['Perk%d' % i] = (A_PERK_X + 60, y - 32, A_PARCH[2] - 34, y + 32)
+    bx, by, bw = A_BTN
+    texts['SignInLabel'] = (bx - bw / 2 + 24, by - 46, bx + bw / 2 - 24, by + 50)
+    texts['Later'] = (W / 2 - 200, A_LATER_Y - 36, W / 2 + 200, A_LATER_Y + 36)
+    os.makedirs(GAME, exist_ok=True)
+    layout = {'reference': [W, H], 'frame': [X0, Y0, X1, Y1], 'pieces': [], 'texts': []}
+    for name, lay in (('Window', win), ('Parchment', parch), ('Band', band), ('SignInButton', btn)):
+        bb = lay.getbbox()
+        lay.crop(bb).save(GAME + name + '.png', optimize=True)
+        layout['pieces'].append({'name': name, 'rect': list(bb)})
+    for name, rect in texts.items():
+        layout['texts'].append({'name': name, 'rect': [round(v) for v in rect]})
+    with open(GAME + 'layout.json', 'w', encoding='utf-8') as f:
+        json.dump(layout, f, indent=1)
+
+    # the mock-up: the same layers + the sheet's words
     img = backdrop()
-    img = Image.alpha_composite(img, window(field(IX1 - IX0, IY1 - IY0, (120, 60, 170), (52, 18, 80), icons, 5)))
-    img = figure(img, 'King', 700, 330)
-    img = medal(img, 1570, 560, 330)
-    img = parchment(img, (640, IY0 + 60, 1280, IY1 - 40))
-    img = ribbon(img, 'Доска славы', PURPLE_RIB)
+    for lay in (win, parch, band, btn):
+        img = Image.alpha_composite(img, lay)
     d = ImageDraw.Draw(img)
+    d.text((W / 2, (ry0 + ry1) / 2 + 6), 'Доска славы', font=font(72), fill=(255, 246, 214), anchor='mm', stroke_width=5,
+           stroke_fill=PURPLE_RIB[3])
     d.multiline_text((W / 2, 400), 'Войди через Google Play' + chr(10) + 'и сражайся за место в рейтинге!',
                      font=font(36, 'Rubik-Medium.ttf'), fill=INK, anchor='mm', align='center', spacing=12)
-    img = perk_rows(img, 720, 520, [(TROPHY, 'Рейтинг дня и недели'), (CRYSTAL, 'Награды за лучшие места'),
-                                    (CLOUD, 'Прогресс сохранится')], size=31)
-    buttons(img, W / 2, 890)
-    return caption(img, 'A «Доска славы»: медальон зала Нашествия, Король, три выгоды списком')
+    for i, t in enumerate(('Рейтинг дня и недели', 'Награды за лучшие места', 'Прогресс сохранится')):
+        d.text((A_PERK_X + 64, A_PERK_Y + i * A_PERK_GAP), t, font=font(33, 'Rubik-Bold.ttf'), fill=INK, anchor='lm')
+    d.text((bx, by + 2), 'Войти', font=font(50), fill=(255, 255, 255), anchor='mm', stroke_width=4, stroke_fill=(28, 84, 18))
+    lf = font(40, 'Rubik-Bold.ttf')
+    d.text((W / 2, A_LATER_Y), 'Позже', font=lf, fill=(120, 106, 58), anchor='mm')
+    lw = d.textlength('Позже', font=lf)
+    d.line((W / 2 - lw / 2, A_LATER_Y + 26, W / 2 + lw / 2, A_LATER_Y + 26), fill=(120, 106, 58), width=4)
+    return caption(img, 'A «Доска славы» (утверждён): «Войти» по центру, подчёркнутое «Позже» под ней')
 
 
 # ================================================================ B «Пьедестал»

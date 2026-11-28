@@ -1,4 +1,3 @@
-using System;
 using CityBuilder.Core;
 using CityBuilder.Saving;
 using UnityEngine;
@@ -49,6 +48,7 @@ namespace CityBuilder.UI
         [SerializeField] private Text infoTitle;
         [SerializeField] private Text infoText;
         [SerializeField] private GameObject savesDialog;
+        [SerializeField] private InvasionSignInBanner invasionSignIn;
         [Tooltip("The number on the tutorial's crystal tag: its reward (economy tutorial_reward_crystals).")]
         [SerializeField] private Text tutorialReward;
         [SerializeField] private SettingsPanelController settingsPanel;
@@ -117,27 +117,16 @@ namespace CityBuilder.UI
             }
             else if ((GameMode)mode == GameMode.Invasion)
             {
-                // not signed in to Google Play: the rating (and its prizes) needs the account -- ask first (the user,
-                // 2026-11-28). «Без рейтинга» still lets them in: Google's quality rules forbid locking play behind sign-in.
-                if (CloudSave.Available && !CloudSave.Authenticated) { AskInvasionSignIn(); return; }
+                // not signed in to Google Play: the rating and its prizes need the account -- the «Доска славы» banner
+                // first (the user, 2026-11-28): «Войти» -> sign-in -> the hall; «Позже» -> back to the choice of mode
+                if (CloudSave.Available && !CloudSave.Authenticated && invasionSignIn != null)
+                {
+                    invasionSignIn.Show(() => { if (this != null) _screen = Screen.Invasion; });
+                    return;
+                }
                 _screen = Screen.Invasion;
             }
         }
-
-        /// <summary>The «Войдите в аккаунт» window in front of the Invasion (SimpleDialog).</summary>
-        public static Canvas InvasionSignInDialog(Action signIn, Action skip) =>
-            SimpleDialog.Show("#invasion_signin_title", "#invasion_signin_body",
-                new[]
-                {
-                    new SimpleDialog.Choice("#settings_sign_in", true, signIn),
-                    new SimpleDialog.Choice("#invasion_signin_skip", false, skip),
-                },
-                onCross: () => { }, height: 520f);
-
-        private void AskInvasionSignIn() =>
-            InvasionSignInDialog(
-                () => CloudSave.SignInNow(ok => { if (ok && this != null) _screen = Screen.Invasion; }),
-                () => _screen = Screen.Invasion);
 
         public void ShowMain() => _screen = Screen.Main;
 
@@ -146,6 +135,7 @@ namespace CityBuilder.UI
         {
             if (PiggyWindow.IsOpen) { PiggyWindow.BackCurrent(); return; }
             if (MenuShopWindow.IsOpen) { MenuShopWindow.BackCurrent(); return; }
+            if (invasionSignIn != null && invasionSignIn.IsOpen) { invasionSignIn.Later(); return; }
             foreach (var dialog in new[] { savesDialog, infoDialog, exitDialog })
             {
                 if (dialog != null && dialog.activeSelf) { dialog.SetActive(false); return; }
