@@ -249,3 +249,9 @@ Photo: `run.ps1 -Steps settingsshot` → RunLogs/ui/invasion_signin.png.
 
 **Performance (2026-11-21, Redmi Pad):** developed town + waves 25/30 at once (135 orcs) -- never under 44 fps.
 `InvasionWaves.SendWave(n)` sends wave n now (PerfProbe `wave n`, tests only). Data: `Design/PERFORMANCE_TESTS.md`.
+
+**Sign-in BANNER concepts 2026-11-28** (the user: the plain window is not enough -- «полноценный игровой баннер как в
+песочнице, чтобы игроку хотелось войти»; buttons «Войти» / «Позже», «Позже» = back to the choice of mode, NO «Без
+рейтинга»): `Tools/ui/invasion_signin_concepts.py` → `Design/ui/InvasionSignIn_A/B/C.png` (A «Доска славы» medallion +
+King + perks; B «Пьедестал» podium with crystals and «?» + prize table, numbers made up; C «Зов короля» King + Queen +
+the King's words). Waiting for the user's pick; the SimpleDialog version in MainMenuController stays until then.
