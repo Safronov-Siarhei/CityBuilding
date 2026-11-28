@@ -46,8 +46,54 @@ namespace CityBuilder.Core
 
         public static bool Ready { get; private set; }
 
-        /// <summary>Signed in to the cloud (after <see cref="Ready"/>): CloudSaves may read and write.</summary>
-        public static bool SignedIn => _signedIn;
+        /// <summary>Signed in to the cloud (after <see cref="Ready"/>) and the player keeps it on: CloudSaves may read and write.</summary>
+        public static bool SignedIn => _signedIn && Enabled;
+
+        public const string EnabledKey = "cloud.enabled";
+
+        /// <summary>
+        /// The settings' «Облачное сохранение» switch (the user, 2026-11-28). Off: nothing is read or written, the phone
+        /// keeps its own progress. A phone key ("cloud." is local), so it never travels to another phone.
+        /// </summary>
+        public static bool Enabled
+        {
+            get => PlayerPrefs.GetInt(EnabledKey, 1) == 1;
+            set
+            {
+                PlayerPrefs.SetInt(EnabledKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+                if (value && !_signedIn) SignInNow(null);
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>A real cloud exists in this build (an Android player with Play Games).</summary>
+        public static bool Available => Backend != null;
+
+        /// <summary>The sign-in state changed (the settings redraw their «Аккаунт» page).</summary>
+        public static event Action Changed;
+
+        /// <summary>
+        /// The settings' «Войти через Google Play»: Google's own sign-in window, then the same read as at the start (a
+        /// newer cloud replaces this phone's progress; in the main menu at once).
+        /// </summary>
+        public static void SignInNow(Action<bool> done)
+        {
+            if (Backend == null) { done?.Invoke(false); return; }
+            Backend.SignInManually(ok =>
+            {
+                Debug.Log("CloudSave: manual sign-in = " + ok);
+                _signedIn = _signedIn || ok;
+                if (!ok) { done?.Invoke(false); Changed?.Invoke(); return; }
+                Backend.Load((loaded, data) =>
+                {
+                    if (loaded && data != null && data.Length > 0) Consider(data);
+                    else _dirty = true;   // nothing up there yet: this phone's progress goes up
+                    done?.Invoke(true);
+                    Changed?.Invoke();
+                });
+            });
+        }
 
         /// <summary>Raised once, when <see cref="Ready"/> turns true.</summary>
         public static event Action BecameReady;
@@ -86,11 +132,12 @@ namespace CityBuilder.Core
             go.AddComponent<Runner>();
             SceneManager.activeSceneChanged += (_, to) => { if (to.name == MenuScene && _waiting != null) Apply(_waiting); };
 
-            if (Backend == null) { _startDone = true; SetReady(); return; }
+            if (Backend == null || !Enabled) { _startDone = true; SetReady(); return; }
             Backend.SignIn(ok =>
             {
                 _signedIn = ok;
                 Debug.Log("CloudSave: signed in = " + ok);
+                Changed?.Invoke();
                 if (!ok) { _startDone = true; SetReady(); return; }
                 Backend.Load((loaded, data) =>
                 {
@@ -177,7 +224,7 @@ namespace CityBuilder.Core
 
         private static void Push()
         {
-            if (!_dirty || _pushing || !_signedIn || Backend == null) return;
+            if (!_dirty || _pushing || !SignedIn || Backend == null) return;
             _pushing = true;
             _dirty = false;
             _sincePush = 0f;
@@ -269,6 +316,9 @@ namespace CityBuilder.Core
     public interface ICloudBackend
     {
         void SignIn(Action<bool> done);
+
+        /// <summary>Google's sign-in window now, asked by the player (the settings' «Войти»).</summary>
+        void SignInManually(Action<bool> done);
 
         /// <summary>Reads the snapshot: (true, bytes) / (true, null or empty) when there is none yet / (false, null) on an error.</summary>
         void Load(Action<bool, byte[]> done);

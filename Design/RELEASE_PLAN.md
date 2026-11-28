@@ -88,7 +88,8 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
       crystals came back). Data safety updated 2026-11-28 (outside-account sign-in = Да, «Другое»; Personal info → User
       IDs: collected, not shared, not ephemeral, OPTIONAL, purpose App functionality). Before release: PGS properties
       (description, category, icon) + «Опубликовать» in Play Games Services → Публикация.
-- [ ] CLOUD SIGN-IN UI (the user, 2026-11-28): Google's sign-in window shows once per install, so a player who declined
+- [~] CLOUD SIGN-IN UI (the user, 2026-11-28; part (2) BUILT 2026-11-28 in the new settings «Аккаунт» tab, part (1) the
+      after-purchase warning NOT yet): Google's sign-in window shows once per install, so a player who declined
       has no way back. (1) After a consumable purchase (crystals_*, sale_crystals_*, piggy_*) while NOT signed in to Play
       Games: a window «not signed in -- crystals and progress live only on this phone and are lost on uninstall» with
       «Войти» / «Позже» (not for crystal_mine / sandbox_freedom: Google Play restores those anyway). (2) Main-menu
@@ -102,7 +103,7 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
       2026-11-28 (package 9.6.0, SDK via LevelPlaySetup gradle; card monetization.md). LevelPlay app + Unity Ads
       connected and ids in `Assets/_Project/Resources/levelplay_ids.txt` (2026-11-28). Left: own
       EEA/UK consent prompt; phone test. The 99 MB ceiling is waived for this SDK (the user, 2026-11-28).
-- [ ] IN-GAME privacy link (Google: the policy must be linked on the store page AND inside the app): a «Политика
+- [x] IN-GAME privacy link -- BUILT 2026-11-28 in the settings «Помощь» tab (+ terms, support mail). (Google: the policy must be linked on the store page AND inside the app): a «Политика
       конфиденциальности» button in the main-menu settings opening the URL; none exists yet (checked 2026-11-25).
 - [ ] SITE HOME PAGE `docs/index.html` (the user, 2026-11-26: «потом сделаем»): the root https://citycraft-game.web.app/
       is 404 today, but it is now the OAuth consent screen's «Application home page» (Google Auth Platform, project

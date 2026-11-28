@@ -59,6 +59,37 @@ namespace CityBuilder.EditorTools
             }
         }
 
+        /// <summary>The settings window's three tabs (run.ps1 -Steps settingsshot), over the main menu's canvas.</summary>
+        public static void Settings()
+        {
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/MainMenu.unity");
+            SettingsPanelController panel = null;
+            foreach (var p in UnityEngine.Resources.FindObjectsOfTypeAll<SettingsPanelController>())
+                if (p.gameObject.scene.IsValid()) panel = p;
+            if (panel == null)
+            {
+                Debug.LogError("[UiPhotos] no SettingsPanelController in the scene");
+                return;
+            }
+            panel.OpenPanel();
+            var canvas = panel.GetComponentInParent<Canvas>(true).rootCanvas;
+            // in the Editor every window of the menu stands as saved; only the settings and the menu under them stay
+            foreach (var other in Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                if (other.isRootCanvas && other != canvas) other.gameObject.SetActive(false);
+            for (var i = 0; i < canvas.transform.childCount; i++)
+            {
+                var child = canvas.transform.GetChild(i);
+                if (!panel.transform.IsChildOf(child) && child.GetComponentInChildren<Canvas>(true) != null && child.GetComponent<Canvas>() != null)
+                    child.gameObject.SetActive(false);
+            }
+            panel.transform.SetAsLastSibling();
+            for (var tab = 0; tab < 3; tab++)
+            {
+                panel.ShowTab(tab);
+                Shoot(canvas, "settings_" + tab);
+            }
+        }
+
         private static void Shoot(Canvas canvas, string name)
         {
             const int w = 1920, h = 1080;

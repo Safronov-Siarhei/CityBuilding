@@ -125,6 +125,14 @@ foreach ($step in $Steps) {
             Write-Output "=== uishot$i exit $code ($([int]((Get-Date) - $started).TotalSeconds) s)"
             Write-LogProblems $log
         }
+        'settingsshot' {
+            # the settings window's three tabs (Editor/UiPhotos.Settings) into RunLogs/ui/settings_*.png -- needs graphics
+            $log = "$logs/uishot_run.log"
+            $code = Invoke-Unity "settingsshot$i" @('-batchmode', '-quit', '-projectPath', $project,
+                '-executeMethod', 'CityBuilder.EditorTools.UiPhotos.Settings', '-logFile', $log)
+            Write-Output "=== settingsshot$i exit $code ($([int]((Get-Date) - $started).TotalSeconds) s)"
+            Write-LogProblems $log
+        }
         'mapshot' {
             # the campaign scroll rendered for the user (Editor/UiPhotos.CampaignMap) into RunLogs/ui/ -- needs graphics
             $log = "$logs/mapshot_run.log"

@@ -56,6 +56,13 @@ namespace CityBuilder.PlayGames
                 });
             });
 
+        public void SignInManually(Action<bool> done) =>
+            PlayGamesPlatform.Instance.ManuallyAuthenticate(status =>
+            {
+                Debug.Log("PlayGamesCloud: sign-in from the settings: " + status);
+                done(status == SignInStatus.Success);
+            });
+
         public void Load(Action<bool, byte[]> done) => LoadFile(FileName, done);
 
         public void Save(byte[] data, TimeSpan played, Action<bool> done) => SaveFile(FileName, data, played, done);

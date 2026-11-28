@@ -345,7 +345,18 @@ https://claude.ai/artifact/DLLxzFesTdktVVR6uSUwD6 (looks).
 
 ## Settings window redo (concepts 2026-11-28, the user: «переделаем окно настроек, предложи концепт окна где будет всё необходимое для игрока»)
 - Concepts `Design/ui/Settings_A1..A3.png` (A: one card, bookmark tabs «Игра» / «Аккаунт» / «Помощь») and
-  `Settings_B.png` (B: one wide card, the three groups as columns), `Tools/ui/settings_concepts.py`. WAITING for the pick.
+  `Settings_B.png` (B: one wide card, the three groups as columns), `Tools/ui/settings_concepts.py`.
+- **The user picked A; BUILT 2026-11-28 (setup green, Editor photos `run.ps1 -Steps settingsshot` -> RunLogs/ui/settings_0..2.png;
+  not on a phone):** `SetupProjectMainMenuScene.BuildSettingsPanel` (one builder for menu, game HUD, campaign) makes the
+  tabs (glyphs Hud_Settings / Hud_Save / Hud_Info), the old scroll = page 0, empty PageAccount / PageHelp, a red round
+  cross instead of «Назад». `UI/SettingsPanelTabs.cs` (partial of SettingsPanelController) fills pages 1-2 at play time.
+  Аккаунт: `CloudSave.Available / SignedIn / Enabled`, `SignInNow` (ICloudBackend.SignInManually = Play Games'
+  ManuallyAuthenticate, then the start's read), the switch = `cloud.enabled` (a phone key; off = no read/write),
+  `PlayerId` = `player.id` «CC-XXXX-XXXX» made once, in the account progress (travels with the cloud), tap copies.
+  Помощь: mailto #link_support (subject #settings_mail_subject, body = ID, version, device), #link_privacy,
+  #link_terms, #link_discord / #link_youtube, «Версия {0}» = Application.version. «Настройки рекламы» row shows only
+  while `SettingsPanelController.OpenAdSettings` is set -- the EEA/UK consent window sets it (NOT BUILT yet).
+  Texts: sheet «Тексты: настройки» rows 46-68, links in «Тексты: интерфейс и меню» rows 36-38.
 - Contents: Игра = music, effects, language (flag pill = the menu's list), graphics auto/manual, fog, HUD look.
   Аккаунт = Play Games cloud status (red «Вход не выполнен» + «Войти через Google Play» / green signed in + last sync),
   cloud save on/off, player ID for support (copy). Помощь = write to support (depigogames@gmail.com), ad settings

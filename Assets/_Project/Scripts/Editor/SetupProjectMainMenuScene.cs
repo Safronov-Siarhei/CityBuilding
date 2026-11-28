@@ -206,6 +206,31 @@ namespace CityBuilder.EditorTools
             var backdrop = CreateImage(panelRoot.transform, "Backdrop", new Color(0f, 0f, 0f, 0.7f));
             StretchBleed(backdrop.GetComponent<RectTransform>());
 
+            // the bookmark tabs (the user, 2026-11-28, concept A: Design/ui/Settings_A*.png): «Игра», «Аккаунт»,
+            // «Помощь», sticking out of the card's left edge -- made before the card so its edge lies over them
+            var tabKeys = new[] { "#settings_tab_game", "#settings_tab_account", "#settings_tab_help" };
+            var tabGlyphs = new[] { "Settings", "Save", "Info" };
+            var tabs = new Image[tabKeys.Length];
+            for (var i = 0; i < tabKeys.Length; i++)
+            {
+                var tab = CreateImage(panelRoot.transform, "Tab_" + i, UiTheme.TabIdle);
+                tab.sprite = SkinSprite("card") ?? panelSprite;
+                tab.type = Image.Type.Sliced;
+                var tabRect = tab.rectTransform;
+                tabRect.anchorMin = tabRect.anchorMax = new Vector2(0.5f, 0.5f);
+                tabRect.sizeDelta = new Vector2(190f, 150f);
+                tabRect.anchoredPosition = new Vector2(-540f, 260f - i * 170f);
+                tab.gameObject.AddComponent<Button>().targetGraphic = tab;
+                var glyph = CreateImage(tab.transform, "Glyph", UiTheme.Wood);
+                glyph.sprite = HudGlyph(tabGlyphs[i]);
+                glyph.preserveAspect = true;
+                glyph.rectTransform.anchoredPosition = new Vector2(-14f, 22f);
+                glyph.rectTransform.sizeDelta = new Vector2(64f, 64f);
+                var tabLabel = Localize(CreateText(tab.transform, "Label", string.Empty, 24, new Vector2(-14f, -42f), new Vector2(160f, 40f), UiTheme.Ink), tabKeys[i]);
+                tabLabel.font = UiTheme.Bold;
+                tabs[i] = tab;
+            }
+
             var card = CreateImage(panelRoot.transform, "Card", new Color(0.16f, 0.18f, 0.15f, 0.98f));
             card.sprite = panelSprite;
             card.type = Image.Type.Sliced;
@@ -214,7 +239,7 @@ namespace CityBuilder.EditorTools
             // The language, the fog's look, the HUD's look (the season and the Invasion's map left for
             // the menu's theme buttons, the user 2026-10-25).
             // + the graphics tier (the user, 2026-11-09), Auto/Manual with details (2026-11-10)
-            cardRect.sizeDelta = new Vector2(800f, 900f);
+            cardRect.sizeDelta = new Vector2(920f, 900f);
             cardRect.anchoredPosition = Vector2.zero;
 
             Localize(CreateText(card.transform, "Title", string.Empty, 40, new Vector2(0f, 390f), new Vector2(680f, 70f)), "#settings_title");
@@ -225,8 +250,8 @@ namespace CityBuilder.EditorTools
             scroll.transform.SetParent(card.transform, false);
             var scrollRect = scroll.GetComponent<RectTransform>();
             scrollRect.anchorMin = scrollRect.anchorMax = new Vector2(0.5f, 0.5f);
-            scrollRect.anchoredPosition = new Vector2(0f, 30f);
-            scrollRect.sizeDelta = new Vector2(780f, 640f);
+            scrollRect.anchoredPosition = new Vector2(0f, -25f);
+            scrollRect.sizeDelta = new Vector2(860f, 770f);
             var content = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
             content.transform.SetParent(scroll.transform, false);
             var contentRect = content.GetComponent<RectTransform>();
@@ -277,7 +302,34 @@ namespace CityBuilder.EditorTools
             detailsLayout.childForceExpandWidth = detailsLayout.childForceExpandHeight = false;
             details.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var backButton = CreateButton(card.transform, panelSprite, "SettingsBackButton", "#settings_back", new Vector2(0f, -340f), new Vector2(300f, 80f));
+            // the other two tabs' pages, filled by the controller at play time (they change with the sign-in)
+            var pages = new RectTransform[3];
+            pages[0] = scrollRect;
+            for (var i = 1; i < 3; i++)
+            {
+                var page = new GameObject(i == 1 ? "PageAccount" : "PageHelp", typeof(RectTransform));
+                page.transform.SetParent(card.transform, false);
+                var pageRect = (RectTransform)page.transform;
+                pageRect.anchorMin = pageRect.anchorMax = new Vector2(0.5f, 0.5f);
+                pageRect.anchoredPosition = scrollRect.anchoredPosition;
+                pageRect.sizeDelta = scrollRect.sizeDelta;
+                pages[i] = pageRect;
+                page.SetActive(false);
+            }
+
+            // a red round cross on the card's top right corner instead of «Назад»
+            var closeImage = CreateImage(card.transform, "SettingsCloseButton", UiTheme.Danger);
+            closeImage.sprite = SkinSprite("circle_mask");
+            var closeRect = closeImage.rectTransform;
+            closeRect.anchorMin = closeRect.anchorMax = new Vector2(1f, 1f);
+            closeRect.anchoredPosition = new Vector2(-18f, -18f);
+            closeRect.sizeDelta = new Vector2(86f, 86f);
+            var backButton = closeImage.gameObject.AddComponent<Button>();
+            backButton.targetGraphic = closeImage;
+            var cross = CreateImage(closeImage.transform, "Glyph", UiTheme.Parchment);
+            cross.sprite = HudGlyph("Cancel");
+            cross.preserveAspect = true;
+            cross.rectTransform.sizeDelta = new Vector2(46f, 46f);
 
             var controller = panelRoot.AddComponent<SettingsPanelController>();
             var controllerSO = new SerializedObject(controller);
@@ -292,6 +344,17 @@ namespace CityBuilder.EditorTools
             controllerSO.FindProperty("musicSlider").objectReferenceValue = musicSlider;
             controllerSO.FindProperty("sfxSlider").objectReferenceValue = sfxSlider;
             controllerSO.FindProperty("buttonSprite").objectReferenceValue = SkinSprite("pill_parchment") ?? panelSprite;
+            var tabsProp = controllerSO.FindProperty("tabs");
+            var pagesProp = controllerSO.FindProperty("pages");
+            tabsProp.arraySize = pagesProp.arraySize = tabs.Length;
+            for (var i = 0; i < tabs.Length; i++)
+            {
+                tabsProp.GetArrayElementAtIndex(i).objectReferenceValue = tabs[i];
+                pagesProp.GetArrayElementAtIndex(i).objectReferenceValue = pages[i];
+            }
+            controllerSO.FindProperty("roundSprite").objectReferenceValue = SkinSprite("circle_mask");
+            controllerSO.FindProperty("discordGlyph").objectReferenceValue = HudGlyph("Discord");
+            controllerSO.FindProperty("youTubeGlyph").objectReferenceValue = HudGlyph("YouTube");
             controllerSO.ApplyModifiedPropertiesWithoutUndo();
 
             UnityEventTools.AddPersistentListener(backButton.onClick, controller.ClosePanel);

@@ -16,8 +16,13 @@ namespace CityBuilder.UI
     /// Each language is labelled in ITSELF ("Русский", "English"), never translated: a player who
     /// opened this screen because the game is in a language they cannot read needs to recognise
     /// their own, and a translated list is exactly the wrong thing to hand them.
+    ///
+    /// Since 2026-11-28 (the user picked concept A, Design/ui/Settings_A*.png) three bookmark tabs: «Игра» (all of the
+    /// above), «Аккаунт» (the cloud save: signed in or not + «Войти через Google Play», the on/off switch, the player
+    /// ID for support) and «Помощь» (support mail, ad settings, privacy policy, terms, Discord / YouTube, version).
+    /// The links are localization keys (#link_*), like the menu's Discord and YouTube.
     /// </summary>
-    public class SettingsPanelController : MonoBehaviour
+    public partial class SettingsPanelController : MonoBehaviour
     {
         [SerializeField] private GameObject panelRoot;
         [SerializeField] private RectTransform languageRow;
@@ -33,6 +38,12 @@ namespace CityBuilder.UI
         // the loudness of the music and of every other sound (the user, 2026-11-17), GameSettings
         [SerializeField] private Slider musicSlider;
         [SerializeField] private Slider sfxSlider;
+        // the tabs and their pages: 0 «Игра» (the scroll above), 1 «Аккаунт», 2 «Помощь»
+        [SerializeField] private Image[] tabs = new Image[0];
+        [SerializeField] private RectTransform[] pages = new RectTransform[0];
+        [SerializeField] private Sprite roundSprite;
+        [SerializeField] private Sprite discordGlyph;
+        [SerializeField] private Sprite youTubeGlyph;
 
         private static readonly Color SelectedColor = UiTheme.TabSelected;
         private static readonly Color UnselectedColor = UiTheme.TabIdle;
@@ -81,6 +92,7 @@ namespace CityBuilder.UI
             if (_fogButtons.Count == 0) BuildFogButtons();
             if (_hudButtons.Count == 0) BuildHudButtons();
             if (_graphicsButtons.Count == 0) BuildGraphicsButtons();
+            WireTabs();
             // shown first: a layout rebuilt while the panel is hidden does nothing, and the Auto line
             // then sat on the Auto/Manual buttons
             if (panelRoot != null) panelRoot.SetActive(true);
@@ -88,6 +100,7 @@ namespace CityBuilder.UI
             if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(GameSettings.SfxVolume);
             BuildGraphicsDetails();
             HighlightSelected();
+            ShowTab(_tab);
             ModalGate.SetBlocked(true);
         }
 
