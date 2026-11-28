@@ -225,6 +225,10 @@ not signed in → the device's own page. Write: `InvasionRating.SubmitCurrent()`
 runs) after every run (`InvasionScore.Finish`) and when the hub shows places. Trap: the game sums days by the PHONE's
 date, the boards reset on US Pacific time -- a run near midnight may count in a different day (accepted). Rewards by
 place: still not given (the game must read the place before the reset).
+**Boards MADE 2026-11-28 by the user** (Play Console, «Invasion: Day» `CgkIpPPu_KcREAIQAg`, «Invasion: Week» `CgkIpPPu_KcREAIQAw`,
+numeric, highest first, tamper protection on, icons `Tools/store/leaderboard_icons.py`); ids in the Resources file. Still
+DRAFTS: seen only by accounts in Play Games → «Тестировщики»; publishing waits for the game's properties (description,
+category, 512 icon, 1024x500 feature graphic) -- with the store listing.
 
 ## Playtest 2026-11-17 (BUILT, not seen)
 - The Town Hall's room counts toward the cap in the SANDBOX only (`HousePeople.HallRoomCounts`): in a run it had raised the people.
