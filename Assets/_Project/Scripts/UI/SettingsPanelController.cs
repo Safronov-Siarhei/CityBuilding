@@ -290,6 +290,7 @@ namespace CityBuilder.UI
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = Vector2.zero;
             rect.sizeDelta = new Vector2(680f, height);
+            text.alignment = TextAnchor.MiddleCenter;   // the template is a left caption of a settings line
             return text;
         }
 

@@ -349,7 +349,7 @@ https://claude.ai/artifact/DLLxzFesTdktVVR6uSUwD6 (looks).
 - **The user picked A; BUILT 2026-11-28 (setup green, Editor photos `run.ps1 -Steps settingsshot` -> RunLogs/ui/settings_0..2.png;
   not on a phone):** `SetupProjectMainMenuScene.BuildSettingsPanel` (one builder for menu, game HUD, campaign) makes the
   tabs (glyphs Hud_Settings / Hud_Save / Hud_Info), the old scroll = page 0, empty PageAccount / PageHelp, a red round
-  cross instead of «Назад». `UI/SettingsPanelTabs.cs` (partial of SettingsPanelController) fills pages 1-2 at play time.
+  cross instead of «Назад»; card 1260x800 like the concept (the user: «на концептах окна были шире»), «Игра» lines = caption left + buttons right (`SettingsLine`). `UI/SettingsPanelTabs.cs` (partial of SettingsPanelController) fills pages 1-2 at play time.
   Аккаунт: `CloudSave.Available / SignedIn / Enabled`, `SignInNow` (ICloudBackend.SignInManually = Play Games'
   ManuallyAuthenticate, then the start's read), the switch = `cloud.enabled` (a phone key; off = no read/write),
   `PlayerId` = `player.id` «CC-XXXX-XXXX» made once, in the account progress (travels with the cloud), tap copies.

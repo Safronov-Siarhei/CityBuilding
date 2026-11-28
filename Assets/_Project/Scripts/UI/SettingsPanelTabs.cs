@@ -51,7 +51,7 @@ namespace CityBuilder.UI
                 tabs[i].color = open ? UiTheme.Parchment : UiTheme.TabIdle;
                 // the open tab slides out a little, the closed ones stay tucked under the card
                 var rect = tabs[i].rectTransform;
-                rect.anchoredPosition = new Vector2(open ? -548f : -528f, rect.anchoredPosition.y);
+                rect.anchoredPosition = new Vector2(open ? -718f : -698f, rect.anchoredPosition.y);
             }
             if (_tab == 1) RefreshAccount();
             if (_adsRow != null) _adsRow.SetActive(OpenAdSettings != null);
@@ -71,9 +71,10 @@ namespace CityBuilder.UI
         private void BuildAccountPage(RectTransform page)
         {
             var top = page.rect.height * 0.5f;
-            _statusBox = Panel(page, "Status", 0f, top - 20f, 800f, 230f);
-            _statusTitle = Label(_statusBox.transform, "Title", 34, UiTheme.Bold, new Vector2(0f, 72f), 740f);
-            _statusBody = Label(_statusBox.transform, "Body", 24, UiTheme.Regular, new Vector2(0f, 20f), 740f);
+            var w = page.rect.width - 80f;
+            _statusBox = Panel(page, "Status", 0f, top - 10f, w, 230f);
+            _statusTitle = Label(_statusBox.transform, "Title", 34, UiTheme.Bold, new Vector2(0f, 72f), w - 60f);
+            _statusBody = Label(_statusBox.transform, "Body", 24, UiTheme.Regular, new Vector2(0f, 20f), w - 60f);
             var signIn = CreateRowButton((RectTransform)_statusBox.transform, "SignIn", 0f, 520f, out var signInLabel);
             signIn.rectTransform.anchoredPosition = new Vector2(0f, -62f);
             signIn.color = UiTheme.Gold;
@@ -85,13 +86,13 @@ namespace CityBuilder.UI
             _cloudRow = new GameObject("CloudSwitch", typeof(RectTransform));
             var row = (RectTransform)_cloudRow.transform;
             row.SetParent(page, false);
-            row.sizeDelta = new Vector2(800f, 110f);
+            row.sizeDelta = new Vector2(w, 110f);
             row.anchoredPosition = new Vector2(0f, top - 320f);
             Caption2(row, "#settings_cloud_switch", "#settings_cloud_switch_note");
-            _cloudOn = CreateRowButton(row, "On", 210f, 120f, out var on);
+            _cloudOn = CreateRowButton(row, "On", w * 0.5f - 200f, 120f, out var on);
             on.gameObject.AddComponent<LocalizedText>().SetKey("#settings_gfx_on");
             _cloudOn.GetComponent<Button>().onClick.AddListener(() => { CloudSave.Enabled = true; RefreshAccount(); });
-            _cloudOff = CreateRowButton(row, "Off", 335f, 120f, out var off);
+            _cloudOff = CreateRowButton(row, "Off", w * 0.5f - 70f, 120f, out var off);
             off.gameObject.AddComponent<LocalizedText>().SetKey("#settings_gfx_off");
             _cloudOff.GetComponent<Button>().onClick.AddListener(() => { CloudSave.Enabled = false; RefreshAccount(); });
 
@@ -99,10 +100,10 @@ namespace CityBuilder.UI
             var idRow = new GameObject("PlayerId", typeof(RectTransform));
             var idRect = (RectTransform)idRow.transform;
             idRect.SetParent(page, false);
-            idRect.sizeDelta = new Vector2(800f, 110f);
+            idRect.sizeDelta = new Vector2(w, 110f);
             idRect.anchoredPosition = new Vector2(0f, top - 440f);
             Caption2(idRect, "#settings_player_id", "#settings_player_id_note");
-            var id = CreateRowButton(idRect, "Copy", 255f, 290f, out _idLabel);
+            var id = CreateRowButton(idRect, "Copy", w * 0.5f - 160f, 300f, out _idLabel);
             _idLabel.text = PlayerId;
             id.GetComponent<Button>().onClick.AddListener(() =>
             {
@@ -158,13 +159,14 @@ namespace CityBuilder.UI
             // last of the rows: hidden while no consent window is set, it leaves no hole
             _adsRow = LinkRow(page, ref y, "#settings_ads", "#settings_ads_note", () => OpenAdSettings?.Invoke());
 
-            y = -top + 150f;
-            Round(page, new Vector2(-350f, y - 50f), UiTheme.Info, discordGlyph, () => OpenUrl("#link_discord"));
-            Round(page, new Vector2(-240f, y - 50f), UiTheme.Danger, youTubeGlyph, () => OpenUrl("#link_youtube"));
-            var community = Label(page, "Community", 28, UiTheme.Bold, new Vector2(60f, y - 50f), 380f);
+            y = -top + 110f;
+            var left = -page.rect.width * 0.5f + 40f;
+            Round(page, new Vector2(left + 46f, y - 50f), UiTheme.Info, discordGlyph, () => OpenUrl("#link_discord"));
+            Round(page, new Vector2(left + 156f, y - 50f), UiTheme.Danger, youTubeGlyph, () => OpenUrl("#link_youtube"));
+            var community = Label(page, "Community", 28, UiTheme.Bold, new Vector2(left + 420f, y - 50f), 380f);
             community.alignment = TextAnchor.MiddleLeft;
             community.gameObject.AddComponent<LocalizedText>().SetKey("#settings_community");
-            var version = Label(page, "Version", 22, UiTheme.Regular, new Vector2(0f, -top + 30f), 800f);
+            var version = Label(page, "Version", 22, UiTheme.Regular, new Vector2(0f, y - 50f), page.rect.width - 80f);
             version.alignment = TextAnchor.MiddleRight;
             version.color = UiTheme.InkSoft;
             version.text = string.Format(Localization.Get("#settings_version"), Application.version);
@@ -172,25 +174,26 @@ namespace CityBuilder.UI
 
         private GameObject LinkRow(RectTransform page, ref float y, string titleKey, string subKey, Action tap)
         {
-            var box = Panel(page, titleKey.TrimStart('#'), 0f, y, 800f, 104f);
+            var w = page.rect.width - 80f;
+            var box = Panel(page, titleKey.TrimStart('#'), 0f, y, w, 100f);
             box.color = UiTheme.RowNormal;
             var button = box.gameObject.AddComponent<Button>();
             button.targetGraphic = box;
             button.onClick.AddListener(() => tap());
-            var title = Label(box.transform, "Title", 30, UiTheme.Bold, new Vector2(-10f, subKey != null ? 16f : 0f), 720f);
+            var title = Label(box.transform, "Title", 30, UiTheme.Bold, new Vector2(-10f, subKey != null ? 16f : 0f), w - 80f);
             title.alignment = TextAnchor.MiddleLeft;
             title.gameObject.AddComponent<LocalizedText>().SetKey(titleKey);
             if (subKey != null)
             {
-                var sub = Label(box.transform, "Sub", 22, UiTheme.Regular, new Vector2(-10f, -22f), 720f);
+                var sub = Label(box.transform, "Sub", 22, UiTheme.Regular, new Vector2(-10f, -22f), w - 80f);
                 sub.alignment = TextAnchor.MiddleLeft;
                 sub.color = UiTheme.InkSoft;
                 sub.gameObject.AddComponent<LocalizedText>().SetKey(subKey);
             }
-            var arrow = Label(box.transform, "Arrow", 40, UiTheme.Bold, new Vector2(360f, 0f), 50f);
+            var arrow = Label(box.transform, "Arrow", 40, UiTheme.Bold, new Vector2(w * 0.5f - 40f, 0f), 50f);
             arrow.text = "›";
             arrow.color = UiTheme.Warning;
-            y -= 122f;
+            y -= 114f;
             return box.gameObject;
         }
 
@@ -248,10 +251,11 @@ namespace CityBuilder.UI
         /// <summary>A row's caption on the left: the name, and a small grey note under it.</summary>
         private static void Caption2(RectTransform row, string key, string noteKey)
         {
-            var title = Label(row, "Label", 30, UiTheme.Bold, new Vector2(-180f, 16f), 440f);
+            var x = -row.sizeDelta.x * 0.5f + 300f;
+            var title = Label(row, "Label", 30, UiTheme.Bold, new Vector2(x, 16f), 600f);
             title.alignment = TextAnchor.MiddleLeft;
             title.gameObject.AddComponent<LocalizedText>().SetKey(key);
-            var note = Label(row, "Note", 21, UiTheme.Regular, new Vector2(-180f, -22f), 440f);
+            var note = Label(row, "Note", 21, UiTheme.Regular, new Vector2(x, -22f), 600f);
             note.alignment = TextAnchor.MiddleLeft;
             note.color = UiTheme.InkSoft;
             note.gameObject.AddComponent<LocalizedText>().SetKey(noteKey);

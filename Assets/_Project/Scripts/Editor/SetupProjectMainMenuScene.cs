@@ -151,17 +151,18 @@ namespace CityBuilder.EditorTools
         {
             var line = new GameObject(name, typeof(RectTransform));
             line.transform.SetParent(rows, false);
-            ((RectTransform)line.transform).sizeDelta = new Vector2(680f, 70f);
-            var caption = CreateText(line.transform, "Label", string.Empty, 26, new Vector2(-230f, 0f), new Vector2(220f, 60f), new Color(1f, 1f, 1f, 0.85f));
+            ((RectTransform)line.transform).sizeDelta = new Vector2(1140f, 84f);
+            var caption = CreateText(line.transform, "Label", string.Empty, 30, new Vector2(-400f, 0f), new Vector2(320f, 60f), new Color(1f, 1f, 1f, 0.85f));
             Localize(caption, key);
             caption.alignment = TextAnchor.MiddleLeft;
+            caption.font = UiTheme.Bold;
 
             var go = new GameObject("Slider", typeof(RectTransform), typeof(Slider));
             go.transform.SetParent(line.transform, false);
             var rect = (RectTransform)go.transform;
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = new Vector2(110f, 0f);
-            rect.sizeDelta = new Vector2(440f, 40f);
+            rect.anchoredPosition = new Vector2(170f, 0f);
+            rect.sizeDelta = new Vector2(700f, 40f);
             var knob = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
             var back = CreateImage(go.transform, "Background", new Color(0.12f, 0.08f, 0.05f, 0.9f));
             StretchFull(back.rectTransform);
@@ -219,7 +220,7 @@ namespace CityBuilder.EditorTools
                 var tabRect = tab.rectTransform;
                 tabRect.anchorMin = tabRect.anchorMax = new Vector2(0.5f, 0.5f);
                 tabRect.sizeDelta = new Vector2(190f, 150f);
-                tabRect.anchoredPosition = new Vector2(-540f, 260f - i * 170f);
+                tabRect.anchoredPosition = new Vector2(-700f, 230f - i * 170f);
                 tab.gameObject.AddComponent<Button>().targetGraphic = tab;
                 var glyph = CreateImage(tab.transform, "Glyph", UiTheme.Wood);
                 glyph.sprite = HudGlyph(tabGlyphs[i]);
@@ -239,10 +240,10 @@ namespace CityBuilder.EditorTools
             // The language, the fog's look, the HUD's look (the season and the Invasion's map left for
             // the menu's theme buttons, the user 2026-10-25).
             // + the graphics tier (the user, 2026-11-09), Auto/Manual with details (2026-11-10)
-            cardRect.sizeDelta = new Vector2(920f, 900f);
+            cardRect.sizeDelta = new Vector2(1260f, 800f);   // the concept's width (the user, 2026-11-28: «на концептах окна были шире»)
             cardRect.anchoredPosition = Vector2.zero;
 
-            Localize(CreateText(card.transform, "Title", string.Empty, 40, new Vector2(0f, 390f), new Vector2(680f, 70f)), "#settings_title");
+            Localize(CreateText(card.transform, "Title", string.Empty, 40, new Vector2(0f, 345f), new Vector2(680f, 70f)), "#settings_title");
 
             // the rows scroll between the title and the Back button (the user, 2026-11-10: the manual
             // graphics settings open under the graphics row and make the card taller than the screen)
@@ -250,8 +251,8 @@ namespace CityBuilder.EditorTools
             scroll.transform.SetParent(card.transform, false);
             var scrollRect = scroll.GetComponent<RectTransform>();
             scrollRect.anchorMin = scrollRect.anchorMax = new Vector2(0.5f, 0.5f);
-            scrollRect.anchoredPosition = new Vector2(0f, -25f);
-            scrollRect.sizeDelta = new Vector2(860f, 770f);
+            scrollRect.anchoredPosition = new Vector2(0f, -35f);
+            scrollRect.sizeDelta = new Vector2(1180f, 680f);
             var content = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
             content.transform.SetParent(scroll.transform, false);
             var contentRect = content.GetComponent<RectTransform>();
@@ -277,24 +278,17 @@ namespace CityBuilder.EditorTools
             var musicSlider = CreateVolumeSlider(rows, "MusicVolume", "#settings_music");
             var sfxSlider = CreateVolumeSlider(rows, "SfxVolume", "#settings_sfx");
 
-            Localize(CreateText(rows, "LanguageLabel", string.Empty, 26, Vector2.zero, new Vector2(680f, 50f), new Color(1f, 1f, 1f, 0.75f)), "#settings_language");
-            var languageRowRect = CreateSettingsRow(rows, "LanguageRow", 0f);
-
-            Localize(CreateText(rows, "FogLabel", string.Empty, 26, Vector2.zero, new Vector2(680f, 50f), new Color(1f, 1f, 1f, 0.75f)), "#settings_fog");
-            var fogRowRect = CreateSettingsRow(rows, "FogRow", 0f);
-
-            Localize(CreateText(rows, "HudLabel", string.Empty, 26, Vector2.zero, new Vector2(680f, 50f), new Color(1f, 1f, 1f, 0.75f)), "#settings_hud");
-            var hudRowRect = CreateSettingsRow(rows, "HudRow", 0f);
-
-            var graphicsLabel = CreateText(rows, "GraphicsLabel", string.Empty, 26, Vector2.zero, new Vector2(680f, 50f), new Color(1f, 1f, 1f, 0.75f));
-            Localize(graphicsLabel, "#settings_graphics");
-            var graphicsRowRect = CreateSettingsRow(rows, "GraphicsRow", 0f);
+            // concept A: the caption on the left, its buttons to the right on the same line
+            var languageRowRect = SettingsLine(rows, "Language", "#settings_language", out _);
+            var fogRowRect = SettingsLine(rows, "Fog", "#settings_fog", out _);
+            var hudRowRect = SettingsLine(rows, "Hud", "#settings_hud", out _);
+            var graphicsRowRect = SettingsLine(rows, "Graphics", "#settings_graphics", out var graphicsLabel);
 
             // Auto: one line of what the device got; Manual: the level and the details (built at play time)
             var details = new GameObject("GraphicsDetails", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
             details.transform.SetParent(rows, false);
             var detailsRect = details.GetComponent<RectTransform>();
-            detailsRect.sizeDelta = new Vector2(760f, 0f);
+            detailsRect.sizeDelta = new Vector2(1140f, 0f);
             var detailsLayout = details.GetComponent<VerticalLayoutGroup>();
             detailsLayout.childAlignment = TextAnchor.UpperCenter;
             detailsLayout.spacing = 6f;
@@ -364,6 +358,22 @@ namespace CityBuilder.EditorTools
 
             panelRoot.SetActive(false);
             return controller;
+        }
+
+        /// <summary>A settings line: the caption on the left, an empty row right of it that the panel fills with buttons at play time.</summary>
+        private static RectTransform SettingsLine(Transform rows, string name, string key, out Text caption)
+        {
+            var line = new GameObject(name + "Line", typeof(RectTransform));
+            line.transform.SetParent(rows, false);
+            ((RectTransform)line.transform).sizeDelta = new Vector2(1140f, 90f);
+            caption = CreateText(line.transform, name + "Label", string.Empty, 30, new Vector2(-400f, 0f), new Vector2(320f, 70f), new Color(1f, 1f, 1f, 0.85f));
+            Localize(caption, key);
+            caption.alignment = TextAnchor.MiddleLeft;
+            caption.font = UiTheme.Bold;
+            var row = CreateSettingsRow(line.transform, name + "Row", 0f);
+            row.anchoredPosition = new Vector2(170f, 0f);
+            row.sizeDelta = new Vector2(780f, 72f);
+            return row;
         }
 
         /// <summary>An empty row the settings panel fills with buttons at play time.</summary>
