@@ -11,8 +11,6 @@
 
 Активных зданий: **56** (скрыто: 5).
 
-⚠ Нет иконки: CrystalMine ур.2, CrystalMine ур.3, CrystalMine ур.4, CrystalMine ур.5.
-
 ## Город
 
 ### Лачуга `Hovel`
@@ -326,7 +324,7 @@
 
 | | ур. 1 | ур. 2 | ур. 3 | ур. 4 | ур. 5 |
 |---|---|---|---|---|---|
-| | ![CrystalMine 1](../Assets/_Project/UI/Icons/CrystalMine.png) | нет иконки | нет иконки | нет иконки | нет иконки |
+| | ![CrystalMine 1](../Assets/_Project/UI/Icons/CrystalMine.png) | ![CrystalMine 2](../Assets/_Project/UI/Icons/CrystalMine_L2.png) | ![CrystalMine 3](../Assets/_Project/UI/Icons/CrystalMine_L3.png) | ![CrystalMine 4](../Assets/_Project/UI/Icons/CrystalMine_L4.png) | ![CrystalMine 5](../Assets/_Project/UI/Icons/CrystalMine_L5.png) |
 | Прочность | 250 | 330 | 420 | 520 | 640 |
 | Цена (песочница) | — | дерево 17, камень 21 | дерево 20, камень 24 | дерево 23, камень 27 | дерево 26, камень 30 |
 | Стройка, с (песочница) | 20 | 30 | 40 | 50 | 60 |
