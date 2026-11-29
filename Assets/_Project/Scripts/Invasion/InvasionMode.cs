@@ -251,6 +251,9 @@ namespace CityBuilder.Invasion
             }
 
             RunStarted = true;
+
+            // the Sawmill, then the Quarry into the hand (the user, 2026-11-29): wood and stone carry the run
+            if (buildingPlacer != null) buildingPlacer.BeginRunChain();
         }
 
         private readonly Dictionary<BuildingData, BuildingData> _runCopies = new Dictionary<BuildingData, BuildingData>();

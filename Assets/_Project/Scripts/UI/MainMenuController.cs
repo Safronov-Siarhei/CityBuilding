@@ -121,11 +121,21 @@ namespace CityBuilder.UI
                 // first (the user, 2026-11-28): «Войти» -> sign-in -> the hall; «Позже» -> back to the choice of mode
                 if (CloudSave.Available && !CloudSave.Authenticated && invasionSignIn != null)
                 {
-                    invasionSignIn.Show(() => { if (this != null) _screen = Screen.Invasion; });
+                    invasionSignIn.Show(() => { if (this != null) EnterInvasion(); });
                     return;
                 }
-                _screen = Screen.Invasion;
+                EnterInvasion();
             }
+        }
+
+        /// <summary>
+        /// Into the Invasion: a new player's first visit (InvasionHistory, the user 2026-11-29: like the sandbox's) goes
+        /// straight into a run on the current theme; a player who played before gets the hall.
+        /// </summary>
+        private void EnterInvasion()
+        {
+            if (!InvasionHistory.PlayedBefore) { StartInvasion(); return; }
+            _screen = Screen.Invasion;
         }
 
         public void ShowMain() => _screen = Screen.Main;
@@ -175,6 +185,7 @@ namespace CityBuilder.UI
             GameSessionIntent.NewGameMapId = Invasion.InvasionMode.RunMapId;
             GameSessionIntent.NewGameSeason = MapThemes.SeasonOf(GameSettings.InvasionTheme);
             GameSessionIntent.NewGameIsInvasion = true;
+            InvasionHistory.MarkPlayed();
             LoadingScreen.IntoGame(gameplaySceneName);
         }
 

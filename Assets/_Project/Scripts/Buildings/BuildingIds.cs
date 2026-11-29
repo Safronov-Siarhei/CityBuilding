@@ -27,6 +27,10 @@
         /// <summary>The Плавильня (the user, 2026-11-12): its metals are picked by the bar buttons beside the «!» (UI.FocusHireBar).</summary>
         public const string Smelter = "Smelter";
 
+        /// <summary>The gatherers' yards: the Invasion's run chain puts them into the hand first (BuildingPlacer.RunChainIds).</summary>
+        public const string Sawmill = "Sawmill";
+        public const string Quarry = "Quarry";
+
         /// <summary>
         /// Buildings put away for now (the user, 2026-11-02, the food rework): the Windmill is gone
         /// from the food chain and the Barns from storage -- every food sits in the Pantries. They

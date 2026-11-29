@@ -70,6 +70,19 @@ chosen), more playtests.
 > **Read with:** [army-and-soldiers](army-and-soldiers.md), [maps-and-terrain](maps-and-terrain.md),
 > [orc-raids-and-portals](orc-raids-and-portals.md).
 
+## First visit + the run's chain (the user, 2026-11-29; IN THE CODE, not compiled, not seen)
+- **First visit straight into a run** (like the sandbox's SandboxHistory): `Core/InvasionHistory` (`invasion.played`, Prefs ->
+  cloud; or any run record on the phone). `MainMenuController.ChooseMode(Invasion)`: not signed in -> the «Доска славы»
+  banner first («Позже» = back to the modes, the user's choice); then `EnterInvasion`: never played -> `StartInvasion` on
+  the current theme, no hall; played -> the hall. `StartInvasion` marks the flag.
+- **Every run opens with a chain**: the Sawmill, then the Quarry into the hand (`BuildingPlacer.RunChainIds`, the sandbox's
+  start-chain code), FREE and standing at once (the user's choice), hint lines `#chain_hint_Sawmill/_Quarry` (sheet «Тексты:
+  здания и ресурсы» rows 179-180). Begun by `InvasionMode.BeginRun` (`BuildingPlacer.BeginRunChain`), not by the placer's
+  one-second check. The FIRST WAVE CLOCK IS NOT HELD (the user's choice): `inv_first_wave_sec` runs from the start.
+  A chain building counts toward `max_count` (Sawmill/Quarry 3 in a run).
+- Risk: PlayMode Invasion tests now start with the Sawmill in hand (`IsPlacingMandatoryBuilding`) -- a test that selects or
+  places buildings may need `ClearSelection` / to place the links first.
+
 ## In one paragraph
 Endless defence of a base island against ever-stronger orc waves, played as the King-hero. Dota-like
 map: the island behind a river ring, three earth causeways (not plank bridges) and lanes out to three

@@ -110,6 +110,14 @@ namespace CityBuilder.Buildings
             BuildingIds.Lighthouse, BuildingIds.Warehouse, BuildingIds.Granary, BuildingIds.Treasury, BuildingIds.CrystalMine,
         };
 
+        /// <summary>
+        /// The Invasion's chain (the user, 2026-11-29): every run opens with the Sawmill, then the Quarry in the hand -- free,
+        /// standing at once, each with its line (`#chain_hint_<id>`) -- so the player sees from the start that wood and stone
+        /// carry the run. The wave clock is not held for it (the user's choice). Begun by InvasionMode.BeginRun once the
+        /// castle stands (`BeginRunChain`), not by the one-second check.
+        /// </summary>
+        private static readonly string[] RunChainIds = { BuildingIds.Sawmill, BuildingIds.Quarry };
+
         /// <summary>The start chain's building in hand now, or null.</summary>
         public BuildingData ChainLink => _chainLink;
 
@@ -314,10 +322,11 @@ namespace CityBuilder.Buildings
             _chainChecked = true;
             _chainLink = null;
             _freeNow = null;
-            if (!StoreLedger.Sandbox || BuildingInstance.TownHall == null) return;
+            var run = Invasion.InvasionMode.IsActive;
+            if ((!run && !StoreLedger.Sandbox) || BuildingInstance.TownHall == null) return;
             var map = Maps.MeshMapApplier.Instance;
             var archipelago = map != null && Maps.Archipelago.ArchipelagoMapId.IsArchipelago(map.CurrentMapId);
-            foreach (var id in ChainIds)
+            foreach (var id in run ? RunChainIds : ChainIds)
             {
                 if (id == BuildingIds.Lighthouse && !archipelago) continue;
                 if (id == BuildingIds.CrystalMine && !Wallet.CrystalMineOwned) continue;
@@ -350,6 +359,9 @@ namespace CityBuilder.Buildings
             if (_freeNow == _chainLink) _freeNow = null;
         }
 
+        /// <summary>The run's chain (RunChainIds) into the hand -- InvasionMode.BeginRun, once the castle stands.</summary>
+        public void BeginRunChain() => TryBeginChain();
+
         /// <summary>
         /// Called by save/load when restoring a game where the Town Hall was already placed,
         /// so Start() doesn't force-select it again for a fresh mandatory-placement flow.
@@ -361,7 +373,7 @@ namespace CityBuilder.Buildings
 
         private void Update()
         {
-            if (!_chainChecked && !IsPlacingTownHall && Time.timeSinceLevelLoad > 1f) TryBeginChain();
+            if (!_chainChecked && !IsPlacingTownHall && Time.timeSinceLevelLoad > 1f && !Invasion.InvasionMode.IsActive) TryBeginChain();
             if (ModalGate.IsBlocked) return;
 
             HandleKeyboard();
