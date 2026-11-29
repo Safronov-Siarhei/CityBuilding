@@ -75,7 +75,7 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
 - [~] Invasion leaderboards on Play Games (day / week), decided 2026-11-17. IN THE CODE 2026-11-28 (PlayGamesRating);
       Boards made 2026-11-28 (drafts, ids in `Assets/_Project/Resources/play_games_leaderboards.txt`); U: testers list now,
       PGS «Опубликовать» once description / category / 512 icon / 1024x500 graphic are in (store listing). Prizes: places 1-3 +
-      best N% (sheet), «Награда дня!» window + sign-in banner «Доска славы» IN THE CODE 2026-11-28, NOT COMPILED (setup x2 + photos next).
+      best N% (sheet), «Награда дня!» window + sign-in banner «Доска славы» BUILT (setup x2 green 2026-11-29, photos made; not played on a phone).
 - [~] Payments: Google Play Billing via Unity IAP 5.5.1 (`Core/Billing.cs`, IN THE CODE 2026-11-25) behind `Store`; 14
       products (`Design/store/product_ids.txt`). U: payments profile, first AAB, create + activate the products, license
       testers -- `Design/store/PLAY_BILLING_AND_GAMES.md`.

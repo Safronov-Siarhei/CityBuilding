@@ -70,7 +70,7 @@ chosen), more playtests.
 > **Read with:** [army-and-soldiers](army-and-soldiers.md), [maps-and-terrain](maps-and-terrain.md),
 > [orc-raids-and-portals](orc-raids-and-portals.md).
 
-## First visit + the run's chain (the user, 2026-11-29; IN THE CODE, not compiled, not seen)
+## First visit + the run's chain (the user, 2026-11-29; BUILT, setup x2 green 2026-11-29, not played)
 - **First visit straight into a run** (like the sandbox's SandboxHistory): `Core/InvasionHistory` (`invasion.played`, Prefs ->
   cloud; or any run record on the phone). `MainMenuController.ChooseMode(Invasion)`: not signed in -> the «Доска славы»
   banner first («Позже» = back to the modes, the user's choice); then `EnterInvasion`: never played -> `StartInvasion` on
@@ -277,7 +277,7 @@ Photo: `UiPhotos.InvasionSignIn` (run.ps1 -Steps settingsshot → RunLogs/ui/inv
 code changed), then the photo (a run right after setup photographs with the OLD editor code -- run settingsshot again).
 
 **Rating prizes by SHARE of the board (the user, 2026-11-28: «таблица одна для всех» -- the top places are out of reach
-for most; IN THE CODE, NOT COMPILED):** places 1-3 have their own prizes, then from the 4th place «the best N%» of the
+for most; BUILT, setup x2 green 2026-11-29):** places 1-3 have their own prizes, then from the 4th place «the best N%» of the
 board (Google's approximate player count, `RatingPage.total` from `LeaderboardScoreData.ApproximateCount`):
 place <= ceil(total * N / 100). Day / week: 1st 100/500, 2nd 80/400, 3rd 60/300 (the day's 2nd was a typo «50», fixed to 80), best 1% 40/150, 5% 30/100, 10% 20/60, 25% 10/40, 50% 5/20, the rest 0/0. Keys «Нашествие: настройки»
 `inv_rating_{day|week}_place_1..3`, `_pct_1..5`, `_pct_prize_1..5`, `_others` (the old _upto/_prize rows replaced);
@@ -302,7 +302,7 @@ C v2 REJECTED by the user («эти два не нравится, первый �
 C (`Design/ui/InvasionResults_C.png`: centred chest with light, wax seal «лучшие N%», King + Queen, «Ты N-й из M
 защитников» plaque, «+N», «Забрать»). The C2 pictures stay only as a record of what was turned down.
 
-**«Награда дня!» window + prize delivery IN THE CODE 2026-11-28 (the user: «Да, строй»; NOT COMPILED, not seen):**
+**«Награда дня!» window + prize delivery IN THE CODE 2026-11-28 (the user: «Да, строй»; BUILT, setup x2 green 2026-11-29, photos made, not played):**
 - Art: `python Tools/ui/invasion_results_concepts.py game` → `Assets/_Project/UI/InvasionResults/` (Window, Band, Seal,
   Plaque, RewardPlaque, ClaimButton + layout.json; `UiTextureImport.InvasionResultsFolder`). The .meta files appear at
   the next setup -- commit them then.
