@@ -95,3 +95,5 @@ Existing: only the menu hub (SetupProjectMainMenu.BuildInvasionPanel, #invasion_
 **Online rating (2026-11-17):** user chose Google Play Games leaderboards, DAY + WEEK only (month removed); a «Рейтинг» medallion between the two banners opens «Доска славы» (places + rewards, game-given rewards). Mock-ups APPROVED 2026-11-17 and the UI BUILT (2 banners, swinging medallion, «Доска славы» window, rewards in the sheet, local source); NOT done: GPGS plugin (download needs the user's OK), Play Console board ids (the user), score sending, giving rewards, Pacific-day records. Card invasion-mode.md.
 
 **2026-11-17: hall screen + rating UI APPROVED** («утверждаю»). GPGS hookup postponed by the user («Позже»).
+
+- 2026-11-29: first visit straight into a run (InvasionHistory) after the sign-in banner; every run opens with a FREE Sawmill then Quarry in hand (BuildingPlacer.RunChainIds), wave clock not held. In code, not compiled. Card invasion-mode.md.
