@@ -92,6 +92,8 @@ foreach ($step in $Steps) {
             # the buildings reference (Design/Reference.md) follows the roster, icons and numbers by itself (the user, 2026-11-12)
             $env:PYTHONIOENCODING = 'utf-8'
             python "$project/Tools/docs/reference.py"
+            # the site's guide (docs/guide/data.js + img/) from the same tables (the user, 2026-11-29; card site-guide.md)
+            python "$project/Tools/docs/guide.py"
         }
         'film' {
             # the campaign's opening film rendered frame by frame (Editor/CampaignPhotos.Film) into RunLogs/campaign/film/ -- needs graphics

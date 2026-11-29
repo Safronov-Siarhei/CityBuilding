@@ -1,7 +1,8 @@
 # Site and guide (citycraft-game.web.app)
 
-**Status (2026-11-29):** home page BUILT (`docs/index.html`, EN+RU, not deployed yet -- the user deploys with
-`firebase.cmd deploy --only hosting`). Guide: concept made, waiting for the user's approval; nothing generated yet.
+**Status (2026-11-29):** home page BUILT (`docs/index.html`, EN+RU) with a «Путеводитель» button. Guide v1 BUILT
+(`docs/guide/`): buildings, army, heroes, search, Sandbox/Invasion switch, RU/EN; checked in a local browser (desktop +
+phone width), NOT deployed (the user deploys with `firebase.cmd deploy --only hosting`), not seen by the user.
 
 ## What exists
 - `docs/` is the Firebase Hosting root (project citycraft-game): `index.html` (home), `privacy-policy.html`,
@@ -23,12 +24,28 @@
 - **Languages**: RU + EN now, the other 7 with the game's translation.
 - Sections: Здания, Армия, Герои, Ресурсы, Лаборатория, Враги, Режимы, Механики; search over everything.
 
-## Concept (2026-11-29, not approved yet)
+## Concept (2026-11-29, APPROVED «Утверждаю»)
 `Design/site_concepts/guide.css` + `guide_home.html`, `guide_hero.html`, `guide_building.html` (real art, King's numbers
 real at level 10, the sawmill's partly made up) → `Guide_home.png`, `Guide_hero.png` (desktop 1440), `Guide_building.png`
 (phone 390, rendered at 2x). Render: headless Chrome `--screenshot` (its window is at least 500 wide: the phone page is
 held to 390 by `.mobile .wrap` and cropped).
 
+## Guide v1 (how it is made)
+- `Tools/docs/guide.py` (imports `Tools/docs/reference.py`) reads the balance CSVs, localization, icons and unit
+  pictures and writes `docs/guide/data.js` (`window.GUIDE = {buildings, units, heroes, skills, cats}`) + `docs/guide/img/`
+  (WEBP, ~3 MB; the folder is wiped each run). It runs after every `setup` in `Tools/research/run.ps1`, right after
+  reference.py -- commit the regenerated `docs/guide/` with the task.
+- `docs/guide/index.html` is hand-made, one page, no libraries. Addresses: `#/`, `#/buildings`, `#/b/<Id>`, `#/army`,
+  `#/u/<id>`, `#/heroes`, `#/h/<id>`; `?m=sandbox|invasion`, `?l=ru|en`; both remembered in localStorage.
+- Mode switch: each item carries `sandbox` and `invasion` rows (`invasion` null = not in the mode → «нет в этом режиме»);
+  on Invasion a building's cells that differ from the sandbox are purple + chip «в Нашествии другие числа».
+- Heroes: a level slider recomputes health/damage/respawn and the skill texts by the game's formulas (see guide.py's
+  hero section); skill texts are the game's own `#skill_*_desc` keys (`_desc_sandbox` override in the sandbox).
+- Notes: buildings/units from `Design/buildings/descriptions.tsv` (RU only for now), heroes from
+  `Design/reference/heroes.tsv` (RU+EN).
+- Spoilers: `spoiler(html)` in the page (also `window.guideSpoiler`) -- ready, nothing uses it yet (no bosses section).
+
 ## Open
-- The user's verdict on the concept; then the generator (Tools/docs/ → docs/guide/), the articles tab, the search index.
+- Sections Ресурсы, Лаборатория, Враги (spoilers), Режимы, Механики (shown as «скоро»); articles in a sheet tab.
+- EN notes for buildings/units; the other 7 languages with the game's translation.
 - Deploy the home page; the Play listing «Веб-сайт».
