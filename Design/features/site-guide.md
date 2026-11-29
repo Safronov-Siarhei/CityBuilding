@@ -43,6 +43,9 @@ held to 390 by `.mobile .wrap` and cropped).
   hero section); skill texts are the game's own `#skill_*_desc` keys (`_desc_sandbox` override in the sandbox).
 - Notes: buildings/units from `Design/buildings/descriptions.tsv` (RU only for now), heroes from
   `Design/reference/heroes.tsv` (RU+EN).
+- A building with one model for every level (the crystal mine) shows the level below's picture (guide.py).
+- Language picker: the button shows the CURRENT language (flag + name) and opens a list (the user, 2026-11-29: a
+  button saying «EN» on a Russian page read as «the language is English»).
 - Spoilers: `spoiler(html)` in the page (also `window.guideSpoiler`) -- ready, nothing uses it yet (no bosses section).
 
 ## Open

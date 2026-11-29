@@ -97,7 +97,7 @@ def copy_img(src, name, size):
         im = im.crop(bb)
     im.thumbnail((size, size), Image.LANCZOS)
     dst = os.path.splitext(dst)[0] + ".webp"     # webp: a fifth of the PNG's bytes on a phone's connection
-    im.save(dst, "WEBP", quality=86, method=6)
+    im.save(dst, "WEBP", quality=86, method=4)
     return "img/" + os.path.splitext(name)[0] + ".webp"
 
 
@@ -175,6 +175,8 @@ def collect_buildings(L, notes_b, inv_b, sand_b):
         top = int(note[1]) if len(note) > 1 and note[1].isdigit() else 5
         icons = [copy_img(os.path.join(ICONS, f"{bid}.png" if lv == 1 else f"{bid}_L{lv}.png"), f"b_{bid}_{lv}.png", 160)
                  for lv in range(1, top + 1)]
+        for i in range(1, len(icons)):           # one model for every level (the crystal mine): the level below's picture
+            icons[i] = icons[i] or icons[i - 1]
         name = L.get(f"#building_{bid.lower()}", {"ru": row["display_name"], "en": bid})
         sb = sand_b.get(bid)
         ib = inv_b.get(bid)

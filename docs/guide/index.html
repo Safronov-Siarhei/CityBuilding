@@ -31,8 +31,17 @@
   .switch button { all: unset; cursor: pointer; padding: 6px 12px; border-radius: 9px; font-weight: 700; color: #f1dcae; display: inline-flex; align-items: center; gap: 6px; }
   .switch button.on { background: linear-gradient(#ffe39a, #e0a83a); color: #4a2408; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
   .switch img { width: 20px; height: 20px; }
-  .lang { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--cream); text-shadow: 0 1px 2px #000; }
-  .lang img { width: 28px; height: 19px; border-radius: 3px; box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+  /* the language picker: the CURRENT language on the button (the user, 2026-11-29: «EN» on a Russian page read as English) */
+  .langbox { position: relative; }
+  .lang { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: #4a2408;
+    background: linear-gradient(#fff3cf, #ead39f); border: 2px solid #8a5a1c; border-radius: 10px; padding: 5px 10px; box-shadow: 0 3px 8px rgba(0,0,0,.4); }
+  .lang img, .langlist img { width: 28px; height: 19px; border-radius: 3px; box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+  .lang i { font-style: normal; font-size: 11px; }
+  .langlist { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; margin: 0; padding: 4px; list-style: none; min-width: 150px;
+    background: #fff3cf; border: 2px solid #8a5a1c; border-radius: 10px; box-shadow: 0 6px 14px rgba(0,0,0,.45); }
+  .langlist button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box;
+    padding: 6px 8px; border-radius: 7px; font-weight: 700; color: #4a2408; }
+  .langlist button:hover, .langlist button.on { background: #ead39f; }
   .sheet { margin-top: 12px; padding: 12px 16px 16px; border: 34px solid transparent;
     border-image: url(../assets/panel.png) 46 46 56 46 fill / 34px 34px 40px 34px stretch; filter: drop-shadow(0 8px 14px rgba(0,0,0,.5)); }
   h1 { margin: 0 0 4px; font-size: 30px; line-height: 1.15; }
@@ -127,7 +136,13 @@
       <button type="button" data-mode="sandbox"><img src="../assets/ico_build.png" alt=""><span data-t="sandbox">Песочница</span></button>
       <button type="button" data-mode="invasion"><img src="../assets/ico_army.png" alt=""><span data-t="invasion">Нашествие</span></button>
     </div>
-    <button type="button" class="lang" id="lang"><img id="flag" src="../assets/Flag_ru.png" alt=""><span id="langname">RU</span></button>
+    <div class="langbox">
+      <button type="button" class="lang" id="lang" aria-haspopup="listbox"><img id="flag" src="../assets/Flag_ru.png" alt=""><span id="langname">Русский</span><i>▼</i></button>
+      <ul class="langlist" id="langlist" hidden>
+        <li><button type="button" data-lang="ru"><img src="../assets/Flag_ru.png" alt="">Русский</button></li>
+        <li><button type="button" data-lang="en"><img src="../assets/Flag_en.png" alt="">English</button></li>
+      </ul>
+    </div>
   </div>
   <main class="sheet" id="view"></main>
   <footer>© 2026 Depigo Games · CityCraft · <span data-t="generated">Числа взяты из игры</span> ·
@@ -270,7 +285,7 @@
       (b.invasion && !same(b.invasion, b.sandbox) ? '<span class="chip inv">' + t('diffChip') + '</span>' : '') +
       (rows ? '' : '<span class="chip none">' + t('notIn') + '</span>') +
       (n(b.note) ? '<p>' + esc(n(b.note)) + '</p>' : '') +
-      '<div class="levels">' + b.icons.map(function (src, i) { return '<div><img src="' + src + '" alt=""><span>' + (i + 1) + '</span></div>'; }).join('') + '</div>';
+      '<div class="levels">' + b.icons.filter(Boolean).map(function (src, i) { return '<div><img src="' + src + '" alt=""><span>' + (i + 1) + '</span></div>'; }).join('') + '</div>';
     if (rows) {
       var cols = []; for (var i = 1; i <= b.levels; i++) cols.push(i);
       var cut = rows.map(function (r) { return { k: r.k, v: r.v.slice(0, b.levels) }; });
@@ -301,7 +316,7 @@
       '<span class="chip">' + t(u.group) + '</span>' + (rows ? '' : '<span class="chip none">' + t('notIn') + '</span>') +
       (n(u.note) ? '<p>' + esc(n(u.note)) + '</p>' : '') +
       '<p class="note">' + t('hired') + '<a href="#/b/' + u.where.id + '">' + esc(bName(u.where.id)) + '</a> ' + t('lvl') + ' ' + fmt(u.where.level) + '</p>' +
-      '<div class="levels">' + u.pics.map(function (src, i) { return '<div><img src="' + src + '" alt=""><span>' + (i + 1) + '</span></div>'; }).join('') + '</div>';
+      '<div class="levels">' + u.pics.filter(Boolean).map(function (src, i) { return '<div><img src="' + src + '" alt=""><span>' + (i + 1) + '</span></div>'; }).join('') + '</div>';
     if (rows) {
       var cols = []; for (var i = 1; i <= rows[0].v.length; i++) cols.push(i);
       html += '<h2>' + t('levels') + '</h2>' + rowsTable(rows, null, cols);
@@ -368,16 +383,22 @@
   function chrome() {
     document.querySelectorAll('.switch button').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === mode); });
     document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t(e.dataset.t); });
-    document.getElementById('flag').src = '../assets/Flag_' + (lang === 'ru' ? 'en' : 'ru') + '.png';
-    document.getElementById('langname').textContent = lang === 'ru' ? 'EN' : 'RU';
+    document.getElementById('flag').src = '../assets/Flag_' + lang + '.png';
+    document.getElementById('langname').textContent = lang === 'ru' ? 'Русский' : 'English';
+    document.querySelectorAll('#langlist button').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
     document.documentElement.lang = lang;
     document.title = 'CityCraft — ' + t('guide');
   }
   document.querySelectorAll('.switch button').forEach(function (b) {
     b.addEventListener('click', function () { mode = b.dataset.mode; try { store.guideMode = mode; } catch (e) {} chrome(); route(); });
   });
-  document.getElementById('lang').addEventListener('click', function () {
-    lang = lang === 'ru' ? 'en' : 'ru'; try { store.guideLang = lang; } catch (e) {} chrome(); route();
+  var list = document.getElementById('langlist');
+  document.getElementById('lang').addEventListener('click', function (e) { e.stopPropagation(); list.hidden = !list.hidden; });
+  document.addEventListener('click', function () { list.hidden = true; });
+  list.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      lang = b.dataset.lang; try { store.guideLang = lang; } catch (e) {} chrome(); route();
+    });
   });
   window.addEventListener('hashchange', route);
   chrome();
