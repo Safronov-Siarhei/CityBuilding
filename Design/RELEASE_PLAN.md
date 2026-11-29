@@ -108,7 +108,8 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
       Left: phone test. The 99 MB ceiling is waived for this SDK (the user, 2026-11-28).
 - [x] IN-GAME privacy link -- BUILT 2026-11-28 in the settings «Помощь» tab (+ terms, support mail). (Google: the policy must be linked on the store page AND inside the app): a «Политика
       конфиденциальности» button in the main-menu settings opening the URL; none exists yet (checked 2026-11-25).
-- [~] SITE HOME PAGE `docs/index.html` MADE 2026-11-28 (EN+RU, the privacy page's kit: logo, ribbon, «Скоро в Google Play»
+- [~] SITE DEPLOYED 2026-11-29 (home + guide https://citycraft-game.web.app/guide/); U: the Play listing «Веб-сайт».
+      SITE HOME PAGE `docs/index.html` MADE 2026-11-28 (EN+RU, the privacy page's kit: logo, ribbon, «Скоро в Google Play»
       button -- set PLAY_URL in its script when live --, 3 mode cards from the menu art, 6 features with the game's glyphs,
       Discord/YouTube/mail, privacy + terms links; pictures `Tools/store/site_assets.py`; local preview: .claude/launch.json
       «site»). U: `firebase.cmd deploy --only hosting`, then the Play listing «Веб-сайт». Was: the root https://citycraft-game.web.app/
