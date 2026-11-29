@@ -80,6 +80,7 @@ game; batchmode loop). Read those two only when changing data or running Unity.
 | [piggy-bank](piggy-bank.md) | «Копилка»: BUILT 2026-11-16 (not seen): 5 levels 300..3000, +50 % full, 1/min active play + 40 tasks (3 per 8 h), button on menus, window, «!», shatter, Store piggy_1..5 | копилка, свинка, задания дня |
 | [sandbox-freedom](sandbox-freedom.md) | «Свобода песочницы»: paid ($0.99 once) world settings -- raids, neighbour peace, quiet start, fires/storms/plague, start goods, build/research speed, fog; what changes in game; piggy tasks off in an easier world; BUILT 2026-11-17 (new sandbox screen A3, in-game scroll, banner), not seen | свобода песочницы, настройки мира, покупка |
 | [ideas](ideas.md) | the user's PARKED ideas (PvP raids, lane mode, whirlpool, water tower, roulette…) — not to be built until asked | идеи, PvP, тракт, водоворот, водная башня, рулетка |
+| [site-guide](site-guide.md) | the site citycraft-game.web.app: home page (docs/index.html), the generated guide (buildings, army, heroes, Sandbox/Invasion switch, spoilers) | сайт, путеводитель, вики, справочник, docs, firebase hosting |
 | [store-listing](store-listing.md) | Google Play icon candidates (orc over the wall, builder king), Tools/store/make_icons.py; the rate-us window concept (king + orc over a blurred town) | иконка, гугл плей, стор, листинг, оценка, отзыв, окно оценки |
 | **Pipelines** | | |
 | [balance-and-localization](balance-and-localization.md) | Google Sheet → CSV → BalanceConfig; localization keys | баланс, таблица, локализация |
