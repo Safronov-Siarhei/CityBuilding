@@ -2,7 +2,8 @@
 
 **Status (2026-11-29):** home page BUILT (`docs/index.html`, EN+RU) with a «Путеводитель» button. Guide v1 BUILT
 (`docs/guide/`): buildings, army, heroes, search, Sandbox/Invasion switch, RU/EN; checked in a local browser (desktop +
-phone width), NOT deployed (the user deploys with `firebase.cmd deploy --only hosting`), not seen by the user.
+phone width); DEPLOYED 2026-11-29 by the user (`cd G:\Fork\CityBuilding; firebase.cmd deploy --only hosting` --
+it must run from the project folder, where firebase.json is) and checked live: https://citycraft-game.web.app/guide/
 
 ## What exists
 - `docs/` is the Firebase Hosting root (project citycraft-game): `index.html` (home), `privacy-policy.html`,
