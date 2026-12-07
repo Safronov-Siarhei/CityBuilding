@@ -3,7 +3,7 @@
 **Status (2026-11-10):** two icon candidates, each as a flat drawing (king corrected once by the
 user) and as a 3D render from the game's models; waiting for the user's corrections and pick. Not yet uploaded anywhere; no store screenshots yet. Rate-us window: concept + mock-up only.
 
-## Store graphics (2026-12-07, WAITING for the user's pick)
+## Store graphics (2026-12-07: icon approved; feature graphics A/B REJECTED -- the user disliked both)
 - `Tools/store/make_feature_graphic.py` -> `Design/store/Store_Icon_512.png` (the launcher icon AppIcon.png, 3D orc,
   at 512, no alpha: the store icon must match the launcher one), `Feature_A.png` (1024x500: summer loading picture +
   menu logo, dark oval behind the logo, vignette), `Feature_B.png` (same + the rate-us orc chief on the right,
@@ -14,7 +14,7 @@ user) and as a 3D render from the game's models; waiting for the user's correcti
 - **The game's icon NOW = the 3D orc** (the user, 2026-11-10: «поставь пока что орка, оставим вопрос
   открытым»): `Assets/_Project/UI/AppIcon.png` (1024, rendered straight there by
   `render_icons_3d.py -- orc <abs path>/AppIcon.png 1024`); SetupProject sets it as the default icon.
-  Replacing the file keeps its GUID, so no setup is needed to switch. Orc vs king is still open.
+  Replacing the file keeps its GUID, so no setup is needed to switch. 2026-12-07 the user: «иконку я уже утверждал» -- the orc is THE icon (store icon = Store_Icon_512.png).
 - Concepts proposed: island diorama, orc over the wall, builder king, banner crest, galleon. The user
   picked **2 (orc)** and **3 (king)**; both polished, to be A/B tested later with Play Console store
   listing experiments.
