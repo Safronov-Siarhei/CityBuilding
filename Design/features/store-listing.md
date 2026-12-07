@@ -42,6 +42,14 @@ user) and as a 3D render from the game's models; waiting for the user's correcti
   asset, «Добавить на страницу приложения». The file must be pushed first.
 - Trap: Load_summer.png already has the King in the middle -- do not paste another King (first try had two).
 
+## Texts / ASO (2026-12-07)
+- `Design/store/ASO.md`: Google Play search suggestions (EN+RU) for ~30 seeds each, the top 8 per key query with
+  installs, the ranking rules, the recommended title/short/full description EN+RU (title EN «CityCraft: Medieval
+  Builder», RU «CityCraft: Средневековый город»; «offline / без интернета» in the short one). Waiting for the user.
+- How the data was taken (no paid tool): play.google.com in the built-in browser -- the search box's suggestions
+  (set the input's value + an input event, read `[role=option]`), and `fetch('/store/search?q=..&c=apps&hl=..&gl=..')`
+  -> app ids -> each details page's <title> + installs.
+
 ## Icon
 - **The game's icon NOW = the 3D orc** (the user, 2026-11-10: «поставь пока что орка, оставим вопрос
   открытым»): `Assets/_Project/UI/AppIcon.png` (1024, rendered straight there by

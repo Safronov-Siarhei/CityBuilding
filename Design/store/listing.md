@@ -1,5 +1,7 @@
 # CityCraft — Google Play listing texts (draft, 2026-11-24)
 
+**SUPERSEDED IN PART (2026-12-07): the ASO texts are in `Design/store/ASO.md` (keywords from Google Play search, competitors, recommended title/short/full EN+RU). The drafts below are the older version.**
+
 Drafts for the user to pick and edit (Design/RELEASE_PLAN.md step E). Limits: title 30, short 80, full 4000 chars.
 Google forbids in the title/icon: «#1», «best», «free», prices, emoji, ALL CAPS words. Only features that are in the
 release build are promised (campaign up to the prologue; Invasion leaderboards only if Play Games is in by then).

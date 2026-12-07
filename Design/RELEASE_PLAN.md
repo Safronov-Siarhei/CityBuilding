@@ -148,7 +148,7 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
 - [ ] Translations last: en ru de fr es pt it pl tr, then a check that every text fits its box.
 
 ### E. Store listing (C drafts, U approves and uploads)
-- [~] Name, short description (80 chars), full description (4000), EN + RU drafts in `Design/store/listing.md`
+- [~] Name, short description (80 chars), full description (4000): ASO version 2026-12-07 in `Design/store/ASO.md` (waiting for the user), older drafts in `Design/store/listing.md`
       (2026-11-24), waiting for the user's pick and edits; other languages with the game's translations.
 - [~] Icon 512x512, feature graphic 1024x500 (2026-12-07: icon = the orc, approved; banner = Design/store/Feature_Siege.png (siege render + logo); BOTH UPLOADED 2026-12-07 to the default store listing (draft, en-US; name/descriptions still empty)), 4-8 phone screenshots (+ tablet ones).
 - [x] Privacy policy PUBLISHED 2026-11-24 at https://citycraft-game.web.app/privacy-policy.html (Firebase Hosting,
