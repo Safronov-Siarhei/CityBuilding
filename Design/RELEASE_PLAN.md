@@ -150,7 +150,7 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
 ### E. Store listing (C drafts, U approves and uploads)
 - [~] Name, short description (80 chars), full description (4000), EN + RU drafts in `Design/store/listing.md`
       (2026-11-24), waiting for the user's pick and edits; other languages with the game's translations.
-- [ ] Icon 512x512, feature graphic 1024x500, 4-8 phone screenshots (+ tablet ones).
+- [~] Icon 512x512, feature graphic 1024x500 (2026-12-07: Store_Icon_512 + Feature_A/B made, waiting for the pick; card store-listing), 4-8 phone screenshots (+ tablet ones).
 - [x] Privacy policy PUBLISHED 2026-11-24 at https://citycraft-game.web.app/privacy-policy.html (Firebase Hosting,
       project citycraft-game on the user's working Google account; the user deploys from THEIR terminal --
       Claude's shell is sandboxed: run `firebase.cmd deploy --only hosting` from APPDATA npm in the project folder).

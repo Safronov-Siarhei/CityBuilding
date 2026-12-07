@@ -3,6 +3,13 @@
 **Status (2026-11-10):** two icon candidates, each as a flat drawing (king corrected once by the
 user) and as a 3D render from the game's models; waiting for the user's corrections and pick. Not yet uploaded anywhere; no store screenshots yet. Rate-us window: concept + mock-up only.
 
+## Store graphics (2026-12-07, WAITING for the user's pick)
+- `Tools/store/make_feature_graphic.py` -> `Design/store/Store_Icon_512.png` (the launcher icon AppIcon.png, 3D orc,
+  at 512, no alpha: the store icon must match the launcher one), `Feature_A.png` (1024x500: summer loading picture +
+  menu logo, dark oval behind the logo, vignette), `Feature_B.png` (same + the rate-us orc chief on the right,
+  facing the King already in the picture), `Feature_Sheet.png` (both + the middle a narrow header keeps).
+- Trap: Load_summer.png already has the King in the middle -- do not paste another King (first try had two).
+
 ## Icon
 - **The game's icon NOW = the 3D orc** (the user, 2026-11-10: «поставь пока что орка, оставим вопрос
   открытым»): `Assets/_Project/UI/AppIcon.png` (1024, rendered straight there by
