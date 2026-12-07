@@ -21,7 +21,11 @@ user) and as a 3D render from the game's models; waiting for the user's correcti
   (z 1.5) to the walk, orcs on it and on the walk fighting men-at-arms/knights; archers every 0.6 cell on the walk
   (NOT on the Barbican/towers: their tops are pointed roofs); 60 arrows in flight on arcs, arrows stuck in the
   ground; dead orcs (`lie()`: turned over, lowest point on the ground) under the wall and in a foreground clearing.
-  Waiting for the user's verdict.
+  Round 3 (the user): fewer arrows (18 in flight, 12 in the ground, 0-2 per dead); walls and Barbican are GREY at
+  every level and FortifiedTower LIGHT at every level (lineup render) -> the towers are now the wall's grey
+  `WallFortTower-lvl5`, yaw 180 (door to the town); only small orcs on the wall (OrcGrunt/OrcThrower), two more
+  climbing INSIDE the siege tower; fighters and nearby archers turned to the fight (a model faces -Y: yaw =
+  atan2(dx, -dy)). Waiting for the user's verdict.
 - Trap: Load_summer.png already has the King in the middle -- do not paste another King (first try had two).
 
 ## Icon

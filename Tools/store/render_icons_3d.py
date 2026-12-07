@@ -448,8 +448,10 @@ def siege_scene():
             if any(abs(x - t) < 1.1 for t in TOWERS):
                 continue
             copy_of("Fence1-lvl5-Straight", (x, 0, 0), yaw=90)
+    # the wall's own grey fort towers (the light FortifiedTower clashed with the grey wall: the user, round 3),
+    # turned so their doors face the town
     for t in TOWERS:
-        copy_of("FortifiedTower1-lvl5", (t, 0, 0))
+        copy_of("WallFortTower-lvl5", (t, 0, 0), yaw=180)
     # the town behind the wall
     town = ["Church1-lvl4", "Cottage1-lvl4", "Manor1-lvl4", "Tavern1-lvl4", "Windmill1-lvl4", "Cottage1-lvl4",
             "Baker1-lvl4", "Hovel1-lvl4", "Castle1-lvl4", "Cottage1-lvl4", "Granary1-lvl4", "Warehouse1-lvl4"]
@@ -460,26 +462,32 @@ def siege_scene():
     # the siege tower against the wall left of the Barbican, its bridge down on the wall walk
     ST_X = -3.0
     copy_of("SiegeTower", (ST_X, -1.2, 0), yaw=180)
+    # two more climbing inside the tower, up its ladder
+    copy_of("OrcGrunt", (ST_X - 0.15, -1.35, 0.55), yaw=10)
+    copy_of("OrcThrower", (ST_X + 0.18, -1.5, 0.05), yaw=-15)
     for k in (-1, 0, 1):
         beam("Bridge", (ST_X + k * 0.22, -0.72, 1.5), (ST_X + k * 0.22, 0.05, WALK + 0.03), 0.2, wood)
     archers = ("SoldierArcher-lvl3", "SoldierCrossbow-lvl3", "SoldierArcher-lvl2", "SoldierCrossbow-lvl2")
     fighters = ("SoldierManAtArms-lvl3", "SoldierKnight-lvl3", "SoldierSpearman-lvl3", "SoldierManAtArms-lvl2")
     orcs = ["OrcGrunt", "OrcGrunt-lvl2", "OrcGrunt-lvl3", "OrcBrute", "OrcBrute-lvl2", "OrcThrower", "OrcTorchbearer"]
-    # the fight on the wall walk: orcs off the bridge, fighters meeting them from both sides
-    copy_of("OrcBrute-lvl2", (ST_X, -0.45, 1.44), yaw=180)
-    copy_of("OrcGrunt-lvl3", (ST_X - 0.2, -0.95, 1.49), yaw=170)
-    copy_of("OrcGrunt-lvl2", (ST_X + 0.2, -1.1, 1.49), yaw=190)
-    for (dx, kind, yaw) in ((-0.35, "OrcGrunt-lvl3", 120), (0.4, "OrcBrute", 240), (-0.05, "OrcGrunt-lvl2", 200)):
-        copy_of(kind, (ST_X + dx, 0.08, WALK), yaw=yaw)
-    for (dx, yaw) in ((-0.95, -70), (-1.35, -80), (0.95, 70), (1.3, 85)):
+    # the fight on the wall walk: only the SMALL orcs up there (the user, round 3), off the bridge, fighters
+    # meeting them from both sides FACE to face. A model faces -Y; facing (dx, dy) is yaw = atan2(dx, -dy).
+    def face(dx, dy):
+        return math.degrees(math.atan2(dx, -dy))
+    copy_of("OrcGrunt", (ST_X, -0.45, 1.44), yaw=180)
+    copy_of("OrcThrower", (ST_X + 0.15, -1.0, 1.49), yaw=185)
+    for (dx, yaw) in ((-0.35, face(-1, 0)), (0.38, face(1, 0))):
+        copy_of("OrcGrunt", (ST_X + dx, 0.08, WALK), yaw=yaw)
+    for (dx, yaw) in ((-0.9, face(1, 0)), (-1.3, face(1, 0.1)), (0.9, face(-1, 0)), (1.3, face(-1, 0.1))):
         copy_of(rnd.choice(fighters), (ST_X + dx, 0.02, WALK), yaw=yaw)
     # defenders all along the walk (the Barbican's and the towers' tops are pointed roofs), shooting down at the horde (models face -Y)
     walk_x = [x / 10 for x in range(-110, 111, 6)]
     for x in walk_x:
         if abs(x - ST_X) < 1.7 or any(abs(x - t) < 1.05 for t in TOWERS) or abs(x) < 1.75:
             continue
-        copy_of(rnd.choice(archers), (x + rnd.uniform(-0.08, 0.08), rnd.uniform(-0.12, 0.05), WALK),
-                yaw=rnd.uniform(-20, 20))
+        near = x - ST_X
+        yaw = face(-near, 0.15) if abs(near) < 3.2 else rnd.uniform(-20, 20)  # near the fight: turned to it
+        copy_of(rnd.choice(archers), (x + rnd.uniform(-0.08, 0.08), rnd.uniform(-0.12, 0.05), WALK), yaw=yaw)
     # siege engines and the horde, facing the wall (+Y): yaw 180
     copy_of("SiegeRam", (0.0, -1.55, 0), yaw=180)
     copy_of("OrcChief", (1.15, -3.0, 0), yaw=160, scale=1.25)
@@ -489,7 +497,7 @@ def siege_scene():
                   (2.4, -7.4, 80, False)]
     for (x, y, yaw, down) in front_dead:
         lie(rnd.choice(("OrcGrunt", "OrcGrunt-lvl2", "OrcGrunt-lvl3", "OrcBrute")), x, y, yaw, face_down=down)
-        for _k in range(rnd.randint(2, 3)):
+        for _k in range(rnd.randint(1, 2)):
             arrow((x + rnd.uniform(-0.12, 0.12), y + rnd.uniform(-0.1, 0.1), 0.24),
                   (rnd.uniform(-0.2, 0.2), 0.5, -1.0), arrow_mats, 0.3)
         placed.append((x, y))
@@ -514,15 +522,15 @@ def siege_scene():
                 break
         placed.append((x, y))
         lie(rnd.choice(orcs[:5]), x, y, rnd.uniform(0, 360), face_down=rnd.random() < 0.6)
-        for _k in range(rnd.randint(1, 3)):
+        for _k in range(rnd.randint(0, 1)):
             arrow((x + rnd.uniform(-0.12, 0.12), y + rnd.uniform(-0.12, 0.12), 0.22),
                   (rnd.uniform(-0.2, 0.2), 0.5, -1.0), arrow_mats, 0.3)
-    for _ in range(40):
+    for _ in range(12):
         x, y = rnd.uniform(-9, 9), rnd.uniform(-0.9, -7)
         arrow((x, y, 0.1), (rnd.uniform(-0.2, 0.2), 0.6, -1.0), arrow_mats, 0.3)
     # arrows in flight: from the walk down onto the horde, each somewhere along its arc
     shooters = [x for x in walk_x if abs(x - ST_X) > 1.7 and abs(x) > 1.75]
-    for _ in range(60):
+    for _ in range(18):
         sx = rnd.choice(shooters)
         tx, ty = rnd.choice(targets)
         t = rnd.uniform(0.25, 0.8)
