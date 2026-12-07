@@ -137,7 +137,7 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
       2026-12-07: SDK + events stages 1-3 (menu, tutorial, Invasion, sandbox, ads/offers) + consent window v2 (two
       switches) IN THE CODE and committed; privacy policy (docs/) and Data safety answers UPDATED, site DEPLOYED 2026-12-07 (new machine: Node LTS +
       firebase-tools via npm.cmd, firebase.cmd login) ; GA event data retention set to 14 months 2026-12-07 -- U: update the Data safety form. Left (C): APK + DebugView, install size.
-      U: register the custom definitions from Design/store/firebase_custom_definitions.tsv (31 dimensions, 29 metrics).
+      Custom definitions from Design/store/firebase_custom_definitions.tsv REGISTERED 2026-12-07 (31 dimensions, 29 metrics; sec in Seconds).
 - [ ] Old-save check: real saves kept as fixtures, loaded by a test every run (see save-load card).
 
 ### D. Quality pass (U plays, C fixes)
