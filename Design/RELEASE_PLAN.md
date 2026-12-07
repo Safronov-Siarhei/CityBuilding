@@ -139,7 +139,7 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
       switches) IN THE CODE and committed; privacy policy (docs/) and Data safety answers UPDATED, site DEPLOYED 2026-12-07 (new machine: Node LTS +
       firebase-tools via npm.cmd, firebase.cmd login) ; GA event data retention set to 14 months 2026-12-07 -- Data safety form checked against the answers 2026-12-07: already matches (no edits). Left (C): APK + DebugView, install size.
       Custom definitions from Design/store/firebase_custom_definitions.tsv REGISTERED 2026-12-07 (31 dimensions, 29 metrics; sec in Seconds).
-- [ ] Old-save check: real saves kept as fixtures, loaded by a test every run (see save-load card).
+- [ ] Old-save check: real saves kept as fixtures, loaded by a test every run (see save-load card). MOVED to AFTER the first release (the user, 2026-12-07: nobody has saves yet) -- take the fixtures from the released build, the test guards the FIRST UPDATE.
 
 ### D. Quality pass (U plays, C fixes)
 - [x] One general test run (EditMode), fix what fails -- 466/466 on 2026-11-28 (62a5a888e).
