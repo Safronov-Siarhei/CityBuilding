@@ -7,7 +7,7 @@
 
 Opens the models file, builds the scene, renders, never saves:
 
-    blender --background Buildings-Size1-Models.blend --python Tools/store/render_icons_3d.py -- <orc|king|figure_king|figure_orc|figure_skeleton_l|figure_skeleton_r> <out.png> [size]
+    blender --background Buildings-Size1-Models.blend --python Tools/store/render_icons_3d.py -- <orc|king|siege|figure_king|figure_orc|figure_skeleton_l|figure_skeleton_r> <out.png> [size]
 """
 import math
 import os
@@ -380,12 +380,126 @@ def figure_scene(root, yaw, retouch=False):
     sun("Fill", (75, 0, 60), 0.9, (170, 200, 255))
 
 
+# ---------------------------------------------------------------- the store's feature graphic: orcs storm the wall
+def copy_of(root_name, at, yaw=0.0, scale=1.0):
+    """A linked copy of a model (root + children, meshes shared), so one model can stand many times."""
+    src = bpy.data.objects[root_name]
+    made = {}
+
+    def dup(o, parent):
+        c = o.copy()
+        col.objects.link(c)
+        c.hide_render = o.name.endswith("-size")
+        made[o] = c
+        if parent is not None:
+            c.parent = parent
+            c.matrix_parent_inverse = o.matrix_parent_inverse.copy()
+        for ch in o.children:
+            dup(ch, c)
+        return c
+
+    r = dup(src, None)
+    r.location = at
+    r.rotation_euler = (0, 0, math.radians(yaw))
+    r.scale = (scale, scale, scale)
+    return r
+
+
+def siege_scene():
+    """The user, 2026-12-07: «сделай штурм стены орками» -- a 1024x500 store banner. The player's lvl5 stone wall
+    with a gate and two towers runs across; archers on the wall walk; a horde of orcs, the chief in front, a ram at
+    the gate and a siege tower at the wall; torches and fire; the town's roofs behind the wall; a sunset sky."""
+    rnd = random.Random(11)
+    grass = mat("Grass", (96, 150, 62), 0.95)
+    dirt = mat("Dirt", (140, 112, 74), 0.95)
+    box("Ground", (0, 0, -0.05), (60, 60, 0.1), grass, bevel=0)
+    box("Trampled", (0, -2.2, -0.004), (20, 3.6, 0.01), dirt, bevel=0)
+    # the wall along X at y = 0 (a straight piece runs along its own Y: turn it 90)
+    for i in range(-9, 10):
+        x = i * 1.0
+        if abs(x) < 0.9 or abs(abs(x) - 3.0) < 0.6:
+            continue
+        copy_of("Fence1-lvl5-Straight", (x, 0, 0), yaw=90)
+    copy_of("Gate1-lvl5", (0, 0, 0), yaw=GATE_YAW)
+    for x in (-3.0, 3.0):
+        copy_of("WallTower-lvl5", (x, 0, 0))
+    # the town behind the wall
+    town = ["Church1-lvl4", "Cottage1-lvl4", "Manor1-lvl4", "Tavern1-lvl4", "Windmill1-lvl4", "Cottage1-lvl4",
+            "Baker1-lvl4", "Hovel1-lvl4", "Castle1-lvl4", "Cottage1-lvl4", "Granary1-lvl4", "Warehouse1-lvl4"]
+    spots = [(-5.5, 3.0), (-3.6, 2.6), (-1.8, 3.4), (1.6, 2.6), (4.2, 3.6), (6.0, 2.8), (-7.5, 3.2),
+             (2.9, 4.6), (0.0, 6.5), (-4.6, 5.2), (6.8, 5.4), (-2.4, 5.6)]
+    for name, (x, y) in zip(town, spots):
+        copy_of(name, (x, y, 0), yaw=rnd.choice((0, 90, 180, 270)))
+    # defenders on the wall walk, facing out (models face -Y)
+    for x in (-7.2, -5.6, -4.2, -1.7, 1.6, 4.3, 5.8, 7.4):
+        copy_of(rnd.choice(("SoldierArcher-lvl3", "SoldierCrossbow-lvl3", "SoldierArcher-lvl2")),
+                (x + rnd.uniform(-0.15, 0.15), WALK_Y, WALK_Z), yaw=rnd.uniform(-15, 15))
+    # siege engines
+    copy_of("SiegeRam", (0.0, -1.25, 0), yaw=180)
+    copy_of("SiegeTower", (-4.9, -0.95, 0), yaw=180)
+    # the horde, facing the wall (+Y): yaw 180
+    copy_of("OrcChief", (1.15, -3.0, 0), yaw=160, scale=1.25)
+    kinds = ["OrcGrunt", "OrcGrunt-lvl2", "OrcGrunt-lvl3", "OrcBrute", "OrcBrute-lvl2", "OrcThrower",
+             "OrcTorchbearer"]
+    placed = [(1.15, -3.0), (0.0, -1.25), (-4.9, -0.95)]
+    torches = []
+    for _ in range(70):
+        for _try in range(30):
+            x, y = rnd.uniform(-9, 9), rnd.uniform(-1.4, -7.5)
+            if all((x - a) ** 2 + (y - b) ** 2 > 0.45 ** 2 for a, b in placed):
+                break
+        placed.append((x, y))
+        k = rnd.choice(kinds)
+        copy_of(k, (x, y, 0), yaw=180 + rnd.uniform(-25, 25))
+        if k == "OrcTorchbearer":
+            torches.append((x, y))
+    # light
+    cam = camera((2.6, -9.6, 1.55), (-0.3, 0.0, 1.25), 36)
+    backdrop(cam, 40.0, ((0.0, (255, 196, 120)), (0.35, (240, 132, 70)), (0.75, (150, 60, 60)), (1.0, (70, 30, 50))))
+    world((255, 180, 130), 0.45)
+    sun("Key", (62, 0, -150), 3.4, (255, 214, 170))
+    sun("Fill", (50, 0, 30), 0.9, (150, 170, 255))
+    for (x, y) in torches:
+        point("Torch", (x, y - 0.1, 0.95), 4, (255, 140, 50), 0.1)
+    # fires on the wall and in the town (siege fire), with embers
+    fire = mat("Fire", (255, 150, 50), emit=8.0)
+    smoke = mat("Smoke", (118, 104, 100), 1.0)
+    for (x, y, z, s) in ((-5.6, 2.4, 1.0, 0.5), (4.6, 3.3, 1.3, 0.45), (-1.6, 4.0, 1.2, 0.35)):
+        point("Blaze", (x, y, z), 120 * s, (255, 120, 40), 0.4)
+        for _ in range(int(40 * s)):
+            bpy.ops.mesh.primitive_ico_sphere_add(radius=rnd.uniform(0.01, 0.03), subdivisions=1,
+                                                  location=(x + rnd.gauss(0, 0.4), y + rnd.gauss(0, 0.3), z + rnd.uniform(0, 2.5)))
+            e = bpy.context.active_object
+            e.data.materials.append(fire)
+            for c in e.users_collection:
+                c.objects.unlink(e)
+            col.objects.link(e)
+        # smoke over the fire: dark puffs rising and leaning with the wind
+        for k in range(26):
+            t = k / 25
+            r = (0.18 + 0.5 * t) * s * 2 * rnd.uniform(0.7, 1.1)
+            bpy.ops.mesh.primitive_ico_sphere_add(radius=r, subdivisions=2,
+                                                  location=(x + 2.2 * t * s * 2 + rnd.gauss(0, 0.12), y + 1.2 * t + rnd.gauss(0, 0.1),
+                                                            z + 0.5 + 3.4 * t * s * 2 + rnd.gauss(0, 0.1)))
+            e = bpy.context.active_object
+            e.data.materials.append(smoke)
+            for c in e.users_collection:
+                c.objects.unlink(e)
+            col.objects.link(e)
+
+
+GATE_YAW = float(os.environ.get("SIEGE_GATE_YAW", "90"))
+WALK_Y = float(os.environ.get("SIEGE_WALK_Y", "0"))
+WALK_Z = float(os.environ.get("SIEGE_WALK_Z", "1.2"))
+
+
 SCENES = {"orc": orc_scene, "king": king_scene,
           "figure_king": lambda: figure_scene("HeroKing", 22),
           "figure_orc": lambda: figure_scene("OrcChief", -22),
           # the plague banner's sides (the user, 2026-11-13): the dungeon's skeleton, turned in from each side
           "figure_skeleton_l": lambda: figure_scene("MonsterSkeleton", 24),
-          "figure_skeleton_r": lambda: figure_scene("MonsterSkeleton", -24)}
+          "figure_skeleton_r": lambda: figure_scene("MonsterSkeleton", -24),
+          "siege": siege_scene}
 # any model by name: figure:<Object>:<yaw> (concept renders, e.g. the torchbearer 2026-11-14)
 if which.startswith("figure:"):
     _, _name, _yaw = which.split(":")
@@ -401,7 +515,9 @@ sc.render.image_settings.file_format = 'PNG'
 sc.render.image_settings.color_mode = 'RGBA' if FIGURE else 'RGB'
 sc.view_settings.view_transform = 'Standard'
 sc.view_settings.look = 'None'
-if not FIGURE:
+if which == "siege":  # the feature graphic: 1024 x 500 at `size` wide
+    sc.render.resolution_x, sc.render.resolution_y = size, size * 500 // 1024
+elif not FIGURE:
     sc.render.resolution_x = sc.render.resolution_y = size
 sc.render.resolution_percentage = 100
 try:

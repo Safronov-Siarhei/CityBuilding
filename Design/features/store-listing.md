@@ -8,6 +8,12 @@ user) and as a 3D render from the game's models; waiting for the user's correcti
   at 512, no alpha: the store icon must match the launcher one), `Feature_A.png` (1024x500: summer loading picture +
   menu logo, dark oval behind the logo, vignette), `Feature_B.png` (same + the rate-us orc chief on the right,
   facing the King already in the picture), `Feature_Sheet.png` (both + the middle a narrow header keeps).
+- **Siege banner (the user, 2026-12-07: «сделай штурм стены орками»)**: `Design/store/Feature_Siege.png`, rendered by
+  `render_icons_3d.py -- siege <abs out> 2048` (2048x1000, downscaled to 1024x500): linked copies (`copy_of`) of the
+  game's models -- Fence1-lvl5 wall (straight pieces turned 90), Gate1-lvl5 (yaw 90, env SIEGE_GATE_YAW), two
+  WallTower-lvl5, archers/crossbowmen lvl2-3 on the walk, SiegeRam at the gate, SiegeTower at the wall, OrcChief x1.25 in
+  front, ~70 orcs (grunts, brutes, throwers, torchbearers with point lights), a lvl4 town + Castle behind, three
+  fires with smoke puffs, sunset sky. Waiting for the user's verdict.
 - Trap: Load_summer.png already has the King in the middle -- do not paste another King (first try had two).
 
 ## Icon
