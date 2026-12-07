@@ -1,0 +1,61 @@
+kind	parameter	name in GA (display name)	scope	unit	events	what it is
+dimension	mode	mode	Event		mode_card_view	the mode card seen: tutorial / sandbox / invasion / campaign / online / workshop
+dimension	lang	lang	Event		language_set	language picked (also a user property lang)
+dimension	item	item	Event		shop_item_tap, shop_buy	shop product id
+dimension	place	place	Event		shop_open, ad_show, ad_not_ready, ad_reward, ad_closed	where it happened (shop: menu / mine / sandbox; ads: the ad button's placement)
+dimension	theme	theme	Event		inv_run_start	Invasion map theme
+dimension	building	building	Event		inv_build_first, sb_build_first, sb_level_first, sb_relocate, sb_ruin_restore, sb_ruin_clear, sb_first_building_lost, sb_instant_build	building id
+dimension	map	map	Event		sb_game_start, sandbox_map	sandbox map id
+dimension	cause	cause	Event		sb_fire, sb_first_death	fire: started / lightning / torch; death: hunger / sickness / beasts / killed
+dimension	bundle	bundle	Event		offer_taken, offer_shortage_taken	offer bundle id
+dimension	booster	booster	Event		booster_used	booster id
+dimension	kind	kind	Event		sb_ship	ship kind
+dimension	step	step	Event		tutorial_quit	tutorial step left on (1-based)
+dimension	new	new	Event		sb_game_start	1 = new world, 0 = a save loaded
+dimension	raids	raids	Event		sb_game_start	world setting: raids option
+dimension	peace	peace	Event		sb_game_start	world setting: neighbour peace 0/1
+dimension	quiet	quiet	Event		sb_game_start	world setting: quiet start option
+dimension	fires	fires	Event		sb_game_start	world setting: fires 0/1
+dimension	storms	storms	Event		sb_game_start	world setting: storms 0/1
+dimension	plague	plague	Event		sb_game_start	world setting: plague 0/1
+dimension	goods	goods	Event		sb_game_start	world setting: start goods option
+dimension	build	build	Event		sb_game_start	world setting: build speed option
+dimension	research	research	Event		sb_game_start	world setting: research speed option
+dimension	fog	fog	Event		sb_game_start	world setting: fog 0/1
+dimension	option	option	Event		world_set_*	option picked
+dimension	in_game	in_game	Event		world_set_*	1 = changed inside a game, 0 = in the menu
+dimension	how	how	Event		sb_session_end	0 = left the town, 1 = app to the background
+dimension	won	won	Event		sb_game_over	1 = victory
+dimension	twice	twice	Event		daily_bonus_claim	1 = doubled by an ad
+dimension	week	week	Event		inv_results_shown, inv_prize_claimed	1 = weekly rating, 0 = daily
+dimension	record	record	Event		inv_run_end	1 = a new personal best
+dimension	slot	slot	Event		offer_taken	offer slot index
+metric	sec	sec	Event	Seconds	tut_NN_*, inv_chain_*, sb_chain_*, inv_wave_done, inv_run_end, inv_quit	seconds (of a step / since the last link / of the run)
+metric	taps	taps	Event	Standard	tut_NN_*, inv_chain_*, sb_chain_*	screen presses during the step
+metric	wave	wave	Event	Standard	inv_* , sb_raid, sb_tribute	Invasion wave / orc wave number
+metric	day	day	Event	Standard	sb_*	sandbox game day
+metric	level	level	Event	Standard	inv_king_fell, sb_raid, sb_level_first, sb_dungeon_enter	a level (King, orcs, building, dungeon)
+metric	rank	rank	Event	Standard	inv_results_shown, inv_prize_claimed	place in the rating
+metric	prize	prize	Event	Standard	inv_results_shown, inv_prize_claimed	crystals won
+metric	score	score	Event	Standard	inv_run_end	run score
+metric	fps	fps	Event	Standard	inv_run_end	average frames per second of the run
+metric	bosses	bosses	Event	Standard	inv_run_end	bosses slain
+metric	camps	camps	Event	Standard	inv_run_end	camp buildings razed
+metric	castle_pct	castle_pct	Event	Standard	inv_wave_done	castle health left, %
+metric	gold	gold	Event	Standard	inv_wave_done	gold at the wave's end
+metric	min	min	Event	Standard	sb_day, sb_session_end	minutes played
+metric	people	people	Event	Standard	sb_day, sb_plague	residents
+metric	buildings	buildings	Event	Standard	sb_day	player buildings
+metric	hall	hall	Event	Standard	sb_day	Town Hall level
+metric	coins	coins	Event	Standard	sb_day	coins in store
+metric	crystals	crystals	Event	Standard	sb_day, sb_instant_build	crystals (held / spent)
+metric	happy	happy	Event	Standard	sb_day	happiness %
+metric	islands	islands	Event	Standard	sb_day, sb_new_island	islands with buildings
+metric	lost	lost	Event	Standard	sb_day	buildings lost since the last snapshot
+metric	d_hunger	d_hunger	Event	Standard	sb_day	deaths from hunger since the last snapshot
+metric	d_sick	d_sick	Event	Standard	sb_day	deaths from sickness since the last snapshot
+metric	d_beasts	d_beasts	Event	Standard	sb_day	deaths from predators since the last snapshot
+metric	d_killed	d_killed	Event	Standard	sb_day	killed by enemies since the last snapshot
+metric	orcs	orcs	Event	Standard	sb_raid	orcs in a raid (score raids)
+metric	ships	ships	Event	Standard	sb_raid	orc ships in a raid (table waves)
+metric	count	count	Event	Standard	sb_research_done, devgift_shown	how many (research done / gift number)

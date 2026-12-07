@@ -27,6 +27,7 @@ namespace CityBuilder.EditorTools
     ///   ~227 MB and Play caps the base download at 200 MB), signed with the UPLOAD KEY from environment variables
     ///   CB_KEYSTORE (path), CB_KEYSTORE_PASS, CB_KEY_ALIAS, CB_KEY_PASS -- never from the repo, which is public --
     ///   and versionCode from `-versionCode N` (the wrapper passes the git commit count: always growing).
+    ///   Native symbols: the symbol table inside the bundle (Play Console) and a .symbols.zip beside it (Crashlytics).
     ///
     /// Deliberately NOT wired into SetupProject: regenerating the project is something every test
     /// run does, and a 10-20 minute IL2CPP compile has no business happening on that path.
@@ -95,6 +96,14 @@ namespace CityBuilder.EditorTools
                 // per-frame timings far more than it explains them.
                 options |= BuildOptions.Development | BuildOptions.ConnectWithProfiler;
             }
+            // native debug symbols (RELEASE_PLAN B, 2026-12-07): the store bundle carries the symbol table inside, so Play
+            // Console's crash reports name the functions (the warning on the first upload), and a .symbols.zip beside it
+            // for Crashlytics (build_android.ps1 -Store uploads it with the Firebase CLI); other builds make none
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.level = store
+                ? Unity.Android.Types.DebugSymbolLevel.SymbolTable : Unity.Android.Types.DebugSymbolLevel.None;
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.format = store
+                ? Unity.Android.Types.DebugSymbolFormat.IncludeInBundle | Unity.Android.Types.DebugSymbolFormat.Zip
+                : Unity.Android.Types.DebugSymbolFormat.Zip;
             // the CPU/GPU frame times Cheats/PerfProbe logs (FrameTimingManager) -- the development build only
             PlayerSettings.enableFrameTimingStats = development;
             // no Vulkan pre-transform: on the Samsung A71 (Adreno 618) the frame came out squeezed into the left part of
@@ -123,6 +132,16 @@ namespace CityBuilder.EditorTools
             // Editor's PlayerPrefs and persistentDataPath are keyed by it (saves, account switcher).
             var editorName = PlayerSettings.productName;
             PlayerSettings.productName = AppName;
+            // a build for players: no stack traces on plain logs and warnings (ReleaseLogs keeps only warnings and errors
+            // in the log there); errors and exceptions keep theirs for Crashlytics
+            var forPlayers = HasFlag("-release") || store;
+            var logTrace = PlayerSettings.GetStackTraceLogType(LogType.Log);
+            var warningTrace = PlayerSettings.GetStackTraceLogType(LogType.Warning);
+            if (forPlayers)
+            {
+                PlayerSettings.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
+                PlayerSettings.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None);
+            }
             BuildReport report;
             try
             {
@@ -131,6 +150,8 @@ namespace CityBuilder.EditorTools
             finally
             {
                 PlayerSettings.productName = editorName;
+                PlayerSettings.SetStackTraceLogType(LogType.Log, logTrace);
+                PlayerSettings.SetStackTraceLogType(LogType.Warning, warningTrace);
                 // the Editor and the everyday APKs keep the debug key and a plain APK
                 PlayerSettings.Android.useCustomKeystore = keystoreBefore;
                 PlayerSettings.Android.keystorePass = PlayerSettings.Android.keyaliasPass = "";

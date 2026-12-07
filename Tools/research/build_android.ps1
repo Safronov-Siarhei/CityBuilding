@@ -75,6 +75,24 @@ if ($p.ExitCode -ne 0) {
         foreach ($m in ($mods.Keys | Where-Object { $_ -eq 'base' -or $_ -like '*Pack' -or $_ -like '*Content' } | Sort-Object)) { if ($mods[$m]) { Write-Output ("  {0,-20} {1,6:N1} MB" -f $m, ($mods[$m] / 1000000)) } }
         if ($install -gt 99) { Write-Output ("INSTALL {0:N1} MB -- OVER THE 99 MB CEILING: move content to the download pack" -f $install) }
         else { Write-Output ("install {0:N1} MB (ceiling 99)" -f $install) }
+        # the native symbols for Crashlytics (Play Console reads its copy from inside the bundle): the zip Unity wrote
+        # beside the .aab, unpacked and uploaded with the Firebase CLI (firebase.cmd login once per machine); the app id
+        # comes from Assets/google-services.json, which is not in the repo
+        $symbols = Get-ChildItem "$project/Builds/Android" -Filter *.symbols.zip -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
+        $services = "$project/Assets/google-services.json"
+        $firebase = Get-Command firebase.cmd -ErrorAction SilentlyContinue
+        if (-not $symbols) { Write-Output 'NO .symbols.zip next to the bundle -- Crashlytics will show native crashes without names' }
+        elseif (-not (Test-Path $services) -or -not $firebase) { Write-Output "symbols: $($symbols.Name) -- NOT sent to Crashlytics (needs Assets/google-services.json and firebase.cmd)" }
+        else {
+            $appId = ((Get-Content $services -Raw | ConvertFrom-Json).client | Select-Object -First 1).client_info.mobilesdk_app_id
+            $dir = "$project/RunLogs/symbols"
+            if (Test-Path $dir) { Remove-Item $dir -Recurse -Force }
+            Expand-Archive $symbols.FullName -DestinationPath $dir
+            # the CLI runs a Java tool: Unity's own OpenJDK if no JAVA_HOME is set
+            if (-not $env:JAVA_HOME) { $env:JAVA_HOME = Join-Path (Split-Path $unity) 'Data\PlaybackEngines\AndroidPlayer\OpenJDK' }
+            & $firebase.Source crashlytics:symbols:upload "--app=$appId" $dir
+            Write-Output "symbols: $($symbols.Name) sent to Crashlytics (exit $LASTEXITCODE)"
+        }
         return
     }
     $apkName = if ($Development) { 'CityBuilding-dev.apk' } else { 'CityBuilding.apk' }

@@ -138,6 +138,11 @@ TRAP: campaign levels other than city defence would pass InSandbox if they have 
   from their `Firebase/Editor/*Dependencies.xml` into `FirebaseSetup.Libraries`.
 
 ## Before building (open)
+- Custom definitions for GA reports: `Design/store/firebase_custom_definitions.tsv` (31 event-scoped dimensions = text
+  and yes/no/option params, 29 metrics = counts and seconds; limits 50/50). Register BEFORE release (GA counts a
+  parameter only from its registration on): Google Analytics → Admin → Custom definitions. A NEW parameter in the
+  code = a new row there.
+- Native symbols for Crashlytics: build_android.ps1 -Store uploads them (RELEASE_PLAN B).
 - An APK on a phone + Firebase DebugView, and the
   install size measured (download-size card).
 - CONSENT WINDOW v2 -- the user picked variant B (2026-12-07): one window «Ваши данные», two switches «Статистика игры»

@@ -64,11 +64,17 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
       level 1, archipelago start layout + 1 dungeon; everything else ONE fast-follow pack, no on-demand).
       STEP 2 BUILT 2026-11-28 (dungeons, islands, campaign 2-3, sandbox-only building levels 3-5): install 92.4 MB (was 213), six packs by mode 4.5-32 MB; sandbox saves in the cloud.
       Left: phone check from internal testing.
-- [ ] Native debug symbols for Play Console crash reports (the first upload warned, 2026-11-25): Android symbols
-      export in the -Store build (`EditorUserBuildSettings.androidCreateSymbols`), upload the .zip with each release.
+- [~] Native debug symbols for Play Console crash reports (the first upload warned, 2026-11-25): IN THE CODE 2026-12-07
+      (not compiled yet) -- BuildAndroid -store sets `UserBuildSettings.DebugSymbols` level SymbolTable, format
+      IncludeInBundle|Zip: Play Console reads them from the .aab itself (no manual upload); build_android.ps1 -Store
+      unpacks the .symbols.zip and runs `firebase.cmd crashlytics:symbols:upload` (needs google-services.json + a
+      firebase login on the machine; JAVA_HOME = Unity's OpenJDK). Check on the first store build.
 - [x] Target SDK 36 confirmed by Play Console on the first upload (2026-11-25).
 - [x] Target API level = Google's current requirement; 64-bit only (already ARM64).
-- [ ] Release flags: no cheats, no PerfProbe, no debug logs (`-release` / CB_RELEASE already exists).
+- [~] Release flags CHECKED 2026-12-07: the cheat window compiles empty under CB_RELEASE (-release and -store), the
+      inspector cheats (OrcSpawn/Resource/Research) have no runtime code, both PerfProbes run only in a development
+      build. Added (not compiled yet): `Core/ReleaseLogs.cs` -- CB_RELEASE keeps only warnings and errors in the log; BuildAndroid
+      drops stack traces of logs and warnings in player builds.
 
 ### C. Must-have features before players (C, decisions U)
 - [x] Cloud save of crystals + campaign progress (Play Games Saved Games) -- monetization card «BEFORE RELEASE».
@@ -130,8 +136,8 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
       policy, Design/store/play_console_answers.md (Data safety: app interactions, diagnostics, IDs for analytics).
       2026-12-07: SDK + events stages 1-3 (menu, tutorial, Invasion, sandbox, ads/offers) + consent window v2 (two
       switches) IN THE CODE and committed; privacy policy (docs/) and Data safety answers UPDATED, site DEPLOYED 2026-12-07 (new machine: Node LTS +
-      firebase-tools via npm.cmd, firebase.cmd login) ; GA event data retention set to 14 months 2026-12-07 -- U: update the Data safety form. Left (C): APK + DebugView, install size,
-      native symbols; the parameter list for the Firebase console.
+      firebase-tools via npm.cmd, firebase.cmd login) ; GA event data retention set to 14 months 2026-12-07 -- U: update the Data safety form. Left (C): APK + DebugView, install size.
+      U: register the custom definitions from Design/store/firebase_custom_definitions.tsv (31 dimensions, 29 metrics).
 - [ ] Old-save check: real saves kept as fixtures, loaded by a test every run (see save-load card).
 
 ### D. Quality pass (U plays, C fixes)
