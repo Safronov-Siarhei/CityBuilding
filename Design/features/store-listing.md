@@ -25,7 +25,10 @@ user) and as a 3D render from the game's models; waiting for the user's correcti
   every level and FortifiedTower LIGHT at every level (lineup render) -> the towers are now the wall's grey
   `WallFortTower-lvl5`, yaw 180 (door to the town); only small orcs on the wall (OrcGrunt/OrcThrower), two more
   climbing INSIDE the siege tower; fighters and nearby archers turned to the fight (a model faces -Y: yaw =
-  atan2(dx, -dy)). Waiting for the user's verdict.
+  atan2(dx, -dy)).
+  Round 4 (the user: «остальное норм»): dead orcs sink by a third of their lying thickness (horns/weapons made them
+  float); the climbing orc stands on the tower's middle floor (z 0.8, x0.85 so his horns clear the top floor 1.35) --
+  at z 0.55 he cut through the floors. Last round's picture = the banner unless the user says otherwise.
 - Trap: Load_summer.png already has the King in the middle -- do not paste another King (first try had two).
 
 ## Icon

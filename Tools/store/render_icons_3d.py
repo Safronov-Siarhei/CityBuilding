@@ -410,9 +410,11 @@ def lie(root_name, x, y, yaw, face_down=True):
     r = copy_of(root_name, (x, y, 0), yaw=0)
     r.rotation_euler = (math.radians(-90 if face_down else 90), 0, math.radians(yaw))
     bpy.context.view_layer.update()
-    low = min((o.matrix_world @ Vector(c)).z for o in [r] + list(r.children_recursive)
-              if o.type == 'MESH' and not o.hide_render for c in o.bound_box)
-    r.location.z -= low - 0.005
+    zs = [(o.matrix_world @ Vector(c)).z for o in [r] + list(r.children_recursive)
+          if o.type == 'MESH' and not o.hide_render for c in o.bound_box]
+    # horns and weapons stick out below the body: set on its lowest point, a body floats (the user, round 4),
+    # so it sinks by a third of its lying thickness -- a part of it goes into the ground
+    r.location.z -= min(zs) + 0.33 * (max(zs) - min(zs))
     return r
 
 
@@ -462,8 +464,9 @@ def siege_scene():
     # the siege tower against the wall left of the Barbican, its bridge down on the wall walk
     ST_X = -3.0
     copy_of("SiegeTower", (ST_X, -1.2, 0), yaw=180)
-    # two more climbing inside the tower, up its ladder
-    copy_of("OrcGrunt", (ST_X - 0.15, -1.35, 0.55), yaw=10)
+    # two more on their way up inside: one at the ladder, one at the foot
+    # at the ladder on the middle floor (z 0.8), a little smaller so his horns stay under the top floor (1.35)
+    copy_of("OrcGrunt", (ST_X - 0.12, -1.45, 0.8), yaw=180, scale=0.85)
     copy_of("OrcThrower", (ST_X + 0.18, -1.5, 0.05), yaw=-15)
     for k in (-1, 0, 1):
         beam("Bridge", (ST_X + k * 0.22, -0.72, 1.5), (ST_X + k * 0.22, 0.05, WALK + 0.03), 0.2, wood)
