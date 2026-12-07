@@ -3,7 +3,7 @@
 **Status (2026-11-10):** two icon candidates, each as a flat drawing (king corrected once by the
 user) and as a 3D render from the game's models; waiting for the user's corrections and pick. Not yet uploaded anywhere; no store screenshots yet. Rate-us window: concept + mock-up only.
 
-## Store graphics (2026-12-07: icon approved; feature graphics A/B REJECTED -- the user disliked both)
+## Store graphics (2026-12-07: icon approved (orc); banner = the siege render + logo; first A/B rejected)
 - `Tools/store/make_feature_graphic.py` -> `Design/store/Store_Icon_512.png` (the launcher icon AppIcon.png, 3D orc,
   at 512, no alpha: the store icon must match the launcher one), `Feature_A.png` (1024x500: summer loading picture +
   menu logo, dark oval behind the logo, vignette), `Feature_B.png` (same + the rate-us orc chief on the right,
@@ -28,7 +28,11 @@ user) and as a 3D render from the game's models; waiting for the user's correcti
   atan2(dx, -dy)).
   Round 4 (the user: «остальное норм»): dead orcs sink by a third of their lying thickness (horns/weapons made them
   float); the climbing orc stands on the tower's middle floor (z 0.8, x0.85 so his horns clear the top floor 1.35) --
-  at z 0.55 he cut through the floors. Last round's picture = the banner unless the user says otherwise.
+  at z 0.55 he cut through the floors.
+  **Logo (the user, 2026-12-07, after a look at 12 top games' banners: 9 of 12 carry their name):** the menu logo at
+  the TOP MIDDLE over the Barbican's spires, 40 % of the width, dark glow: `make_feature_graphic.py siege` composes it
+  on `Design/store/Feature_Siege_Raw2048.png` (the raw render, kept so the logo can move without re-rendering) ->
+  `Feature_Siege.png` = THE store banner. Not uploaded to Play Console yet.
 - Trap: Load_summer.png already has the King in the middle -- do not paste another King (first try had two).
 
 ## Icon

@@ -1,5 +1,7 @@
 """Google Play store graphics (2026-12-07): the 512x512 store icon and the 1024x500 feature graphic.
 
+    python Tools/store/make_feature_graphic.py siege  ->  Design/store/Feature_Siege.png (THE banner: the siege render
+        Feature_Siege_Raw2048.png from render_icons_3d.py -- siege, plus the logo at the top middle)
     python Tools/store/make_feature_graphic.py  ->  Design/store/Store_Icon_512.png,
                                                     Design/store/Feature_A.png (town + logo),
                                                     Design/store/Feature_B.png (town + logo + the orc chief),
@@ -11,6 +13,7 @@ picture (a render of the game's town), the menu's logo and the rate-us window's 
 the feature graphic with no text of its own; keep the subject in the middle (phones crop the sides).
 """
 import os
+import sys
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
@@ -81,6 +84,27 @@ def feature(with_heroes):
     return base.convert('RGB')
 
 
+def siege_with_logo():
+    """The approved siege render (the user, 2026-12-07) with the menu's logo at the top middle, over the sky between
+    the Barbican's spires (the user picked it after a look at 12 top games: 9 of 12 carry their name; the centre is
+    left free for Play's video button). Composed at 2048 and scaled down."""
+    base = Image.open(OUT + 'Feature_Siege_Raw2048.png').convert('RGBA')
+    bw, bh = base.size
+    lg = Image.open(UI + 'MenuArt/Logo_CityCraft.png').convert('RGBA')
+    w = round(bw * 0.40)
+    lg = lg.resize((w, round(lg.height * w / lg.width)), Image.LANCZOS)
+    pad = 60
+    glow = Image.new('RGBA', (lg.width + pad * 2, lg.height + pad * 2), (0, 0, 0, 0))
+    sh = Image.new('RGBA', lg.size, (20, 8, 4, 0))
+    sh.putalpha(lg.split()[3].point(lambda a: a * 0.75))
+    glow.alpha_composite(sh, (pad, pad))
+    glow = glow.filter(ImageFilter.GaussianBlur(22))
+    x, y = (bw - lg.width) // 2, round(bh * 0.045)
+    base.alpha_composite(glow, (x - pad, y - pad + 8))
+    base.alpha_composite(lg, (x, y))
+    base.convert('RGB').resize((W, H), Image.LANCZOS).save(OUT + 'Feature_Siege.png', optimize=True)
+
+
 def main():
     icon = Image.open(UI + 'AppIcon.png').convert('RGB').resize((512, 512), Image.LANCZOS)
     icon.save(OUT + 'Store_Icon_512.png', optimize=True)
@@ -103,4 +127,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    if sys.argv[1:] == ['siege']:
+        siege_with_logo()
+    else:
+        main()
