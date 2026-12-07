@@ -148,8 +148,9 @@ TRAP: campaign levels other than city defence would pass InSandbox if they have 
   `SimpleDialog.ShowSwitches` (switch cards), `AdConsent.StatsAllowed` (key settings.stats_consent; answered ? it :
   !Required) drives GameAnalytics; texts #consent_* in «Тексты: настройки» rows 69-80. Photo (run.ps1 settingsshot)
   NOT taken yet -- the user stopped it, «сетап позже».
-  The privacy policy still to update.
+  Privacy policy (docs/privacy-policy.html, EN+RU: Firebase Analytics «Статистика игры», Crashlytics, 14 months /
+  90 days) and Data safety answers UPDATED 2026-12-07; the user deploys the site and sets GA retention to 14 months.
 - Install size: ~2 MB left under 99 MB -- measure after adding the SDK (download-size card).
 - Consent: asked in the existing ad-consent window, analytics off until given.
-- After it ships: privacy policy + `Design/store/play_console_answers.md` (Data safety).
+- Data safety form in Play Console from `Design/store/play_console_answers.md` §7 (the user).
 - Later stages (not discussed yet): campaign levels, retention.

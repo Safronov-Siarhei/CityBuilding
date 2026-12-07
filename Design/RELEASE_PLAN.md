@@ -122,12 +122,16 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
       licence, crystals have no money value, purchases/refunds via Google Play, rewarded ads, «as is», consumer
       rights kept. URL in `Design/store/terms_url.txt`, entered on the Play Console trader-status form. Put a
       «Условия» link next to the in-game privacy link. Trader status: «Да» (the user, 2026-11-25).
-- [ ] ANALYTICS (the user, 2026-11-25: «хочу добавить аналитику в игру, это важно, просто перед релизом сделаем»):
+- [~] ANALYTICS (the user, 2026-11-25: «хочу добавить аналитику в игру, это важно, просто перед релизом сделаем»):
       events for the funnel (tutorial steps, campaign levels, sandbox progress, Invasion waves, shop/ad views and
       purchases), retention. **Provider CHOSEN 2026-12-05 (the user): Firebase Analytics + Crashlytics** (the Firebase
       project citycraft-game exists). Stage 1 event list AGREED 2026-12-06: card `Design/features/analytics.md`. Open: the install-size ceiling (~2 MB left under 99 MB),
       consent folded into the existing ad-consent window. When added: update the privacy
       policy, Design/store/play_console_answers.md (Data safety: app interactions, diagnostics, IDs for analytics).
+      2026-12-07: SDK + events stages 1-3 (menu, tutorial, Invasion, sandbox, ads/offers) + consent window v2 (two
+      switches) IN THE CODE and committed; privacy policy (docs/) and Data safety answers UPDATED -- U: deploy the
+      site, set GA data retention 14 months, update the Data safety form. Left (C): APK + DebugView, install size,
+      native symbols; the parameter list for the Firebase console.
 - [ ] Old-save check: real saves kept as fixtures, loaded by a test every run (see save-load card).
 
 ### D. Quality pass (U plays, C fixes)
