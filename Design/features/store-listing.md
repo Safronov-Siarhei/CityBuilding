@@ -44,7 +44,7 @@ user) and as a 3D render from the game's models; waiting for the user's correcti
 
 ## Texts / ASO (2026-12-07)
 - `Design/store/ASO.md`: Google Play search suggestions (EN+RU) for ~30 seeds each, the top 8 per key query with
-  installs, the ranking rules, the recommended title/short/full description EN+RU (title EN «CityCraft: Medieval
+  installs, the ranking rules, the recommended title/short/full description EN+RU (title EN (the user picked) «City Craft: Medieval
   Builder», RU «CityCraft: Средневековый город»; «offline / без интернета» in the short one). Waiting for the user.
 - How the data was taken (no paid tool): play.google.com in the built-in browser -- the search box's suggestions
   (set the input's value + an input event, read `[role=option]`), and `fetch('/store/search?q=..&c=apps&hl=..&gl=..')`

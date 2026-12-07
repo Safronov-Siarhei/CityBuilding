@@ -79,10 +79,12 @@ Strategy», «Realm: Medieval City Builder», «Kingdoms & Monsters (no-WiFi)»)
 ## Тексты (рекомендация)
 
 ### Название (30)
-- **EN: `CityCraft: Medieval Builder`** (27) — «medieval» и «builder» в самом весомом поле; «city» добирает краткое
-  описание, вместе ловятся «medieval city builder», «medieval town builder», «city builder».
-  Запасной: `CityCraft: Kingdom Builder` (26) — под «kingdom builder offline».
-- **RU: `CityCraft: Средневековый город`** (30, ровно в лимит) — прямо под «строить средневековый город».
+- **EN: `City Craft: Medieval Builder`** (28) — ВЫБОР ПОЛЬЗОВАТЕЛЯ 2026-12-07. Бренд через пробел: Google ищет по
+  словам, слитное «CityCraft» не находится по «city»/«craft»; так в названии все три слова «medieval city builder»,
+  плюс «craft» (craft city). Логотип на картинках остаётся слитным.
+  Отвергнутые варианты: `CityCraft: Medieval Builder` (нет «city»), `City Craft: Kingdom Builder`,
+  `Medieval City Builder Offline` (сильнее, но без бренда), `City Craft: Build & Defend` (там TD-игры).
+- **RU: `CityCraft: Средневековый город`** (30, ровно в лимит) — прямо под «строить средневековый город» (рекомендован; «City Craft» с пробелом не влезает: 31).
 
 ### Краткое описание (80)
 - **EN:** `Offline medieval city builder: raise a castle kingdom and defend it from orcs!` (78)
@@ -169,7 +171,7 @@ CityCraft — стратегия и строительство города оф
 - **Видео-трейлер** с YouTube: тогда наш баннер становится обложкой видео вверху страницы.
 - **Оценка и отзывы:** окно «Оценить игру» уже есть; показывать его после победы/удачного момента.
 - **Перевод страницы** на de/fr/es/pt/it/pl/tr вместе с переводом игры: каждый язык — своя выдача.
-- **Эксперименты страницы** в Play Console (A/B): название A «Medieval Builder» против B «Kingdom Builder», иконка
+- **Эксперименты страницы** в Play Console (A/B): название A «City Craft: Medieval Builder» против B «City Craft: Kingdom Builder», иконка
   орк против короля — после выхода, когда есть трафик.
 - Через 2–4 недели после выхода: Play Console → Статистика → «Поисковые запросы» покажет реальные слова, по которым
   нас находят; тексты подправить под них.
