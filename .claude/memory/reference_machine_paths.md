@@ -31,3 +31,5 @@ See [[project_current_state]], [[feedback_batchmode_workflow]].
 - Google Drive for desktop (winget 2026-12-05) mounts as G: (English UI): the Blender working folder is `G:\Other computers\Ноутбук\blender projects\Buildings3D` (blend_sync.py finds it). On 2026-12-05 it lacked 3 files the repo has: Map-M2.blend, Map-M3.blend, Islands\Isl-campaign1.blend. No `TELEGRAM_BOT_TOKEN`.
 - Upload key copied here 2026-12-05: `D:\Keys\citycraft-upload.jks`; user env CB_KEYSTORE / CB_KEY_ALIAS (`upload`) / CB_KEYSTORE_PASS / CB_KEY_PASS set (passwords by the user). keytool (Unity's OpenJDK, `-storepass:env CB_KEYSTORE_PASS`) opens it, SHA-1 F9:9E:...:2D:41 = the one in Design/store/PLAY_BILLING_AND_GAMES.md. The Claude app needs a restart to see new user env vars (re-read them from the registry meanwhile).
 - Claude Code itself runs from `%LOCALAPPDATA%\Claude-Data\claude_pzs8sxrjxfjjc\claude-code\<ver>\...\claude.exe` (the app is an MSIX package).
+
+- GitHub push (2026-12-07): boreikos-gif was given Write on Safronov-Siarhei/CityBuilding; on a new machine the first push needs a Git Credential Manager sign-in (a push without it hangs silently).
