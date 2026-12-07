@@ -85,7 +85,7 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
 - [~] Payments: Google Play Billing via Unity IAP 5.5.1 (`Core/Billing.cs`, IN THE CODE 2026-11-25) behind `Store`; 14
       products (`Design/store/product_ids.txt`). U: payments profile, first AAB, license testers. Products CREATED +
       ACTIVATED 2026-12-07 from `Design/store/play_products.tsv` (EN + ru-RU texts, purchase option `buy`, USD price
-      spread to all regions); Play rounded two US prices: crystal_mine_sale 5.49 (tsv 5.59), sale_crystals_2 4.19 (tsv 4.24) -- `Design/store/PLAY_BILLING_AND_GAMES.md`.
+      spread to all regions); Play rounded two US prices: crystal_mine_sale 5.49, sale_crystals_2 4.19 -- tsv, sheet and economy.csv aligned the same day -- `Design/store/PLAY_BILLING_AND_GAMES.md`.
 - [x] Cloud save of the account progress to Play Games saved games (`Core/CloudSave.cs` + `Prefs`, plugin 2.3.0 without
       EDM4U, IN THE CODE 2026-11-25). U: PGS project, credentials (SHA-1s), Saved games ON, app id into
       `Design/store/play_games_app_id.txt`. Then Data safety: user IDs + outside-account sign-in = Да.

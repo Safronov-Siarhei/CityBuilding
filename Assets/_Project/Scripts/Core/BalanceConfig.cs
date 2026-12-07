@@ -569,7 +569,7 @@ namespace CityBuilder.Core
         // owned, each pack's sale price (USD stand-in) and the discount its sticker shows (0 = not in the pool)
         [SerializeField] private float menuShopMineUsd = 7.99f;
         [SerializeField] private int menuShopMineGift = 300;
-        [SerializeField] private float menuShopMineSaleUsd = 5.59f;
+        [SerializeField] private float menuShopMineSaleUsd = 5.49f;
         [SerializeField] private int menuShopMineSaleOffPercent = 30;
         [SerializeField] private float menuShopExitOfferHours = 24f;
         [SerializeField] private int menuShopExitFreeVisits = 1;
@@ -588,7 +588,7 @@ namespace CityBuilder.Core
         [SerializeField] private int piggyTasksPerSlot = 3;
         [SerializeField] private float piggyFullBannerHours = 4f;
         [SerializeField] private float menuShopExitMineChance = 0.5f;
-        [SerializeField] private float[] menuShopPackSaleUsd = { 0.89f, 4.24f, 7.99f };
+        [SerializeField] private float[] menuShopPackSaleUsd = { 0.89f, 4.19f, 7.99f };
         [SerializeField] private int[] menuShopPackSaleOffPercent = { 10, 15, 20 };
         [SerializeField] private int[] menuShopPackCrystals = { 200, 1200, 3000 };
         [SerializeField] private float[] menuShopPackUsd = { 0.99f, 4.99f, 9.99f };
