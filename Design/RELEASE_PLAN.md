@@ -130,7 +130,7 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
       policy, Design/store/play_console_answers.md (Data safety: app interactions, diagnostics, IDs for analytics).
       2026-12-07: SDK + events stages 1-3 (menu, tutorial, Invasion, sandbox, ads/offers) + consent window v2 (two
       switches) IN THE CODE and committed; privacy policy (docs/) and Data safety answers UPDATED, site DEPLOYED 2026-12-07 (new machine: Node LTS +
-      firebase-tools via npm.cmd, firebase.cmd login) -- U: set GA data retention 14 months, update the Data safety form. Left (C): APK + DebugView, install size,
+      firebase-tools via npm.cmd, firebase.cmd login) ; GA event data retention set to 14 months 2026-12-07 -- U: update the Data safety form. Left (C): APK + DebugView, install size,
       native symbols; the parameter list for the Firebase console.
 - [ ] Old-save check: real saves kept as fixtures, loaded by a test every run (see save-load card).
 

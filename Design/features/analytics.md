@@ -149,7 +149,7 @@ TRAP: campaign levels other than city defence would pass InSandbox if they have 
   !Required) drives GameAnalytics; texts #consent_* in «Тексты: настройки» rows 69-80. Photo (run.ps1 settingsshot)
   NOT taken yet -- the user stopped it, «сетап позже».
   Privacy policy (docs/privacy-policy.html, EN+RU: Firebase Analytics «Статистика игры», Crashlytics, 14 months /
-  90 days) and Data safety answers UPDATED and the site DEPLOYED 2026-12-07; the user sets GA retention to 14 months.
+  90 days) and Data safety answers UPDATED and the site DEPLOYED 2026-12-07; GA event retention set to 14 months (the user, 2026-12-07).
 - Install size: ~2 MB left under 99 MB -- measure after adding the SDK (download-size card).
 - Consent: asked in the existing ad-consent window, analytics off until given.
 - Data safety form in Play Console from `Design/store/play_console_answers.md` §7 (the user).
