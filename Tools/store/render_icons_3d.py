@@ -405,24 +405,51 @@ def copy_of(root_name, at, yaw=0.0, scale=1.0):
     return r
 
 
+def lie(root_name, x, y, yaw, face_down=True):
+    """A dead model: a copy turned over onto its face or back, its lowest point set on the ground."""
+    r = copy_of(root_name, (x, y, 0), yaw=0)
+    r.rotation_euler = (math.radians(-90 if face_down else 90), 0, math.radians(yaw))
+    bpy.context.view_layer.update()
+    low = min((o.matrix_world @ Vector(c)).z for o in [r] + list(r.children_recursive)
+              if o.type == 'MESH' and not o.hide_render for c in o.bound_box)
+    r.location.z -= low - 0.005
+    return r
+
+
+def arrow(at, direction, mats, length=0.34):
+    """One arrow: shaft, iron head, white fletching, pointing along `direction` (its middle at `at`)."""
+    d = Vector(direction).normalized()
+    a, b = Vector(at) - d * length / 2, Vector(at) + d * length / 2
+    beam("Shaft", a, b, 0.014, mats[0])
+    beam("Head", b, b + d * 0.05, 0.03, mats[1])
+    beam("Fletch", a, a + d * 0.08, 0.034, mats[2])
+
+
 def siege_scene():
-    """The user, 2026-12-07: «сделай штурм стены орками» -- a 1024x500 store banner. The player's lvl5 stone wall
-    with a gate and two towers runs across; archers on the wall walk; a horde of orcs, the chief in front, a ram at
-    the gate and a siege tower at the wall; torches and fire; the town's roofs behind the wall; a sunset sky."""
+    """The user, 2026-12-07: «сделай штурм стены орками»; round 2: a Barbican instead of the plain gate, walls JOINED
+    to the towers (the capital cutscene's layout: Barbican 3 cells, Fortified towers 2x2 on half cells, straight
+    pieces between), many defenders, the siege tower's bridge down on the wall with orcs crossing and a fight on the
+    wall walk, arrows in the air, dead orcs. 1024x500 store banner. Map cells = Blender units here."""
     rnd = random.Random(11)
     grass = mat("Grass", (96, 150, 62), 0.95)
     dirt = mat("Dirt", (140, 112, 74), 0.95)
+    wood = mat("Plank", (120, 82, 48), 0.85)
+    arrow_mats = (mat("ArrowShaft", (150, 110, 64), 0.8), mat("ArrowHead", (70, 70, 76), 0.5, 0.6),
+                  mat("ArrowFletch", (240, 236, 226), 0.9))
     box("Ground", (0, 0, -0.05), (60, 60, 0.1), grass, bevel=0)
     box("Trampled", (0, -2.2, -0.004), (20, 3.6, 0.01), dirt, bevel=0)
-    # the wall along X at y = 0 (a straight piece runs along its own Y: turn it 90)
-    for i in range(-9, 10):
-        x = i * 1.0
-        if abs(x) < 0.9 or abs(abs(x) - 3.0) < 0.6:
-            continue
-        copy_of("Fence1-lvl5-Straight", (x, 0, 0), yaw=90)
-    copy_of("Gate1-lvl5", (0, 0, 0), yaw=GATE_YAW)
-    for x in (-3.0, 3.0):
-        copy_of("WallTower-lvl5", (x, 0, 0))
+    WALK = 1.3                                 # the level-5 wall's walk (walls_walk.HEIGHT[5])
+    TOWERS = (-5.5, 5.5)
+    # the wall along X at y = 0: the Barbican in the middle (3 cells), 2x2 towers, straight pieces between
+    copy_of("FortifiedGate1-lvl5", (0, 0, 0), yaw=90)
+    for i in range(2, 12):
+        for sx in (-1, 1):
+            x = sx * i
+            if any(abs(x - t) < 1.1 for t in TOWERS):
+                continue
+            copy_of("Fence1-lvl5-Straight", (x, 0, 0), yaw=90)
+    for t in TOWERS:
+        copy_of("FortifiedTower1-lvl5", (t, 0, 0))
     # the town behind the wall
     town = ["Church1-lvl4", "Cottage1-lvl4", "Manor1-lvl4", "Tavern1-lvl4", "Windmill1-lvl4", "Cottage1-lvl4",
             "Baker1-lvl4", "Hovel1-lvl4", "Castle1-lvl4", "Cottage1-lvl4", "Granary1-lvl4", "Warehouse1-lvl4"]
@@ -430,29 +457,79 @@ def siege_scene():
              (2.9, 4.6), (0.0, 6.5), (-4.6, 5.2), (6.8, 5.4), (-2.4, 5.6)]
     for name, (x, y) in zip(town, spots):
         copy_of(name, (x, y, 0), yaw=rnd.choice((0, 90, 180, 270)))
-    # defenders on the wall walk, facing out (models face -Y)
-    for x in (-7.2, -5.6, -4.2, -1.7, 1.6, 4.3, 5.8, 7.4):
-        copy_of(rnd.choice(("SoldierArcher-lvl3", "SoldierCrossbow-lvl3", "SoldierArcher-lvl2")),
-                (x + rnd.uniform(-0.15, 0.15), WALK_Y, WALK_Z), yaw=rnd.uniform(-15, 15))
-    # siege engines
-    copy_of("SiegeRam", (0.0, -1.25, 0), yaw=180)
-    copy_of("SiegeTower", (-4.9, -0.95, 0), yaw=180)
-    # the horde, facing the wall (+Y): yaw 180
+    # the siege tower against the wall left of the Barbican, its bridge down on the wall walk
+    ST_X = -3.0
+    copy_of("SiegeTower", (ST_X, -1.2, 0), yaw=180)
+    for k in (-1, 0, 1):
+        beam("Bridge", (ST_X + k * 0.22, -0.72, 1.5), (ST_X + k * 0.22, 0.05, WALK + 0.03), 0.2, wood)
+    archers = ("SoldierArcher-lvl3", "SoldierCrossbow-lvl3", "SoldierArcher-lvl2", "SoldierCrossbow-lvl2")
+    fighters = ("SoldierManAtArms-lvl3", "SoldierKnight-lvl3", "SoldierSpearman-lvl3", "SoldierManAtArms-lvl2")
+    orcs = ["OrcGrunt", "OrcGrunt-lvl2", "OrcGrunt-lvl3", "OrcBrute", "OrcBrute-lvl2", "OrcThrower", "OrcTorchbearer"]
+    # the fight on the wall walk: orcs off the bridge, fighters meeting them from both sides
+    copy_of("OrcBrute-lvl2", (ST_X, -0.45, 1.44), yaw=180)
+    copy_of("OrcGrunt-lvl3", (ST_X - 0.2, -0.95, 1.49), yaw=170)
+    copy_of("OrcGrunt-lvl2", (ST_X + 0.2, -1.1, 1.49), yaw=190)
+    for (dx, kind, yaw) in ((-0.35, "OrcGrunt-lvl3", 120), (0.4, "OrcBrute", 240), (-0.05, "OrcGrunt-lvl2", 200)):
+        copy_of(kind, (ST_X + dx, 0.08, WALK), yaw=yaw)
+    for (dx, yaw) in ((-0.95, -70), (-1.35, -80), (0.95, 70), (1.3, 85)):
+        copy_of(rnd.choice(fighters), (ST_X + dx, 0.02, WALK), yaw=yaw)
+    # defenders all along the walk (the Barbican's and the towers' tops are pointed roofs), shooting down at the horde (models face -Y)
+    walk_x = [x / 10 for x in range(-110, 111, 6)]
+    for x in walk_x:
+        if abs(x - ST_X) < 1.7 or any(abs(x - t) < 1.05 for t in TOWERS) or abs(x) < 1.75:
+            continue
+        copy_of(rnd.choice(archers), (x + rnd.uniform(-0.08, 0.08), rnd.uniform(-0.12, 0.05), WALK),
+                yaw=rnd.uniform(-20, 20))
+    # siege engines and the horde, facing the wall (+Y): yaw 180
+    copy_of("SiegeRam", (0.0, -1.55, 0), yaw=180)
     copy_of("OrcChief", (1.15, -3.0, 0), yaw=160, scale=1.25)
-    kinds = ["OrcGrunt", "OrcGrunt-lvl2", "OrcGrunt-lvl3", "OrcBrute", "OrcBrute-lvl2", "OrcThrower",
-             "OrcTorchbearer"]
-    placed = [(1.15, -3.0), (0.0, -1.25), (-4.9, -0.95)]
-    torches = []
+    placed = [(1.15, -3.0), (0.0, -1.55), (ST_X, -1.2)]
+    # a clearing in the foreground: the dead lie there in plain sight, arrows in them
+    front_dead = [(0.2, -6.3, 40, True), (1.7, -5.6, 200, False), (3.1, -6.6, 120, True), (-1.3, -5.4, 300, True),
+                  (2.4, -7.4, 80, False)]
+    for (x, y, yaw, down) in front_dead:
+        lie(rnd.choice(("OrcGrunt", "OrcGrunt-lvl2", "OrcGrunt-lvl3", "OrcBrute")), x, y, yaw, face_down=down)
+        for _k in range(rnd.randint(2, 3)):
+            arrow((x + rnd.uniform(-0.12, 0.12), y + rnd.uniform(-0.1, 0.1), 0.24),
+                  (rnd.uniform(-0.2, 0.2), 0.5, -1.0), arrow_mats, 0.3)
+        placed.append((x, y))
+    placed += [(x + dx, y + dy) for (x, y, _, _) in front_dead for dx in (-0.4, 0.4) for dy in (-0.4, 0.4)]
+    torches, targets = [], []
     for _ in range(70):
         for _try in range(30):
             x, y = rnd.uniform(-9, 9), rnd.uniform(-1.4, -7.5)
             if all((x - a) ** 2 + (y - b) ** 2 > 0.45 ** 2 for a, b in placed):
                 break
         placed.append((x, y))
-        k = rnd.choice(kinds)
+        k = rnd.choice(orcs)
         copy_of(k, (x, y, 0), yaw=180 + rnd.uniform(-25, 25))
+        targets.append((x, y))
         if k == "OrcTorchbearer":
             torches.append((x, y))
+    # the dead: orcs fallen under the wall and before the gate, arrows in them and in the ground
+    for _ in range(14):
+        for _try in range(30):
+            x, y = rnd.uniform(-8, 8), rnd.uniform(-0.9, -4.5)
+            if all((x - a) ** 2 + (y - b) ** 2 > 0.5 ** 2 for a, b in placed):
+                break
+        placed.append((x, y))
+        lie(rnd.choice(orcs[:5]), x, y, rnd.uniform(0, 360), face_down=rnd.random() < 0.6)
+        for _k in range(rnd.randint(1, 3)):
+            arrow((x + rnd.uniform(-0.12, 0.12), y + rnd.uniform(-0.12, 0.12), 0.22),
+                  (rnd.uniform(-0.2, 0.2), 0.5, -1.0), arrow_mats, 0.3)
+    for _ in range(40):
+        x, y = rnd.uniform(-9, 9), rnd.uniform(-0.9, -7)
+        arrow((x, y, 0.1), (rnd.uniform(-0.2, 0.2), 0.6, -1.0), arrow_mats, 0.3)
+    # arrows in flight: from the walk down onto the horde, each somewhere along its arc
+    shooters = [x for x in walk_x if abs(x - ST_X) > 1.7 and abs(x) > 1.75]
+    for _ in range(60):
+        sx = rnd.choice(shooters)
+        tx, ty = rnd.choice(targets)
+        t = rnd.uniform(0.25, 0.8)
+        p0, p1 = Vector((sx, 0.0, WALK + 0.45)), Vector((tx, ty, 0.5))
+        at = p0.lerp(p1, t) + Vector((0, 0, 0.9 * 4 * t * (1 - t)))
+        d = (p1 - p0) + Vector((0, 0, 0.9 * 4 * (1 - 2 * t)))
+        arrow(at, d, arrow_mats)
     # light
     cam = camera((2.6, -9.6, 1.55), (-0.3, 0.0, 1.25), 36)
     backdrop(cam, 40.0, ((0.0, (255, 196, 120)), (0.35, (240, 132, 70)), (0.75, (150, 60, 60)), (1.0, (70, 30, 50))))
@@ -461,7 +538,6 @@ def siege_scene():
     sun("Fill", (50, 0, 30), 0.9, (150, 170, 255))
     for (x, y) in torches:
         point("Torch", (x, y - 0.1, 0.95), 4, (255, 140, 50), 0.1)
-    # fires on the wall and in the town (siege fire), with embers
     fire = mat("Fire", (255, 150, 50), emit=8.0)
     smoke = mat("Smoke", (118, 104, 100), 1.0)
     for (x, y, z, s) in ((-5.6, 2.4, 1.0, 0.5), (4.6, 3.3, 1.3, 0.45), (-1.6, 4.0, 1.2, 0.35)):
@@ -474,7 +550,6 @@ def siege_scene():
             for c in e.users_collection:
                 c.objects.unlink(e)
             col.objects.link(e)
-        # smoke over the fire: dark puffs rising and leaning with the wind
         for k in range(26):
             t = k / 25
             r = (0.18 + 0.5 * t) * s * 2 * rnd.uniform(0.7, 1.1)
@@ -488,9 +563,6 @@ def siege_scene():
             col.objects.link(e)
 
 
-GATE_YAW = float(os.environ.get("SIEGE_GATE_YAW", "90"))
-WALK_Y = float(os.environ.get("SIEGE_WALK_Y", "0"))
-WALK_Z = float(os.environ.get("SIEGE_WALK_Z", "1.2"))
 
 
 SCENES = {"orc": orc_scene, "king": king_scene,
