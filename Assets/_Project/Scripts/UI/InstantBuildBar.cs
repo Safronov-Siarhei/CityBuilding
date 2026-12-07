@@ -53,6 +53,7 @@ namespace CityBuilder.UI
                 return;
             }
             Wallet.UpgradeCrystals -= cost;
+            Core.SandboxAnalytics.Log("sb_instant_build", "building", target.Data != null ? target.Data.buildingName : "", ("crystals", cost));
             target.Site.Finish();
             _refreshIn = 0f;
         }

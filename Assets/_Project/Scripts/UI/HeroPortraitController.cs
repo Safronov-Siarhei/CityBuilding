@@ -108,7 +108,9 @@ namespace CityBuilder.UI
             }
             if (picked == null) return false;
             army.SelectGroup(picked.Unit.Group);
-            return true;
+            // refused (the tutorial hands the King over only at its own steps): the tap goes on -- a person by
+            // his side is what the player reached for (2026-12-05)
+            return army.SelectedGroup == picked.Unit.Group;
         }
 
         private void Update()

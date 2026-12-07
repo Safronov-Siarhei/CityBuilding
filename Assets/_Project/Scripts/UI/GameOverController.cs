@@ -235,6 +235,7 @@ namespace CityBuilder.UI
         /// <summary>«Новый забег»: the same theme's run again, straight from the defeat window (the user, 2026-11-17).</summary>
         public void NewRun()
         {
+            GameAnalytics.Log("inv_new_run");
             Time.timeScale = 1f;
             GameSessionIntent.SaveNameToLoad = null;
             GameSessionIntent.NewGameMapId = Invasion.InvasionMode.RunMapId;
@@ -248,6 +249,8 @@ namespace CityBuilder.UI
             // Must run before the scene unloads -- MainMenu would otherwise inherit a frozen
             // timescale and its own flythrough camera/UI would never animate.
             Time.timeScale = 1f;
+            Tutorial.TutorialDirector.LeftToMenu();
+            if (Invasion.InvasionMode.IsActive) GameAnalytics.Log("inv_end_to_menu");
             if (Tutorial.TutorialMode.IsActive && Tutorial.TutorialOffer.HasReturn)
             {
                 Tutorial.TutorialOffer.GoBack();

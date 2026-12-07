@@ -322,7 +322,9 @@ Mockups for approval: `Design/store/ExitOffer_Pack1-3.png`, `ExitOffer_Packs_She
 - **IN THE CODE 2026-11-28 (not on a phone; the user: «Да, реклама», and for this release «игнорируем порог» -- the
   99 MB install ceiling is NOT kept for the ads SDK, nothing was freed):**
   - Package `com.unity.services.levelplay` 9.6.0 (Ads Mediation; Java bridge as sources in the package), `Unity.LevelPlay`
-    in CityBuilder.Runtime.asmdef. NO dependency manager (MDR/EDM4U), like Play Games: `Editor/Android/LevelPlaySetup.cs`
+    in CityBuilder.Runtime.asmdef. NO dependency manager (MDR/EDM4U), like Play Games -- so when the Editor opens,
+    LevelPlay's «Mobile Dependency Resolver required ... import the package?» dialog is answered «Ignore» (or Cancel),
+    NEVER «Import» (the user saw it 2026-12-05). `Editor/Android/LevelPlaySetup.cs`
     appends the Maven libraries to unityLibrary's build.gradle ALWAYS (the bridge does not compile without them):
     mediation-sdk 9.8.0, unityads-adapter 5.17.0 (pulls unity-ads 4.22.0), play-services-ads-identifier 18.1.0
     (brings the AD_ID permission by manifest merge). Package update -> take the SDK range from its

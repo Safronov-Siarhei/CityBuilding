@@ -169,6 +169,8 @@ namespace CityBuilder.Buildings
             if (!force && !CanStart) return null;
             var fire = building.gameObject.AddComponent<BuildingFire>();
             Instance?._fires.Add(fire);
+            // a new fire (not one spreading, not one a save brings back): its cause = the log key's end
+            if (logKey != null && logKey != "#log_fire_spread") SandboxAnalytics.Log("sb_fire", "cause", logKey.Replace("#log_fire_", ""));
             ResidentVisits.Instance?.Burned(building);
             if (logKey != null)
                 EventLogManager.Instance?.Post(GameEvent.About(building, Localization.Format(logKey,
@@ -215,6 +217,7 @@ namespace CityBuilder.Buildings
         /// <summary>The banner: every fire out, and the shield up for fire_shield_sec.</summary>
         public void EndByBanner()
         {
+            SandboxAnalytics.Log("sb_fire_banner");
             // the compensation first: half the restore price of what this fire took (the user, 2026-11-19), past the stores'
             // ceiling into the Town Hall like any gift
             var resources = ResourceManager.Instance;

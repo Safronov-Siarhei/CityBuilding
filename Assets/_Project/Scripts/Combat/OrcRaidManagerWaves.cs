@@ -123,6 +123,7 @@ namespace CityBuilder.Combat
             var row = NextWaveRow;
             var resources = Resources.ResourceManager.Instance;
             if (row == null || resources == null || !resources.TrySpend(row.tribute)) return false;
+            CityBuilder.Core.SandboxAnalytics.Log("sb_tribute", "wave", NextWaveNumber);
             _wavesDone++;
             _raidTimer = DelayOf(NextWaveNumber);
             EventLogManager.Instance?.Post(GameEvent.At(Localization.Get("#log_tribute_paid"), EventSeverity.Good, EventGlyph.Swords, null, Vector3.zero));
@@ -189,6 +190,7 @@ namespace CityBuilder.Combat
             if (count > 0) loads.Add(count);
 
             var raid = ships.LaunchOrcLoads(loads, row.level);
+            if (raid > 0) CityBuilder.Core.SandboxAnalytics.Log("sb_raid", ("level", row.level), ("ships", raid), ("wave", NextWaveNumber));
             if (raid == 0)
             {
                 // nowhere to land just now: try again in a while

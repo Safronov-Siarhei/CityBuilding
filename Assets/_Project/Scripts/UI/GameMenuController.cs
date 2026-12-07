@@ -148,6 +148,8 @@ namespace CityBuilder.UI
         {
             if (saveController != null) saveController.Autosave();
             Time.timeScale = 1f;
+            Tutorial.TutorialDirector.LeftToMenu();
+            Invasion.InvasionAnalytics.LeftToMenu();
             ModalGate.Reset();
             LoadingScreen.OutToMenu(mainMenuSceneName);
         }

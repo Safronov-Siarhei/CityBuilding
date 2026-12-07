@@ -76,6 +76,7 @@ namespace CityBuilder.UI
         public void SelectPeriod(int period)
         {
             _period = (InvasionRecords.Period)Mathf.Clamp(period, 0, Mathf.Max(0, bannerBig.Length - 1));
+            MainMenuController.LogTap(_period == InvasionRecords.Period.Week ? "week" : "day");
             Refresh();
         }
 
@@ -111,6 +112,7 @@ namespace CityBuilder.UI
         /// <summary>The medallion: the rating of the period picked.</summary>
         public void OpenRating()
         {
+            MainMenuController.LogTap("rating");
             if (ratingWindow != null) ratingWindow.Open((int)_period);
         }
 

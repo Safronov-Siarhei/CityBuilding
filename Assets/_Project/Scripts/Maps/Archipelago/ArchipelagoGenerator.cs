@@ -74,10 +74,44 @@ namespace CityBuilder.Maps.Archipelago
             island.OffsetY = World / 2 - island.Frame / 2;
             Stamp(map, island);
             map.Islands.Add(island);
+            WidenTutorialZone(map);
             var half = island.Frame / 2;
             if (asset.TryGetSpot("portal", out var portal))
                 map.OrcBaseCell = new Vector2Int(Mathf.FloorToInt(portal.x + half) + island.OffsetX, Mathf.FloorToInt(portal.y + half) + island.OffsetY);
             return map;
+        }
+
+        /// <summary>
+        /// The tutorial's Town Hall zone (the user, 2026-12-05): x tutorial_zone_scale round its middle, and no tree or
+        /// boulder inside it -- the forest's edge and a stray boulder in the small drawn zone could leave no room for the
+        /// hall. The forest and the stony patch round it stay for the wood and stone steps.
+        /// </summary>
+        private static void WidenTutorialZone(ArchipelagoMap map)
+        {
+            var zone = map.StartZone;
+            var config = Core.BalanceConfig.Instance;
+            if (zone == null || zone.Length < 3 || config == null) return;
+            var scale = Mathf.Max(1f, config.TutorialZoneScale);
+            var middle = Vector2.zero;
+            foreach (var p in zone) middle += p;
+            middle /= zone.Length;
+            var min = new Vector2(float.MaxValue, float.MaxValue);
+            var max = new Vector2(float.MinValue, float.MinValue);
+            for (var k = 0; k < zone.Length; k++)
+            {
+                zone[k] = middle + (zone[k] - middle) * scale;
+                min = Vector2.Min(min, zone[k]);
+                max = Vector2.Max(max, zone[k]);
+            }
+            for (var y = Mathf.FloorToInt(min.y); y <= Mathf.CeilToInt(max.y); y++)
+            for (var x = Mathf.FloorToInt(min.x); x <= Mathf.CeilToInt(max.x); x++)
+            {
+                if (x < 0 || y < 0 || x >= World || y >= World) continue;
+                if (!StartZone.Contains(zone, new Vector2(x + 0.5f, y + 0.5f))) continue;
+                var i = y * World + x;
+                map.Forest[i] = false;
+                map.Stony[i] = false;
+            }
         }
 
         /// <param name="preview">Lay it out from the cells-only copy of the library (ArchipelagoPreviewLibrary):

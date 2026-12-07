@@ -58,6 +58,13 @@ sysinfo.txt
 *.aab
 *.unitypackage
 *.app
+# ...but not the embedded Firebase App package (its folder name ends in .app)
+!Packages/com.google.firebase.app/
+
+# Firebase config: holds the project's API key, kept out of the PUBLIC repo (download it from the Firebase console,
+# project citycraft-game -> Android app -> google-services.json, into Assets/ on each machine; card analytics.md)
+Assets/google-services.json
+Assets/google-services.json.meta
 
 # Crashlytics generated file
 crashlytics-build.properties

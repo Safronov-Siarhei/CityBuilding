@@ -67,6 +67,7 @@ namespace CityBuilder.UI
             if (_current != null || !DailyBonus.Due) return;
             var prefab = UnityEngine.Resources.Load<DailyBonusWindow>(ResourcePath);
             if (prefab == null) return;
+            Core.GameAnalytics.Log("daily_bonus_shown");
             _current = Instantiate(prefab);
         }
 
@@ -151,6 +152,7 @@ namespace CityBuilder.UI
         private void Claim(bool twice)
         {
             if (_closing || _busy) return;
+            Core.GameAnalytics.Log("daily_bonus_claim", "twice", twice ? 1 : 0);
             DailyBonus.Claim(twice);
             CityBuilder.Buildings.BuildSound.Reward();
             StartCoroutine(TickAndClose());

@@ -238,6 +238,7 @@ namespace CityBuilder.Citizens
             var dying = citizens.SickPopulation;
             var deaths = citizens.KillCitizens(dying);
             if (deaths <= 0) return;
+            CityBuilder.Core.SandboxAnalytics.Died(CityBuilder.Core.SandboxAnalytics.Sickness, deaths);
 
             // The dead are no longer ill. KillCitizens only clamps the sick count into the
             // surviving population, which for any town bigger than its sickbed leaves them all

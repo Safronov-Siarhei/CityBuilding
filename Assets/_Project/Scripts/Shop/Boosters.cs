@@ -91,6 +91,7 @@ namespace CityBuilder.Shop
         {
             var def = Def(id);
             if (def == null || !Here || Stock(id) <= 0) return false;
+            Core.GameAnalytics.Log("booster_used", "booster", id);
             CityBuilder.Core.Prefs.SetInt(StockPref + id, Stock(id) - 1);
             if (def.durationSeconds <= 0f) DoAtOnce(id, def);
             else

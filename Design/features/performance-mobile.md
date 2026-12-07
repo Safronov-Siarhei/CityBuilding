@@ -168,7 +168,9 @@
   | 300 people | 24-34 fps, scripts 33 ms, physics 2.0 | **50 fps**, scripts 13 ms, physics 0.7 |
   (the first 220 reading right after the spawn: 20 fps, scripts 40 ms -- 220 capsules pushing apart.) Without the capsule
   the citizens cost ~nothing; the desktop editor test showed NO difference -- the phone is the judge. -> `CitizenAgent.SimpleWalk`
-  is ON in every mode (capsule disabled from Awake). **The next lever: the 13 ms of scripts with an EMPTY town** (cpu ~20 ms,
+  is ON in every mode (capsule disabled from Awake). TRAP (found 2026-12-05): the capsule was the citizen's only
+  collider, so tapping a citizen (a physics ray) died with it in every mode; `CitizenSelector` now picks by screen
+  distance (tutorial.md, «Phone playtest 2026-12-05»). **The next lever: the 13 ms of scripts with an EMPTY town** (cpu ~20 ms,
   gpu ~15 ms at 2000x1200 Low): 52 orcs + 50 bot soldiers on the archipelago, all with capsules -- measure next.
 - **2026-11-21, FIELD BATTLE LIMIT on the Redmi Pad** (the user: how big an army, against how many, before fps < 30?).
   PerfProbe `battle N M` (PerfTown.Battle: N soldiers -- 2/3 men-at-arms, 1/3 archers, squads of 20 -- against M orcs a

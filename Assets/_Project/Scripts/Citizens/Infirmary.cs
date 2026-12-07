@@ -433,6 +433,7 @@ namespace CityBuilder.Citizens
             {
                 HousePeople.Instance?.Lose(p.Home);
                 citizens.KillCitizens(1);
+                CityBuilder.Core.SandboxAnalytics.Died(CityBuilder.Core.SandboxAnalytics.Sickness);
             }
             citizens.HealSick(1);
             FoodConsumptionManager.Instance?.RecordDeaths(1);

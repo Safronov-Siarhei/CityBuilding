@@ -109,6 +109,10 @@ namespace CityBuilder.UI
             graphic.raycastTarget = true;
             var button = target.GetComponent<Button>() ?? target.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
+            // added while its group was not interactable (the tutorial hides the bar before the hall), the
+            // Button tinted the pill at once to its grey half-alpha «disabled» colour and None kept it there
+            // (the user, 2026-12-05: «зачем-то делаешь прозрачной кнопку под числом жителей»)
+            graphic.canvasRenderer.SetColor(Color.white);
             var sprite = icon != null && icon.GetComponent<Image>() != null ? icon.GetComponent<Image>().sprite : null;
             button.onClick.AddListener(() => ResourceInfoPopup.Toggle(canvas, key, target, sprite));
         }
@@ -302,7 +306,11 @@ namespace CityBuilder.UI
             if (populationText != null)
             {
                 var people = CitizenManager.Instance;
-                populationText.text = people != null ? $"{people.TotalPopulation}/{people.Capacity}" : "0";
+                // the tutorial: out of its own fixed number, 5/5 at the end (the user, 2026-12-05; the hall and the hut
+                // alone made it «5/2»)
+                var cap = people == null ? 0 : Tutorial.TutorialMode.IsActive && Core.BalanceConfig.Instance != null
+                    ? Core.BalanceConfig.Instance.TutorialPeopleCap : people.Capacity;
+                populationText.text = people != null ? $"{people.TotalPopulation}/{cap}" : "0";
                 var idle = people != null ? people.IdlePopulation : 0;
                 if (idleBadge != null && idleBadge.activeSelf != idle > 0) idleBadge.SetActive(idle > 0);
                 if (idleText != null && idle > 0)

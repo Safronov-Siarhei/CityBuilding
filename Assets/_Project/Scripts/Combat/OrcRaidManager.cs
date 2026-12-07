@@ -372,6 +372,7 @@ namespace CityBuilder.Combat
             if (map != null && map.NoRaids)
             {
                 Ships.ShipManager.Instance?.LaunchOrcFleet(ComputeRaidSize(score), ComputeOrcLevel(score));
+                CityBuilder.Core.SandboxAnalytics.Log("sb_raid", ("level", ComputeOrcLevel(score)), ("orcs", ComputeRaidSize(score)));
                 return;
             }
 
@@ -396,6 +397,7 @@ namespace CityBuilder.Combat
             if (map != null && map.NoRaids)
             {
                 Ships.ShipManager.Instance?.LaunchOrcFleet(size, level);
+                CityBuilder.Core.SandboxAnalytics.Log("sb_raid", ("level", level), ("orcs", size));
                 return true;
             }
             var portals = RaidSources();

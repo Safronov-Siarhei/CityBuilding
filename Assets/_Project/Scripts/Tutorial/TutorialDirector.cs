@@ -26,7 +26,7 @@ namespace CityBuilder.Tutorial
     /// the Town Hall stands. Every orc hits at tutorial_orc_damage_mult. Breaking the portal wins the
     /// map (GameOverManager: it is the only one); the win pays tutorial_reward_crystals once.
     /// </summary>
-    public class TutorialDirector : MonoBehaviour
+    public partial class TutorialDirector : MonoBehaviour
     {
         public enum Step
         {
@@ -144,6 +144,7 @@ namespace CityBuilder.Tutorial
         private void Update()
         {
             _stepTime += Time.deltaTime;
+            CountTaps();
             Steady();
             WalkToBarge();
             ShowTheWay();
@@ -172,6 +173,7 @@ namespace CityBuilder.Tutorial
 
         private void Enter(Step step)
         {
+            if (!StepLogged(step)) return;
             Current = step;
             _stepTime = 0f;
             _sent = false;

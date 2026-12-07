@@ -157,6 +157,7 @@ namespace CityBuilder.UI
             _timeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
             Time.timeScale = 0f;
             TutorialOffer.Clock = -1f;   // once per world
+            GameAnalytics.Log("tut_offer_shown");
             if (rewardText != null) rewardText.text = Localization.Format("#tutorial_offer_reward", BalanceConfig.Instance.TutorialRewardCrystals);
             root.SetActive(true);
             root.transform.SetAsLastSibling();
@@ -166,12 +167,14 @@ namespace CityBuilder.UI
         public void Play()
         {
             if (root != null) root.SetActive(false);
+            GameAnalytics.Log("tut_offer_play");
             TutorialOffer.LaunchFromGame();
         }
 
         /// <summary>«Позже»: the game goes on; after tutorial_offer_max_declines of these it never asks again.</summary>
         public void Later()
         {
+            GameAnalytics.Log("tut_offer_later");
             TutorialOffer.NoteDeclined();
             if (root != null) root.SetActive(false);
             Time.timeScale = _timeScale;

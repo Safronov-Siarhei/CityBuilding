@@ -49,7 +49,7 @@ namespace CityBuilder.UI
         public void Open(int period)
         {
             gameObject.SetActive(true);
-            SelectTab(period);
+            ShowTab(period);
         }
 
         public void Close() => gameObject.SetActive(false);
@@ -58,7 +58,14 @@ namespace CityBuilder.UI
 
         private void OnDisable() { if (hub != null) hub.SetRatingShown(false); }
 
+        /// <summary>A tab tapped (a persistent listener): the analytics, then the tab.</summary>
         public void SelectTab(int period)
+        {
+            MainMenuController.LogTap(period == 1 ? "rating_week" : "rating_day");
+            ShowTab(period);
+        }
+
+        private void ShowTab(int period)
         {
             _period = period == 1 ? InvasionRecords.Period.Week : InvasionRecords.Period.Day;
             for (var i = 0; i < tabOn.Length; i++) if (tabOn[i] != null) tabOn[i].SetActive(i == period);

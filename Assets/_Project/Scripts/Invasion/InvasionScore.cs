@@ -41,6 +41,9 @@ namespace CityBuilder.Invasion
 
         public void Begin(InvasionWaves waves) => _waves = waves;
 
+        /// <summary>The run written down (once): the score, and whether it beat every run on this phone.</summary>
+        public static event Action<InvasionScore, bool> RunFinished;
+
         private void OnEnable()
         {
             OrcUnit.Died += OnEnemyDied;
@@ -99,6 +102,7 @@ namespace CityBuilder.Invasion
             InvasionRecords.Record(Total, DateTime.Now, BalanceConfig.Instance.InvasionRunsCountedPerDay);
             InvasionRating.SubmitCurrent();   // the day's and the week's sums to the online boards
             if (Total > best) UI.RateUsDirector.Note("invasion_record", menu: true);
+            RunFinished?.Invoke(this, Total > best);
             Core.PiggyTasks.Report(Core.PiggyTasks.InvasionRun);
         }
     }

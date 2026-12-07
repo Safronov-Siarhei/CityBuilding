@@ -1139,7 +1139,10 @@ namespace CityBuilder.Maps
                 if (map.IsGenerated && balance != null)
                 {
                     var rocks = Mathf.Clamp(Mathf.RoundToInt(_rocksZoneCells.Count / Mathf.Max(1f, balance.StonyCellsPerRock)), balance.ArchipelagoRocksMin, balance.ArchipelagoRocksMax);
-                    RockSpawner.Instance?.Initialize(map.RockPrefabs, rocks, balance.RocksScatteredShare, StartIslandRockCells(), balance.IslandStartRocks);
+                    // the tutorial: every boulder on its stony patch -- one scattered over open land could take the
+                    // Town Hall's spot (the user, 2026-12-05)
+                    var scattered = Tutorial.TutorialMode.IsActive ? 0f : balance.RocksScatteredShare;
+                    RockSpawner.Instance?.Initialize(map.RockPrefabs, rocks, scattered, StartIslandRockCells(), balance.IslandStartRocks);
                 }
                 else RockSpawner.Instance?.Initialize(map.RockPrefabs);
             }

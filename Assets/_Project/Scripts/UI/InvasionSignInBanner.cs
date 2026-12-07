@@ -31,6 +31,7 @@ namespace CityBuilder.UI
         {
             _signedIn = signedIn;
             if (root == null) return;
+            GameAnalytics.Log("inv_signin_shown");
             root.SetActive(true);
             transform.SetAsLastSibling();
             if (laterText != null && underline != null)
@@ -44,10 +45,19 @@ namespace CityBuilder.UI
         {
             var then = _signedIn;
             Close();
-            CloudSave.SignInNow(ok => { if (ok) then?.Invoke(); });
+            GameAnalytics.Log("inv_signin_tap");
+            CloudSave.SignInNow(ok =>
+            {
+                GameAnalytics.Log(ok ? "inv_signin_ok" : "inv_signin_failed");
+                if (ok) then?.Invoke();
+            });
         }
 
-        public void Later() => Close();
+        public void Later()
+        {
+            GameAnalytics.Log("inv_signin_later");
+            Close();
+        }
 
         private void Close()
         {

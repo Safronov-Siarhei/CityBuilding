@@ -203,6 +203,7 @@ namespace CityBuilder.Shop
             foreach (var good in bundle.goods)
                 if (Enum.TryParse<ResourceType>(good.resource, out var type) && ResourceManager.Instance != null)
                     ResourceManager.Instance.AddOverCapacity(type, good.amount);
+            GameAnalytics.Log("offer_shortage_taken", "bundle", bundle.id ?? "");
             Given?.Invoke(ShortageSlot, bundle);
             Changed?.Invoke();
         }
@@ -237,6 +238,7 @@ namespace CityBuilder.Shop
                 // Town Hall (StoreLedger's overflow), spent first
                 ResourceManager.Instance.AddOverCapacity(type, good.amount);
             }
+            GameAnalytics.Log("offer_taken", "bundle", slot.Bundle != null ? slot.Bundle.id ?? "" : "", ("slot", index));
             Given?.Invoke(index, slot.Bundle);
             Changed?.Invoke();
         }

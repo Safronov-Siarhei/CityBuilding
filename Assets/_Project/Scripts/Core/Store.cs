@@ -134,6 +134,7 @@ namespace CityBuilder.Core
         public static bool Buy(string id)
         {
             if (!CanBuy(id)) return false;
+            GameAnalytics.Log("shop_item_tap", "item", id);
             if (!TestPurchases) return Billing.Purchase(id);
             Grant(id);
             return true;
@@ -143,6 +144,7 @@ namespace CityBuilder.Core
         public static void Grant(string id)
         {
             SetPending(id, false);
+            GameAnalytics.Log("shop_buy", "item", id);
             if (IsMine(id)) Wallet.CrystalMineOwned = true;
             if (id == Freedom) Wallet.FreedomOwned = true;
             var crystals = CrystalsOf(id);

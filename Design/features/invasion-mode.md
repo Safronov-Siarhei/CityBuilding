@@ -83,6 +83,8 @@ chosen), more playtests.
 - Risk: PlayMode Invasion tests now start with the Sawmill in hand (`IsPlacingMandatoryBuilding`) -- a test that selects or
   places buildings may need `ClearSelection` / to place the links first.
 
+**Analytics (2026-12-07):** `Invasion/InvasionAnalytics.cs` + hall/sign-in/prize events; list in analytics.md.
+
 ## In one paragraph
 Endless defence of a base island against ever-stronger orc waves, played as the King-hero. Dota-like
 map: the island behind a river ring, three earth causeways (not plank bridges) and lanes out to three

@@ -137,6 +137,8 @@ E. Build + phone: fast-follow only works for an install from Google Play (intern
   it per pack and shouts over the ceiling.
 - EXCEPTION (the user, 2026-11-28, «нигде не освобождаем, игнорируем порог»): the ads SDK (LevelPlay + Unity Ads,
   monetization.md) went in without freeing room; the next AAB may print OVER THE CEILING and that is accepted.
+- Firebase (analytics.md, 2026-12-06): code + native library + Android SDKs -> INSTALL by nature (no pack can hold
+  it); estimate +3.5-4 MB, the arm64 C++ library alone ~1.5 MB compressed. Not measured yet: measure on the next AAB.
 - Every new asset is decided when it is added: install (the tutorial, Invasion, campaign cutscene 1 + level 1, the
   start archipelago + its islands, the menu and its music) or the download pack (everything else). Where it goes:
   - a map / dungeon definition -> `Content/LaterMaps` (or `FirstMaps` for what the first minutes may need);

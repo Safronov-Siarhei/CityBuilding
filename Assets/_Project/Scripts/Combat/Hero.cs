@@ -316,9 +316,13 @@ namespace CityBuilder.Combat
         /// experience stay where they are. The Captain's Бессмертие, when it is ready, has him back
         /// on his feet where he fell instead (HeroSkills.TryCheatDeath).
         /// </summary>
+        /// <summary>A hero fell (the analytics: the King's deaths in a run).</summary>
+        public static event System.Action<Hero> Fell;
+
         public void Fall(bool drowned = false)
         {
             if (IsFallen) return;
+            Fell?.Invoke(this);
             // drowned with a ship: Бессмертие would leave him standing on the sea
             var skills = drowned ? null : GetComponent<HeroSkills>();
             if (skills != null && skills.TryCheatDeath()) return;

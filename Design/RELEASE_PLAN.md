@@ -124,8 +124,9 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
       «Условия» link next to the in-game privacy link. Trader status: «Да» (the user, 2026-11-25).
 - [ ] ANALYTICS (the user, 2026-11-25: «хочу добавить аналитику в игру, это важно, просто перед релизом сделаем»):
       events for the funnel (tutorial steps, campaign levels, sandbox progress, Invasion waves, shop/ad views and
-      purchases), retention. Provider not chosen; Claude's suggestion: Firebase Analytics + Crashlytics (the Firebase
-      project citycraft-game exists; crash reports too), alternative GameAnalytics. When added: update the privacy
+      purchases), retention. **Provider CHOSEN 2026-12-05 (the user): Firebase Analytics + Crashlytics** (the Firebase
+      project citycraft-game exists). Stage 1 event list AGREED 2026-12-06: card `Design/features/analytics.md`. Open: the install-size ceiling (~2 MB left under 99 MB),
+      consent folded into the existing ad-consent window. When added: update the privacy
       policy, Design/store/play_console_answers.md (Data safety: app interactions, diagnostics, IDs for analytics).
 - [ ] Old-save check: real saves kept as fixtures, loaded by a test every run (see save-load card).
 

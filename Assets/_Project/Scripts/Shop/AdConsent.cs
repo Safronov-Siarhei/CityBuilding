@@ -8,10 +8,13 @@ using UnityEngine.SceneManagement;
 namespace CityBuilder.Shop
 {
     /// <summary>
-    /// The ad consent window (the user, 2026-11-28; card monetization.md). LevelPlay has no prompt of its own, so this is
-    /// ours: a player in the EEA, the UK or Switzerland (the country list is the sheet's #consent_countries) is asked once,
-    /// in the main menu, BEFORE ads start; «Согласен» = personalised ads, «Не согласен» = ads still shown, not personalised.
-    /// Everyone can open it again from Settings → Помощь → «Настройки рекламы».
+    /// The consent window «Ваши данные» (the user, 2026-11-28; v2 2026-12-07 -- cards monetization.md, analytics.md).
+    /// LevelPlay has no prompt of its own, so this is ours: a player in the EEA, the UK or Switzerland (the country list is
+    /// the sheet's #consent_countries) is asked once, in the main menu, BEFORE ads and analytics start. Two switches, both
+    /// OFF on the first ask (nothing pre-ticked): «Статистика игры» (Firebase Analytics) and «Персональная реклама»
+    /// (Unity Ads; off = ads still shown, not personalised); «Сохранить выбор» / «Принять всё». Crash reports are always
+    /// on (said in the text). Outside those countries no window: both allowed until the player switches them off.
+    /// Everyone can open it again from Settings → Помощь → «Конфиденциальность».
     ///
     ///   - The answer is a phone key (settings.* never goes to the cloud): consent is this device's.
     ///   - Applied to LevelPlay before its Init (<see cref="RewardedAds"/> waits for the answer where one is needed) and
@@ -22,6 +25,7 @@ namespace CityBuilder.Shop
     public static class AdConsent
     {
         public const string AnswerKey = "settings.ads_consent";
+        public const string StatsKey = "settings.stats_consent";
         private const string MenuScene = "MainMenu";
 
         private static bool _menuSeen;
@@ -35,6 +39,12 @@ namespace CityBuilder.Shop
 
         /// <summary>The answer: personalised ads allowed.</summary>
         public static bool Consent => PlayerPrefs.GetInt(AnswerKey, 0) == 1;
+
+        /// <summary>
+        /// Game statistics (Firebase Analytics, and Crashlytics with it in GameAnalytics) may be collected: the player's
+        /// answer, or -- not answered yet -- yes where the question is not due.
+        /// </summary>
+        public static bool StatsAllowed => Decided ? PlayerPrefs.GetInt(StatsKey, 0) == 1 : !Required;
 
         /// <summary>This phone's country needs the question before any ad.</summary>
         public static bool Required
@@ -74,8 +84,9 @@ namespace CityBuilder.Shop
             if (!Decided && Required) Show(false);
         }
 
-        private static void Answer(bool consent)
+        private static void Answer(bool stats, bool consent)
         {
+            PlayerPrefs.SetInt(StatsKey, stats ? 1 : 0);
             PlayerPrefs.SetInt(AnswerKey, consent ? 1 : 0);
             PlayerPrefs.Save();
             Apply();
@@ -116,18 +127,20 @@ namespace CityBuilder.Shop
         // ---- the window ---------------------------------------------------------------------
 
         /// <summary>
-        /// Puts the window up (SimpleDialog). <paramref name="fromSettings"/>: opened by the player (a cross closes it
-        /// without a change); the first question has none -- one of the two answers is needed. The two answers are the
-        /// same size; the current one (if any) is gold.
+        /// Puts the window up (SimpleDialog.ShowSwitches). <paramref name="fromSettings"/>: opened by the player (a cross
+        /// closes it without a change; the switches show the current answer -- not answered: what applies now); the first
+        /// question has no cross and both switches off.
         /// </summary>
         public static Canvas Show(bool fromSettings)
         {
-            var chosen = Decided ? (Consent ? 1 : 0) : -1;
-            return SimpleDialog.Show("#consent_title", "#consent_body",
+            var stats = new SimpleDialog.Switch("#consent_stats", "#consent_stats_body", fromSettings && StatsAllowed);
+            var ads = new SimpleDialog.Switch("#consent_ads", "#consent_ads_body",
+                fromSettings && (Decided ? Consent : !Required));
+            return SimpleDialog.ShowSwitches("#consent_title", "#consent_body", new[] { stats, ads }, "#consent_crash",
                 new[]
                 {
-                    new SimpleDialog.Choice("#consent_yes", chosen == 1, () => Answer(true)),
-                    new SimpleDialog.Choice("#consent_no", chosen == 0, () => Answer(false)),
+                    new SimpleDialog.Choice("#consent_save", false, () => Answer(stats.On, ads.On)),
+                    new SimpleDialog.Choice("#consent_all", true, () => Answer(true, true)),
                 },
                 new SimpleDialog.Choice("#settings_privacy", false, () =>
                 {

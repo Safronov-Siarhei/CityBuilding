@@ -88,6 +88,7 @@ namespace CityBuilder.UI
 
         public void OpenPanel()
         {
+            MainMenuController.LogTap("settings");
             if (_buttons.Count == 0) BuildLanguageButtons();
             if (_fogButtons.Count == 0) BuildFogButtons();
             if (_hudButtons.Count == 0) BuildHudButtons();

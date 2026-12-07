@@ -123,6 +123,7 @@ namespace CityBuilder.Resources
             if (_leaveTimer < BalanceConfig.Instance.StarveLeaveIntervalSeconds) return;
             _leaveTimer = 0f;
             if (citizenManager.KillCitizens(1) <= 0) return;
+            CityBuilder.Core.SandboxAnalytics.Died(CityBuilder.Core.SandboxAnalytics.Hunger);
             _leftToday++;
             EventLogManager.Instance?.Post(GameEvent.ForSettlement(Localization.Format("#log_starved", 1), EventSeverity.Danger, EventGlyph.Skull, FoodPicture, GranaryBuildingName));
         }

@@ -1,6 +1,6 @@
 ---
 name: reference-machine-paths
-description: "Where the tools live on the user's current machine (since 2026-10-20): project on G:, Blender from Steam, Unity on D:."
+description: "Where the tools live on each of the user's machines: the G: machine (since 2026-10-20) and SAFRON_AI_BOOK (project on D:, set up 2026-12-05)."
 metadata:
   node_type: memory
   type: reference
@@ -20,3 +20,14 @@ See [[project_current_state]], [[feedback_batchmode_workflow]].
 - Tools/research/run.ps1 -Steps setup,setup,editmode,playmode [-Filter X] [-Graphics] finds Unity itself; warm runs: setup ~30-45 s, EditMode ~10 s, PlayMode ~4 min.
 - PlayMode flakes (2026-10-20): Map1-based tests fail one at a time in full runs (a different one each run: StorageAndUpgradeTests.Photograph_TheBuildingLevels, AuthoredModelTests.Photograph_TheAuthoredBuilding, PrisonerCageTests.AnOrcWithNoSoldierToFightKillsAPrisoner) and pass alone -- order-dependent, not caused by the map work.
 - Since 2026-11-11 a copy of that Blender folder is in the repo at `Blender/` (Tools/blend_sync.py keeps it in step; .blend1 backups skipped).
+
+**Machine SAFRON_AI_BOOK (set up 2026-12-05), project at D:\Fork\CityBuilding (memory folder D--Fork-CityBuilding):**
+- Git 2.56.1 `C:\Program Files\Git\cmd\git.exe` and Python 3.12.10 `%LOCALAPPDATA%\Programs\Python\Python312\python.exe` (+ numpy, pillow, opencv-python, scipy, requests) installed by winget 2026-12-05. A shell opened before that has a stale PATH: re-read it from the registry.
+- The D: disk came from another Windows: git needed `safe.directory D:/Fork/CityBuilding` (set globally). Git identity set globally by Fork: `Siarhei Bareika` + the work email of the history.
+- Smart App Control is ON: blocks Burst JIT dlls in setup (error 4551), setup still exits 0 (first cold setup 451 s). See build-and-test card.
+- Blender 5.2.2: `D:\SteamLibrary\steamapps\common\Blender\blender.exe`.
+- Fork 2.25.0 (the user's git GUI): `%LOCALAPPDATA%\Fork\current\Fork.exe` (winget 2026-12-05).
+- Unity 6000.5.4f1 + Android (OpenJDK/SDK/NDK): `C:\Program Files\Unity\Hub\Editor\6000.5.4f1` (Hub CLI 2026-12-05; run.ps1 finds it). No `UNITY_EXE` variable here. Hub is an old copy at `D:\unity\Unity Hub\Unity Hub.exe` (from the previous Windows; its `unityhub://` handler had to self-heal, sign-in worked after a retry). License: `%LOCALAPPDATA%\Unity\licenses\UnityEntitlementLicense.xml`.
+- Google Drive for desktop (winget 2026-12-05) mounts as G: (English UI): the Blender working folder is `G:\Other computers\Ноутбук\blender projects\Buildings3D` (blend_sync.py finds it). On 2026-12-05 it lacked 3 files the repo has: Map-M2.blend, Map-M3.blend, Islands\Isl-campaign1.blend. No `TELEGRAM_BOT_TOKEN`.
+- Upload key copied here 2026-12-05: `D:\Keys\citycraft-upload.jks`; user env CB_KEYSTORE / CB_KEY_ALIAS (`upload`) / CB_KEYSTORE_PASS / CB_KEY_PASS set (passwords by the user). keytool (Unity's OpenJDK, `-storepass:env CB_KEYSTORE_PASS`) opens it, SHA-1 F9:9E:...:2D:41 = the one in Design/store/PLAY_BILLING_AND_GAMES.md. The Claude app needs a restart to see new user env vars (re-read them from the registry meanwhile).
+- Claude Code itself runs from `%LOCALAPPDATA%\Claude-Data\claude_pzs8sxrjxfjjc\claude-code\<ver>\...\claude.exe` (the app is an MSIX package).

@@ -90,6 +90,7 @@ namespace CityBuilder.UI
             _current = go.AddComponent<MenuShopWindow>();
             _current._kind = kind;
             _current._toSandbox = toSandbox;
+            GameAnalytics.Log("shop_open", "place", kind == Kind.Shop ? "menu" : "mine");
         }
 
         private void Start()

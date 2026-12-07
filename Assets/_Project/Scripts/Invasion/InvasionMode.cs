@@ -235,6 +235,7 @@ namespace CityBuilder.Invasion
             Waves.Begin(exits);
             Score = gameObject.AddComponent<InvasionScore>();
             Score.Begin(Waves);
+            gameObject.AddComponent<InvasionAnalytics>().Begin(Waves, Score);
 
             // the jungle between the lanes: monster camps, the boss's lair, the healing shrines
             Jungle = gameObject.AddComponent<InvasionJungle>();

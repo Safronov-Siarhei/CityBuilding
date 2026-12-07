@@ -99,6 +99,7 @@ namespace CityBuilder.Citizens
         private void BreakOut(int island, int residents)
         {
             var outbreak = new Outbreak { Island = island, People = Mathf.Max(1, residents) };
+            SandboxAnalytics.Log("sb_plague", "people", outbreak.People);
             _on[island] = outbreak;
             _deaths.Remove(island);
             DressUp(outbreak);
@@ -112,6 +113,7 @@ namespace CityBuilder.Citizens
         {
             if (!_on.TryGetValue(island, out var outbreak)) return;
             _on.Remove(island);
+            SandboxAnalytics.Log("sb_plague_end");
             if (outbreak.Look != null) Destroy(outbreak.Look);
             var at = IslandCentre(island, out _);
             EventLogManager.Instance?.Post(GameEvent.At(Localization.Get("#log_plague_end"), EventSeverity.Good, EventGlyph.Heal,
@@ -121,6 +123,7 @@ namespace CityBuilder.Citizens
         /// <summary>The banner ended it (ad or crystals): the plague goes and the shield goes up.</summary>
         public void EndByBanner(int island)
         {
+            SandboxAnalytics.Log("sb_plague_banner");
             End(island);
             ShieldLeft = Mathf.Max(ShieldLeft, BalanceConfig.Instance.PlagueShieldSeconds);
             _deaths.Clear();

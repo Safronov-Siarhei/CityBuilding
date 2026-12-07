@@ -110,6 +110,9 @@ namespace CityBuilder.Buildings
             BuildingIds.Lighthouse, BuildingIds.Warehouse, BuildingIds.Granary, BuildingIds.Treasury, BuildingIds.CrystalMine,
         };
 
+        /// <summary>The start chain's links in order (SandboxAnalytics logs each as it stands).</summary>
+        public static IReadOnlyList<string> StartChain => ChainIds;
+
         /// <summary>
         /// The Invasion's chain (the user, 2026-11-29): every run opens with the Sawmill, then the Quarry in the hand -- free,
         /// standing at once, each with its line (`#chain_hint_<id>`) -- so the player sees from the start that wood and stone
@@ -186,6 +189,7 @@ namespace CityBuilder.Buildings
                 return;
             }
             Wallet.UpgradeCrystals -= price;
+            SandboxAnalytics.Log("sb_relocate", "building", building.Data.buildingName);
             var footprint = RotatedFootprint(building.Data.footprintSize);
             var centre = GridManager.Instance.GetFootprintCenterWorld(cell, footprint);
             _moveCellsFreed = false;   // the old cells stay free: it has left them
@@ -533,6 +537,7 @@ namespace CityBuilder.Buildings
             if (Application.isMobilePlatform) _tiles = PlacementTilePreview.Attach(_ghostInstance, _ghostRenderers);
             else _preview = PlacementPreview.Attach(_ghostInstance, _ghostRenderers);
 
+            if (Tutorial.TutorialMode.IsActive) OfferTutorialSpot();
             RefreshTargetCell();
         }
 
@@ -1191,7 +1196,9 @@ namespace CityBuilder.Buildings
 
             var placedData = _selectedBuilding;
             var wasChainLink = _chainLink != null && placedData == _chainLink;
+            var placedFootprint = RotatedFootprint(placedData.footprintSize);
             if (!PlaceAt(cell)) return;
+            if (Tutorial.TutorialMode.IsActive) _tutorialLast = GridManager.Instance.GetFootprintCenterWorld(cell, placedFootprint);
             // the first of its kind: a happy moment for the rate-us window (the user, 2026-11-11)
             if (BuildingInstance.CountOf(placedData.buildingName) == 1) UI.RateUsDirector.Note("first_building");
 
@@ -1289,6 +1296,59 @@ namespace CityBuilder.Buildings
             }
             _offeredOrigin = null;
             return false;
+        }
+
+        // The middle of the last building put down in the tutorial: the next one is offered beside it.
+        private Vector3? _tutorialLast;
+
+        // How far from the wanted place the tutorial looks for room, in cells.
+        private const int TutorialSearchCells = 12;
+
+        /// <summary>
+        /// The tutorial (the user, 2026-12-05): a building taken from the menu stands at once on the nearest free place
+        /// beside the last one put down -- the player only presses the tick. The Town Hall goes to the middle of its
+        /// yellow zone, the Shipyard to the shore the map marked for it. The camera glides there (as for the next road
+        /// piece, OfferNextPiece); a pan of the player's own takes the ghost back to the aim point.
+        /// </summary>
+        private void OfferTutorialSpot()
+        {
+            var grid = GridManager.Instance;
+            var map = MeshMapApplier.Instance;
+            if (grid == null || _selectedBuilding == null) return;
+            var footprint = RotatedFootprint(_selectedBuilding.footprintSize);
+
+            Vector3 anchor;
+            if (_selectedBuilding.buildingName == Ships.ShipManager.ShipyardId && map != null && map.TryTutorialSpot("shipyard", out var shore)) anchor = shore;
+            else if (_tutorialLast.HasValue) anchor = _tutorialLast.Value;
+            else if (map != null && map.CurrentMap != null && map.CurrentMap.TownHallZone.Length >= 3) anchor = StartZone.Centre(map.CurrentMap.TownHallZone);
+            else return;
+
+            // rings outwards from the anchor; on the first ring with room, the place whose middle is nearest it
+            var start = grid.WorldToCell(anchor) - new Vector2Int(footprint.x / 2, footprint.y / 2);
+            Vector2Int? best = null;
+            var bestDistance = float.MaxValue;
+            for (var r = 0; r <= TutorialSearchCells && !best.HasValue; r++)
+            for (var dy = -r; dy <= r; dy++)
+            for (var dx = -r; dx <= r; dx++)
+            {
+                if (Mathf.Abs(dx) != r && Mathf.Abs(dy) != r) continue;
+                var cell = start + new Vector2Int(dx, dy);
+                if (!CanPlaceSelectedBuilding(cell, footprint)) continue;
+                var middle = grid.GetFootprintCenterWorld(cell, footprint);
+                var distance = (new Vector2(middle.x, middle.z) - new Vector2(anchor.x, anchor.z)).sqrMagnitude;
+                if (distance >= bestDistance) continue;
+                bestDistance = distance;
+                best = cell;
+            }
+            if (!best.HasValue) return;
+
+            _offeredOrigin = best.Value;
+            _offeredAtMouse = Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
+            if (!UsesTouchAiming || cameraController == null) return;
+            // the ghost is pinned to the aim point: the world moves under it until the place is there
+            if (TryGetPlacementOrigin(CurrentAimScreenPosition, out var aim))
+                cameraController.FocusOn(cameraController.transform.position + (grid.CellToWorld(best.Value) - grid.CellToWorld(aim)));
+            else cameraController.FocusOn(grid.GetFootprintCenterWorld(best.Value, footprint));
         }
 
         /// <summary>

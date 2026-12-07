@@ -97,6 +97,7 @@ namespace CityBuilder.Saving
 
             var nameToLoad = GameSessionIntent.SaveNameToLoad;
             GameSessionIntent.SaveNameToLoad = null;
+            CityBuilder.Core.SandboxAnalytics.Opened(nameToLoad);
             // a new game, or a dungeon (which reads the town's record from its slot): no bosses slain yet here
             if (string.IsNullOrEmpty(nameToLoad))
             {
@@ -241,6 +242,7 @@ namespace CityBuilder.Saving
         {
             // below ground the game is the dungeon, not the town: the town waits in its own slot
             if (string.IsNullOrEmpty(saveName) || Dungeon.DungeonMode.IsActive) return;
+            CityBuilder.Core.SandboxAnalytics.Log("sb_save_manual", "day", Core.GameCalendar.Instance != null ? Core.GameCalendar.Instance.CurrentDay : 0);
             CurrentSaveName = saveName;
             var data = CollectSaveData();
             SaveSystem.Save(saveName, data);

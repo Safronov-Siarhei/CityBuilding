@@ -169,6 +169,7 @@ namespace CityBuilder.UI
         {
             if (root == null || IsOpen || BalanceConfig.Instance == null) return;
             MakeGift();
+            Core.GameAnalytics.Log("devgift_shown", "count", Count);
             _stuck = 0f;
             _timeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
             Time.timeScale = 0f;
@@ -181,6 +182,7 @@ namespace CityBuilder.UI
         /// <summary>«Забрать»: the set into the town, the game goes on.</summary>
         public void Claim()
         {
+            Core.GameAnalytics.Log("devgift_claimed");
             var resources = ResourceManager.Instance;
             var words = new System.Text.StringBuilder();
             foreach (var (what, amount) in _gift)

@@ -162,8 +162,7 @@ namespace CityBuilder.UI
         {
             if (targetCamera == null) return false;
 
-            var hitCount = RaycastWorld(screenPosition);
-            var citizen = FindNearestCitizen(hitCount);
+            var citizen = FindNearestCitizen(screenPosition);
             if (citizen == null) return false;
 
             if (citizen.IsIdle) Select(citizen);
@@ -186,7 +185,7 @@ namespace CityBuilder.UI
             // Tapping the selected citizen again puts them down. On a phone this was the missing
             // half of selection -- there was no way to cancel one at all, at any point, so the
             // only way out was to select somebody else.
-            var citizen = FindNearestCitizen(hitCount);
+            var citizen = FindNearestCitizen(screenPosition);
             if (citizen != null)
             {
                 if (citizen == _selected) Deselect();
@@ -289,16 +288,37 @@ namespace CityBuilder.UI
             return Physics.RaycastNonAlloc(ray, _hits, 500f, raycastMask);
         }
 
-        /// <summary>The NEAREST citizen along the ray, not the first one the unsorted hit list happens to mention -- with two citizens under the finger that was choosing between them at random.</summary>
-        private CitizenAgent FindNearestCitizen(int hitCount)
+        // A finger's breadth round a person on a 1080-px-high screen (the King's pick is 70 too: HeroPortraitController).
+        private const float PickPixels = 70f;
+
+        /// <summary>
+        /// The person nearest the tap ON THE SCREEN, within a finger's breadth. Not a raycast: since 2026-11-20 the
+        /// citizens walk with their CharacterController OFF (CitizenAgent.SimpleWalk) and it was their only collider,
+        /// so a ray met nobody and no citizen could be tapped in any mode (the user's tutorial playtest, 2026-12-05).
+        /// A person indoors is not offered.
+        /// </summary>
+        private CitizenAgent FindNearestCitizen(Vector2 screenPosition)
         {
-            var best = -1;
-            for (var i = 0; i < hitCount; i++)
+            var visuals = CitizenVisualsManager.Instance;
+            if (visuals == null || targetCamera == null) return null;
+            var reach = PickPixels * UnityEngine.Screen.height / 1080f;
+            var best = reach * reach;
+            CitizenAgent picked = null;
+            var people = visuals.AllAgents;
+            for (var i = 0; i < people.Count; i++)
             {
-                if (_hits[i].collider.GetComponent<CitizenAgent>() == null) continue;
-                if (best < 0 || _hits[i].distance < _hits[best].distance) best = i;
+                var agent = people[i];
+                if (agent == null || !agent.isActiveAndEnabled || agent.Inside) continue;
+                // aim at his middle: the figure is ~0.72 units tall at its own scale
+                var middle = agent.transform.position + Vector3.up * (0.36f * agent.transform.lossyScale.y);
+                var onScreen = targetCamera.WorldToScreenPoint(middle);
+                if (onScreen.z <= 0f) continue;
+                var d = ((Vector2)onScreen - screenPosition).sqrMagnitude;
+                if (d > best) continue;
+                best = d;
+                picked = agent;
             }
-            return best >= 0 ? _hits[best].collider.GetComponent<CitizenAgent>() : null;
+            return picked;
         }
 
         /// <summary>

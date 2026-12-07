@@ -67,6 +67,8 @@ namespace CityBuilder.Core
             _languageIndex = ColumnFor(config, code);
             CityBuilder.Core.Prefs.SetString(LanguagePrefsKey, code);
             PlayerPrefs.Save();
+            // the player's own choice (the menu's picker or the settings): the analytics (card analytics.md)
+            GameAnalytics.Log("language_set", "lang", code);
             OnLanguageChanged?.Invoke();
         }
 

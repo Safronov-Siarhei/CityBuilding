@@ -59,6 +59,7 @@ namespace CityBuilder.UI
         {
             _shown = result;
             var week = result.period == InvasionRecords.Period.Week;
+            GameAnalytics.Log("inv_results_shown", ("week", week ? 1 : 0), ("rank", result.rank), ("prize", result.prize));
             Set(title, Localization.Get(week ? "#results_title_week" : "#results_title_day"));
             var pct = InvasionRating.TierPercent(result.period, result.rank, result.total);
             if (pct > 0f)
@@ -87,6 +88,7 @@ namespace CityBuilder.UI
         public void Claim()
         {
             InvasionPrizes.Claim(_shown);
+            GameAnalytics.Log("inv_prize_claimed", ("week", _shown.period == InvasionRecords.Period.Week ? 1 : 0), ("rank", _shown.rank), ("prize", _shown.prize));
             root.SetActive(false);
             if (IsOpen && Application.isPlaying) ModalGate.SetBlocked(false);
             IsOpen = false;

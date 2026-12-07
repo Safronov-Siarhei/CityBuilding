@@ -52,7 +52,19 @@ namespace CityBuilder.Shop
         /// <summary>Shows a rewarded ad; <paramref name="done"/> gets true once it paid out. False if none can be shown now.</summary>
         public static bool Show(string placement, Action<bool> done)
         {
-            if (!IsReady) return false;
+            // analytics: which place offered an ad, whether one was there, and whether it was watched to the reward
+            if (!IsReady)
+            {
+                Core.GameAnalytics.Log("ad_not_ready", "place", placement ?? "");
+                return false;
+            }
+            Core.GameAnalytics.Log("ad_show", "place", placement ?? "");
+            var given = done;
+            done = ok =>
+            {
+                Core.GameAnalytics.Log(ok ? "ad_reward" : "ad_closed", "place", placement ?? "");
+                given?.Invoke(ok);
+            };
             if (!_live)
             {
                 Runner.Instance.StartCoroutine(Stub(done));

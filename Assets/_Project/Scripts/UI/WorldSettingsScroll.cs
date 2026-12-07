@@ -61,10 +61,12 @@ namespace CityBuilder.UI
             if (Target.Get(setting) == option) return;
             if (!Wallet.FreedomOwned)
             {
+                Core.GameAnalytics.Log("world_set_locked");
                 FreedomBanner.Open();
                 return;
             }
             Target.Set(setting, option);
+            Core.GameAnalytics.Log("world_set_" + setting.ToString().ToLowerInvariant(), "option", option, "in_game", inGame ? 1 : 0);
             if (inGame) Apply(setting);
             Show();
         }

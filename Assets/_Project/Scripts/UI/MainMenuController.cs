@@ -68,6 +68,23 @@ namespace CityBuilder.UI
 
         private Screen _screen = Screen.Main;
 
+        private static MainMenuController _live;
+
+        /// <summary>
+        /// A menu button pressed, for the analytics: «<screen>_<button>» (main_shop, modes_back...; the user's stage 1,
+        /// one event per button, card analytics.md). Outside the menu: nothing.
+        /// </summary>
+        public static void LogTap(string button)
+        {
+            if (_live == null) return;
+            GameAnalytics.Log(_live._screen.ToString().ToLowerInvariant() + "_" + button);
+        }
+
+        private void OnDestroy()
+        {
+            if (_live == this) _live = null;
+        }
+
         /// <summary>The mode whose screen is up, if any.</summary>
         public GameMode? ChosenMode => _screen == Screen.Sandbox ? GameMode.Sandbox : _screen == Screen.Invasion ? GameMode.Invasion : (GameMode?)null;
 
@@ -76,6 +93,7 @@ namespace CityBuilder.UI
 
         private void Start()
         {
+            _live = this;
             // out of the world: the running world's settings are the defaults again (the piggy's line, the gates)
             WorldSettings.Current = new WorldSettings();
             // back in the menu: a tutorial launched from a sandbox banner no longer leads back (the town is in the saves)
@@ -104,7 +122,11 @@ namespace CityBuilder.UI
         // ------------------------------------------------------------ navigation
 
         /// <summary>«Продолжить»: to the choice of mode.</summary>
-        public void OpenModes() => _screen = Screen.Modes;
+        public void OpenModes()
+        {
+            if (_screen == Screen.Main) LogTap("continue");
+            _screen = Screen.Modes;
+        }
 
         public void ChooseMode(int mode)
         {
@@ -134,7 +156,12 @@ namespace CityBuilder.UI
         /// </summary>
         private void EnterInvasion()
         {
-            if (!InvasionHistory.PlayedBefore) { StartInvasion(); return; }
+            if (!InvasionHistory.PlayedBefore)
+            {
+                GameAnalytics.Log("inv_first_visit");   // straight into a run, no hall
+                StartInvasion();
+                return;
+            }
             _screen = Screen.Invasion;
         }
 
@@ -152,6 +179,7 @@ namespace CityBuilder.UI
             }
             if (settingsPanel != null && settingsPanel.gameObject.activeSelf) { settingsPanel.ClosePanel(); return; }
 
+            if (_screen != Screen.Main) LogTap("back");
             switch (_screen)
             {
                 case Screen.Sandbox:
@@ -181,6 +209,7 @@ namespace CityBuilder.UI
         /// <summary>«Забег»: a new Invasion run on the theme's map, in the theme's season (see CityBuilder.Invasion.InvasionMode).</summary>
         public void StartInvasion()
         {
+            if (_screen == Screen.Invasion) LogTap("fight");
             GameSessionIntent.SaveNameToLoad = null;
             GameSessionIntent.NewGameMapId = Invasion.InvasionMode.RunMapId;
             GameSessionIntent.NewGameSeason = MapThemes.SeasonOf(GameSettings.InvasionTheme);
@@ -192,6 +221,7 @@ namespace CityBuilder.UI
         /// <summary>«Магазин»: the shop for real money over the blurred scene (the user, 2026-11-15).</summary>
         public void OpenShop()
         {
+            LogTap("shop");
             MarkSeen(Shop);
             MenuShopWindow.ShowShop(StartNewGame);
         }
@@ -205,6 +235,7 @@ namespace CityBuilder.UI
 
         private void OpenLink(string place, string key)
         {
+            LogTap(place);
             MarkSeen(place);
             var url = Localization.Get(key);
             if (!string.IsNullOrEmpty(url) && url.StartsWith("http")) Application.OpenURL(url);
@@ -214,6 +245,7 @@ namespace CityBuilder.UI
         public void ShowInfo(int mode)
         {
             if (infoDialog == null) return;
+            LogTap("info");
             var id = (GameMode)mode == GameMode.Invasion ? "invasion" : "sandbox";
             if (infoTitle != null) infoTitle.text = Localization.Get($"#mode_{id}");
             if (infoText != null) infoText.text = Localization.Get($"#mode_info_{id}");
@@ -226,6 +258,7 @@ namespace CityBuilder.UI
         public void OpenSaves()
         {
             if (savesDialog == null) return;
+            LogTap("saves");
             savesDialog.SetActive(true);
             if (loadGamePanel != null) loadGamePanel.OpenPanel();
         }

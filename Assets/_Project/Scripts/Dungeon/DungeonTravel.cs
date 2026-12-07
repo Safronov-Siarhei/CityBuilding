@@ -117,6 +117,7 @@ namespace CityBuilder.Dungeon
             var mouth = from != null ? from.transform.position : (Vector3?)null;
             void Go()
             {
+                Core.SandboxAnalytics.Log("sb_dungeon_enter", "level", level);
                 GameSessionIntent.DungeonId = dungeonId;
                 GameSessionIntent.DungeonLevel = Mathf.Clamp(level, 1, 3);
                 // the piggy bank: dungeon tasks may drop from now on; going below the first level is one

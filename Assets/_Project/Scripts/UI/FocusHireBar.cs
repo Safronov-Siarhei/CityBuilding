@@ -122,6 +122,8 @@ namespace CityBuilder.UI
         /// <summary>A button tapped (a persistent listener wants no answer back).</summary>
         public void Tap(int index)
         {
+            if (Tutorial.TutorialMode.IsActive && (kind == Kind.Barracks || kind == Kind.Shipyard))
+                Tutorial.TutorialDirector.HireTapped(kind == Kind.Shipyard);
             if (kind == Kind.HireCamp) HireGnome(index);
             else if (kind == Kind.Castle) Buy(index);
             else if (kind == Kind.Shipyard) BuildShip(index);

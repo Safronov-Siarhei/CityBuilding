@@ -161,6 +161,7 @@ namespace CityBuilder.Shop
             var prefab = UnityEngine.Resources.Load<OfferShopWindow>(ResourcePath);
             if (prefab == null) return;
             _current = Instantiate(prefab);
+            GameAnalytics.Log("shop_open", "place", "sandbox");
         }
 
         private void Awake()

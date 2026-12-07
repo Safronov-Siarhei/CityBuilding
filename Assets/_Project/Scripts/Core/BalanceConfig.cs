@@ -736,7 +736,11 @@ namespace CityBuilder.Core
         // the tutorial's orcs: their blows and the tower's shots times this; the barge's orcs
         [SerializeField] private float tutorialOrcDamageMult = 0.2f;
         [SerializeField] private int tutorialRaidOrcs = 5;
+        [SerializeField] private int tutorialPeopleCap = 5;
+        [Tooltip("Analytics: the sandbox snapshot event sb_day goes out every this many game days (card analytics.md).")]
+        [SerializeField] private int analyticsSnapshotDays = 5;
         [SerializeField] private float tutorialPortalSeconds = 7f;
+        [SerializeField] private float tutorialZoneScale = 1.6f;
         [SerializeField] private float tutorialBirthSeconds = 7f;
         [SerializeField] private int tutorialOrcGuards = 3;
         // the tutorial's own tab (the user, 2026-11-05): orcs' health times this; the chop/dig;
@@ -1713,9 +1717,14 @@ namespace CityBuilder.Core
         public EscortBalance Escort => escort ??= new EscortBalance();
         public float TutorialOrcDamageMult => tutorialOrcDamageMult;
         public int TutorialRaidOrcs => tutorialRaidOrcs;
+        public int TutorialPeopleCap => tutorialPeopleCap;
+        public int AnalyticsSnapshotDays => Mathf.Max(1, analyticsSnapshotDays);
 
         /// <summary>The tutorial's portal falls to the King alone in about this many seconds (economy/tutorial `tutorial_portal_sec`; the user, 2026-11-06: ~7).</summary>
         public float TutorialPortalSeconds => tutorialPortalSeconds;
+
+        /// <summary>The tutorial's Town Hall zone is this many times its drawn size, cleared of trees and boulders (tutorial `tutorial_zone_scale`; the user, 2026-12-05).</summary>
+        public float TutorialZoneScale => tutorialZoneScale;
 
         /// <summary>The tutorial's Hovel brings a person in this many seconds (`tutorial_birth_sec`; the user, 2026-11-06: 7).</summary>
         public float TutorialBirthSeconds => tutorialBirthSeconds;
@@ -3190,7 +3199,10 @@ namespace CityBuilder.Core
             tutorialRaidCameraSeconds = Read(economy, "tutorial_raid_camera_sec", tutorialRaidCameraSeconds);
             victoryDelaySeconds = Read(economy, "victory_delay_sec", victoryDelaySeconds);
             tutorialRaidOrcs = (int)Read(economy, "tutorial_raid_orcs", tutorialRaidOrcs);
+            tutorialPeopleCap = (int)Read(economy, "tutorial_people_cap", tutorialPeopleCap);
+            analyticsSnapshotDays = (int)Read(economy, "analytics_snapshot_days", analyticsSnapshotDays);
             tutorialPortalSeconds = Read(economy, "tutorial_portal_sec", tutorialPortalSeconds);
+            tutorialZoneScale = Read(economy, "tutorial_zone_scale", tutorialZoneScale);
             tutorialBirthSeconds = Read(economy, "tutorial_birth_sec", tutorialBirthSeconds);
             tutorialOrcGuards = (int)Read(economy, "tutorial_orc_guards", tutorialOrcGuards);
             wallWalkFromLevel = (int)Read(economy, "wall_walk_from_level", wallWalkFromLevel);

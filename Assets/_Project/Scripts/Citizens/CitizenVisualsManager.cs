@@ -701,6 +701,7 @@ namespace CityBuilder.Citizens
             Remains.Instance?.Drop(agent.transform.position);   // he lies where he fell (sandbox)
             RemoveAgent(agent);
             citizenManager?.KillCitizens(1, true);
+            CityBuilder.Core.SandboxAnalytics.Died(CityBuilder.Core.SandboxAnalytics.Killed);
             RefillShortBuildings();
         }
 

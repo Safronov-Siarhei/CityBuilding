@@ -14,7 +14,11 @@ namespace CityBuilder.UI
         [SerializeField] private GameObject dot;
 
         /// <summary>The button (a persistent listener).</summary>
-        public void Open() => NewsWindow.Show();
+        public void Open()
+        {
+            MainMenuController.LogTap("news");
+            NewsWindow.Show();
+        }
 
         private void OnEnable()
         {

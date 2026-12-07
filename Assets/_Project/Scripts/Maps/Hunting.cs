@@ -893,6 +893,7 @@ namespace CityBuilder.Maps
             {
                 var died = citizens.KillCitizens(1, true);
                 if (died > 0) Remains.Instance?.Drop(at);
+                CityBuilder.Core.SandboxAnalytics.Died(CityBuilder.Core.SandboxAnalytics.Beasts, died);
             }
             EventLogManager.Instance?.Post(GameEvent.At(Localization.Get(notice), EventSeverity.Danger,
                 EventGlyph.Skull, picture, at));

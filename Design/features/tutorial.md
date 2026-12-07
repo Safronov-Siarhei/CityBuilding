@@ -1,5 +1,8 @@
 # Tutorial (обучение)
 
+> **2026-12-05:** phone playtest fixes -- citizens tappable again (all modes), bigger clean Town Hall zone, each
+> building offered beside the last one. See «Phone playtest 2026-12-05» below.
+
 > **2026-11-18:** the sandbox offer counts only the PLAYER's buildings (the bot's growing town kept resetting the stall clock), and rule 6: from game day `tutorial_offer_day` (3, tab Обучение) with nothing of his own past the start chain the banner opens.
 
 > Status 2026-11-06: DONE -- the user closed the tutorial after five playtests. Every tutorial number is on the sheet's own `tutorial` tab (gid 1105001,
@@ -370,5 +373,38 @@ joins a squad, not the Garrison (army control by squads, [army-control](army-con
 **2026-11-19 (playtest):**
 - The wood/stone step picks a node on the person's own island; a boulder also needs a NavMesh way there (`TutorialDirector.Reachable`), chosen only once the person is picked. The boulder had been offered on an islet.
 - During the Hovel/Barracks/Shipyard steps a held building is let go (`Steady`). A double tap on the hall had put its buttons where the build menu is.
+
+**Phone playtest 2026-12-05 (BUILT, setup only, not played, no new test):**
+- **A citizen could not be tapped -- in EVERY mode, since 2026-11-20.** `CitizenAgent.SimpleWalk` switches the
+  CharacterController off (phone FPS), and it was the citizen's ONLY collider; `CitizenSelector` found people by a
+  physics ray, so it met nobody. Now `FindNearestCitizen(screen)`: the person nearest the tap ON THE SCREEN within
+  70 px at 1080 p (like the King's `HeroPortraitController.PickPixels`), indoors skipped. TRAP: never pick people by
+  raycast again unless they get a collider back.
+- A tap near the King that the tutorial does not let him take (`TutorialRules.MaySelect`) no longer swallows the tap
+  (`HeroPortraitController.TrySelectAt` returns whether the selection happened): a person beside him gets it.
+- Town Hall zone x `tutorial_zone_scale` (1,6, tab «Обучение») round its middle, and no forest / stony cell inside it
+  (`ArchipelagoGenerator.WidenTutorialZone`): the forest's edge is ~7.5 m from the zone's middle and stones ~10 m.
+  No scattered boulders in the tutorial (`MeshMapApplier`: `RocksScatteredShare` -> 0; all on the stony patch).
+  The key is on the sheet (tab «Обучение», row 11 since round 2), verify_sheet: no differences (2026-12-05).
+- Every building taken from the menu stands at once on the nearest free place beside the LAST one put down
+  (`BuildingPlacer.OfferTutorialSpot`, rings out to 12 cells, the `_offeredOrigin` mechanism of the road pieces; the
+  camera glides so the aim point is on it); the Town Hall -> the middle of its zone, the Shipyard -> the map's
+  `shipyard` spot. The player only presses the tick; a pan of his own takes the ghost back to the aim point.
+
+**Analytics (2026-12-06):** `TutorialDirector.Analytics.cs` (the class is partial now) logs each step done
+(`StepEvents`, same order as `Step` -- a new step needs its name there) and the moments; card analytics.md.
+
+**Phone playtest 2026-12-05, round 2 (in code, NOT compiled, not played):**
+- People counter = «people / `tutorial_people_cap`» (5, tab «Обучение» row 8): 5/5 at the end, not the hall+hut
+  room («5/2») (`ResourceHUDController.Refresh`).
+- The people pill was see-through (ALL top-bar pills, any mode where the bar's group was not interactable when
+  `WireInfoTaps` ran): `AddComponent<Button>` tints its graphic at once -- the grey half-alpha «disabled» colour --
+  and `Transition.None` set after it kept that tint. Now the graphic's canvasRenderer colour is reset to white.
+- The ship went back towards the Shipyard after the King: each boarding sails it to the water nearest THAT group,
+  and the soldier's was by the Shipyard. Tutorial only: a ship with someone aboard, standing, waits at its beach
+  and the group walks to it if it can (`ShipManager.OrderBoard`, `CanWalk` = full NavMesh path); else as before.
+  A guess from the code -- check it on the next playtest.
+- «The Shipyard's model changed»: nothing in git since «Стапель» 2026-11-12 (`Shipyard1-lvl1/2.fbx`); sent the user
+  `Design/shipyard_levels.png` to compare; the user: «с верфью всё ок» -- nothing to do.
 
 **2026-11-19 (found in the Windows player's log):** `TutorialOfferBanner` read the old `UnityEngine.Input` class. The project is «Input System only», so it threw every frame in the sandbox and the in-game tutorial offer NEVER came. That is probably why it did not show on the Pixel either. It now reads the Input System devices. `NewsWindow`'s Escape had the same problem and is fixed too.

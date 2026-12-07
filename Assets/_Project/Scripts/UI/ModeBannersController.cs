@@ -77,6 +77,20 @@ namespace CityBuilder.UI
 
         public static bool Locked(int mode) => mode == Online || mode == Workshop;
 
+        /// <summary>The mode's name in the analytics events.</summary>
+        public static string ModeName(int mode)
+        {
+            switch (mode)
+            {
+                case Tutorial: return "tutorial";
+                case Sandbox: return "sandbox";
+                case Invasion: return "invasion";
+                case Campaign: return "campaign";
+                case Online: return "online";
+                default: return "workshop";
+            }
+        }
+
         private void Awake()
         {
             _ring = new int[banners.Length];
@@ -314,6 +328,8 @@ namespace CityBuilder.UI
         {
             var mode = Picked;
             if (menu == null || Locked(mode)) return;
+            // one event per mode entered (the user's stage 1): mode_tutorial, mode_sandbox, mode_invasion, mode_campaign
+            GameAnalytics.Log("mode_" + ModeName(mode));
             CityBuilder.Core.Prefs.SetInt(PlayedKey, mode);
             PlayerPrefs.Save();
             switch (mode)
@@ -330,6 +346,8 @@ namespace CityBuilder.UI
         private void ShowPicked()
         {
             _shownPicked = Picked;
+            // which mode card the player looked at (instead of counting the chevrons, the user 2026-12-06)
+            GameAnalytics.Log("mode_card_view", "mode", ModeName(_shownPicked));
             if (motto != null) motto.text = Localization.Get(MottoKeys[Mathf.Clamp(_shownPicked, 0, MottoKeys.Length - 1)]);
             if (playButton != null)
             {

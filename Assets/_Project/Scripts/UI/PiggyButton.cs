@@ -39,6 +39,7 @@ namespace CityBuilder.UI
             hit.color = new Color(0f, 0f, 0f, 0f);   // the whole square takes the tap
             var button = go.GetComponent<Button>();
             button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(() => MainMenuController.LogTap("piggy"));
             button.onClick.AddListener(PiggyWindow.Show);
             return go.AddComponent<PiggyButton>();
         }

@@ -211,6 +211,18 @@ namespace CityBuilder.Ships
             return TrySampleSea(beach, 15f, out sea);
         }
 
+        private static NavMeshPath _walkPath;
+
+        /// <summary>The group can walk all the way to this point (a whole NavMesh path from its centre).</summary>
+        private static bool CanWalk(Combat.ArmyGroup group, Vector3 to)
+        {
+            var land = new NavMeshQueryFilter { agentTypeID = 0, areaMask = NavMesh.AllAreas };
+            if (!NavMesh.SamplePosition(group.Centre(), out var from, 4f, land)) return false;
+            if (!NavMesh.SamplePosition(to, out var end, 4f, land)) return false;
+            _walkPath ??= new NavMeshPath();
+            return NavMesh.CalculatePath(from.position, end.position, land, _walkPath) && _walkPath.status == NavMeshPathStatus.PathComplete;
+        }
+
         /// <summary>
         /// Sends the group to the beach the ship stands at; each member that gets there goes aboard
         /// while there is room (Update). A new order to the group calls it off.
@@ -221,7 +233,16 @@ namespace CityBuilder.Ships
             if (DescribeBoardBlocker(group, ship) != null) return false;
             // ALWAYS: the ship sails in to the beach nearest the group and they walk down to meet it (the user,
             // 2026-11-06, twice: a ship out on the water or at its pier could not be boarded)
-            if (!TryMeetingPoint(group, out var sea, out landing)) return false;
+            Vector3 sea;
+            // the tutorial: the ship holding the King waits at his beach and the soldier walks down to it -- it sailed
+            // off to the soldier's nearest water, by the Shipyard (the user, 2026-12-05: «зачем-то плывёт снова к верфи»)
+            if (Tutorial.TutorialMode.IsActive && ship.Aboard.Count > 0 && !ship.IsMoving
+                && TryFindLanding(ship, out var beach) && CanWalk(group, beach))
+            {
+                sea = ship.transform.position;
+                landing = beach;
+            }
+            else if (!TryMeetingPoint(group, out sea, out landing)) return false;
             if (Flat(ship.transform.position - sea) > 1.5f && !ship.SailTo(sea)) return false;
             _boarding.RemoveAll(b => b.Group == group);
             group.OrderMoveTo(landing);
@@ -469,6 +490,7 @@ namespace CityBuilder.Ships
             var ship = Spawn(kind, at, Quaternion.LookRotation(at - shipyard.transform.position == Vector3.zero ? Vector3.forward : (at - shipyard.transform.position).normalized), ShipStats.MaxHealth(kind));
             EventLogManager.Instance?.Log(Localization.Format("#ship_built", ShipStats.DisplayName(kind)));
             Core.PiggyTasks.Report(Core.PiggyTasks.Ship);
+            Core.SandboxAnalytics.Log("sb_ship", "kind", kind.ToString().ToLowerInvariant());
             Core.PiggyTasks.Visit(MapIdNow, Citizens.HousePeople.IslandOf(shipyard.transform.position), false);
             return ship;
         }

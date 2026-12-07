@@ -18,7 +18,12 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TARGET = os.path.join(REPO, "Blender")
-DEFAULT_SOURCE = os.environ.get("BLEND_SOURCE", r"H:\Другие компьютеры\Ноутбук\blender projects\Buildings3D")
+# The Drive folder's path differs per machine (drive letter, Russian or English Drive UI): first one that exists.
+SOURCES = [
+    r"H:\Другие компьютеры\Ноутбук\blender projects\Buildings3D",
+    r"G:\Other computers\Ноутбук\blender projects\Buildings3D",  # SAFRON_AI_BOOK (2026-12-05)
+]
+DEFAULT_SOURCE = os.environ.get("BLEND_SOURCE") or next((s for s in SOURCES if os.path.isdir(s)), SOURCES[0])
 BACKUP = re.compile(r"\.blend\d+$", re.IGNORECASE)
 
 

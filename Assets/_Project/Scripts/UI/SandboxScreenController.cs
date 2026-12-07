@@ -95,6 +95,7 @@ namespace CityBuilder.UI
 
         public void Pick(string mapId)
         {
+            if (mapId != _picked) Core.GameAnalytics.Log("sandbox_map", "map", mapId ?? "");
             _picked = mapId;
             Show();
         }
@@ -102,6 +103,8 @@ namespace CityBuilder.UI
         public void RandomCode()
         {
             if (mapCode == null) return;
+            // Open fills an empty box itself: only a tap on a filled one is the player's
+            if (!string.IsNullOrWhiteSpace(mapCode.text)) MainMenuController.LogTap("random_code");
             mapCode.text = Maps.Archipelago.ArchipelagoMapId.Code(Maps.Archipelago.ArchipelagoMapId.NewRandom());
             if (mapCodeError != null) mapCodeError.gameObject.SetActive(false);
             _redrawAt = -1f;
@@ -113,6 +116,7 @@ namespace CityBuilder.UI
         {
             var map = MeshMapCatalog.GetById(_picked);
             if (map == null || !Shown(_picked)) return;
+            MainMenuController.LogTap("play");
             MapSelector.MarkChosen(map);
             GameSessionIntent.SaveNameToLoad = null;
             GameSessionIntent.NewGameIsInvasion = false;

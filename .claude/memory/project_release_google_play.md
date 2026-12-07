@@ -24,8 +24,8 @@ metadata:
 
 **Why:** the user wants the fastest path to release. **How to apply:** before adding content, prefer release-plan
 items; never commit keys (repo public); don't build the .aab unasked.
-- ANALYTICS before release (the user 2026-11-25, «это важно»): provider not chosen (suggested Firebase Analytics +
-  Crashlytics); policy + Data safety answers must be updated with it. Play Console answers: Design/store/play_console_answers.md.
+- ANALYTICS before release (the user 2026-11-25, «это важно»): provider CHOSEN 2026-12-05 -- Firebase Analytics +
+  Crashlytics; policy + Data safety answers must be updated with it. 2026-12-06: official Unity SDK 14.2.0 WITHOUT EDM4U/Editor libs embedded (Packages/com.google.firebase.*, arm64 AARs, FirebaseSetup.cs, GameAnalytics.cs); stage 1 events + stage 2 Invasion + stage 3 sandbox/ads/offers (2026-12-07, Core/SandboxAnalytics.cs, sheet key analytics_snapshot_days) in the code; setup green; consent window v2 = variant B (two switches stats/ads, Crashlytics always) APPROVED + BUILT 2026-12-07 (setup green, photo not taken); NO APK yet (the user: «пока не надо») -- next: APK + DebugView + size; consent texts. Card Design/features/analytics.md. Play Console answers: Design/store/play_console_answers.md.
 
 2026-11-25: Play Console data safety FILLED (6 types, all via Unity Ads + purchase history); trader status «Да»; Terms of Use page docs/terms.html made (URL in Design/store/terms_url.txt), needs the user's firebase deploy. Next: gov/finance/health declarations (all «нет»), category+contacts, store listing graphics (not made).
 Summary of all publishing knowledge: Design/store/PUBLISHING.md (keep it updated with each release step).

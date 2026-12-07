@@ -110,6 +110,14 @@ category" and the APK's own entries (`data.unity3d`, `libil2cpp.so`, `libunity.s
 **2026-11-18 (this machine, G:/D:):** Android module installed by hand into `D:\unity\6000.5.4f1-x86_64` (NDK r27c
 + SDK pieces from modules.json, the Hub kept timing out); `D:\Builds CB` did not exist (created); python lacked `requests`,
 so `send_build_to_telegram.py` failed -- moot anyway: the release APK is **227,4 MB** now (6 min build).
+**Machine SAFRON_AI_BOOK (2026-12-05, project on D:):** git, Python 3.12 + numpy/pillow/opencv-python/scipy/requests installed by winget;
+the D: disk came from another Windows, so git needs `safe.directory D:/Fork/CityBuilding`. Unity 6000.5.4f1 + Android
+installed by the Hub CLI into `C:\Program Files\Unity\Hub\Editor\6000.5.4f1`; first cold `setup` 451 s, exit 0.
+**TRAP: Smart App Control is ON here** (`HKLM\...\CI\Policy VerifiedAndReputablePolicyState = 1`): it blocks Unity's
+unsigned Burst JIT dlls (`DllNotFoundException ... Library\BurstCache\JIT\*.dll, error code 4551`) -- setup still exits 0.
+Turning SAC off is the user's call (Windows cannot turn it back on without a reinstall). The `NullReferenceException` in
+`com.unity.services.levelplay` `LevelPlayAdInfo.GetAdSize` during setup is the ads package's, not ours.
+Paths: `.claude/memory/reference_machine_paths.md`.
 **APK size audit 2026-11-12: 193,3 MB** (from 46 in October; Telegram refuses it; Google Play's base
 module limit is 200 MB). `data.unity3d` 170 MB of it, engine + code ~20 MB. Build log «Uncompressed
 usage»: meshes 242 MB (73 %), textures 64, other 19, audio 2,6. Meshes by folder: Models/Dungeon* 147 MB

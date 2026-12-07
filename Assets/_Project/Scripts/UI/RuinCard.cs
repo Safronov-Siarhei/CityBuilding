@@ -61,12 +61,18 @@ namespace CityBuilder.UI
                 Shop.OfferShopWindow.ShowShortage(Shop.OfferShop.Instance.ShortageFor(_shown.RestoreCost()));
                 return;
             }
-            if (_shown.TryRestore() != null) Close();
+            var id = _shown.Data != null ? _shown.Data.buildingName : "";
+            if (_shown.TryRestore() != null)
+            {
+                Core.SandboxAnalytics.Log("sb_ruin_restore", "building", id);
+                Close();
+            }
         }
 
         public void Clear()
         {
             if (_shown == null) return;
+            Core.SandboxAnalytics.Log("sb_ruin_clear", "building", _shown.Data != null ? _shown.Data.buildingName : "");
             _shown.Clear();
             Close();
         }

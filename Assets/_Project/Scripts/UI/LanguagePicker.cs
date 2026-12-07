@@ -38,7 +38,11 @@ namespace CityBuilder.UI
         public void Toggle()
         {
             if (IsOpen) Close();
-            else Open();
+            else
+            {
+                MainMenuController.LogTap("language");
+                Open();
+            }
         }
 
         public void Open()
