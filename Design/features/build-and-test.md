@@ -155,3 +155,11 @@ FLAKY: `InvasionTests.AWaveOrc_KeepsToItsWay_...` -- the lane sometimes bends ro
 **2026-11-19, Windows playtest (the user's list) -- what was Windows-only:** (1) the PC quality level (PC_RPAsset: Forward+, D3D12) drew no menu/film village houses (set pieces drew) and its build-time variant prefiltering differs from the phone's; Standalone now uses the **Mobile** level like the phones (`QualitySettings.asset`: Mobile no longer excludes Standalone, `m_PerPlatformDefaultQuality` Standalone 0). (2) TRAP: a Unity run at 17:21 (not the build -- its log has no Setup) regenerated every `Prefabs/Buildings` + `ScriptableObjects/Buildings` WITHOUT the sheet: Tower/Castle/FortifiedTower lost `DefensiveBuilding` (towers did not shoot in the Invasion), `requiredBuilding` empty; the Windows build at 17:59 shipped those files, the APK (14:52) did not. Restored from HEAD the same day. Before ANY build check `git status` for modified generated prefabs/assets; restore them (`git checkout HEAD -- Assets/_Project/Prefabs Assets/_Project/ScriptableObjects Assets/_Project/Materials`) or run `setup,setup` first.
 
 **Store build (2026-11-24):** `build_android.ps1 -Store` -> `Builds/Android/CityCraft.aab` for Google Play: CB_RELEASE, install-time asset pack (`splitApplicationBinary`), upload key from env CB_KEYSTORE/CB_KEYSTORE_PASS/CB_KEY_ALIAS/CB_KEY_PASS (never in the repo; *.keystore git-ignored), versionCode = git commit count; not copied to D:\Builds CB. Plan: `Design/RELEASE_PLAN.md`.
+
+**2026-12-08, first Windows build on the new machine** (the user: a build for a friend): `run.ps1 -Steps setup` first
+(CSV + uncompiled code since the last setup; it regenerated prefabs/assets with new fileIDs only, BalanceConfig took
+the 5.49/4.19 prices; committed df9f78aa6), then `build_windows.ps1 -Release`: 9 min the first time (no shader/Bee
+cache), zip 257.9 MB in `D:\Builds CB\CityBuilding-Windows.zip`. Unity came from
+`C:\Program Files\Unity\Hub\Editor\6000.5.4f1` (no UNITY_EXE here). A Burst JIT «Unable to load the unmanaged
+library» in the setup log is editor-only and harmless. The build leaves `Assets/AddressableAssetsData/link.xml` +
+`Windows.meta` untracked: build byproducts, not committed.
