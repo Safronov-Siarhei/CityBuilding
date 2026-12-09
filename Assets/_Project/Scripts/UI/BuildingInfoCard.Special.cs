@@ -70,6 +70,7 @@ namespace CityBuilder.UI
                 case "Smelter": return "#card_what_smelter";
                 case "CrystalMine": return "#card_what_crystalmine";
                 case BuildingIds.HunterHut: return "#card_what_hunterhut";
+                case BuildingIds.BuilderHouse: return "#card_what_builderhouse";
                 default: return null;
             }
         }

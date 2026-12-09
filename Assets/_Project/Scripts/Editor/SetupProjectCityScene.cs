@@ -328,6 +328,8 @@ namespace CityBuilder.EditorTools
                 ("CrystalMine", new Vector2Int(2, 2), 1.8f, new Color(0.62f, 0.6f, 0.58f), new Color(0.49f, 0.34f, 0.85f), BuildingStyle.Hut, BuildingMotif.Headframe),
                 // the Хижина охотника (Tools/blender/hunterhut1.py, the user 2026-11-21): hunters for the herds (Maps.Hunting)
                 ("HunterHut", new Vector2Int(1, 1), 2f, new Color(0.55f, 0.4f, 0.26f), new Color(0.78f, 0.66f, 0.36f), BuildingStyle.Hut, BuildingMotif.Stack),
+                // the Дом строителя (Tools/blender/builderhouse1.py, the user 2026-12-09): builders mend buildings (Buildings.Builders)
+                ("BuilderHouse", new Vector2Int(1, 1), 2f, new Color(0.82f, 0.8f, 0.74f), new Color(0.85f, 0.42f, 0.2f), BuildingStyle.Hut, BuildingMotif.Stack),
                 ("Colosseum", new Vector2Int(4, 6), 3.6f, new Color(0.72f, 0.68f, 0.6f), new Color(0.5f, 0.47f, 0.42f), BuildingStyle.Plot, BuildingMotif.Arena),
             })
             {
@@ -1046,6 +1048,13 @@ namespace CityBuilder.EditorTools
             var plagueSO = new SerializedObject(plague);
             plagueSO.FindProperty("hazeMaterial").objectReferenceValue = plagueHaze;
             plagueSO.ApplyModifiedPropertiesWithoutUndo();
+
+            // the Builder's House's builders (the user, 2026-12-09; card builders-house.md): a craftsman villager
+            var builders = managers.AddComponent<CityBuilder.Buildings.Builders>();
+            var buildersSO = new SerializedObject(builders);
+            buildersSO.FindProperty("builderModel").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Models/Citizens/VillagerCraftsman1.fbx");
+            buildersSO.ApplyModifiedPropertiesWithoutUndo();
 
             // the sandbox hunt (the user, 2026-11-21; card hunting.md): the herds' animals, the hunter, the
             // signs' pictures (Tools/blender/render_hunt_icons.py) and the yellow of a lit herd

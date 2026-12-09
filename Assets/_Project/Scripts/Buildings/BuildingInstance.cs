@@ -646,6 +646,20 @@ namespace CityBuilder.Buildings
             if (_healthBar != null) _healthBar.Report(1f);
         }
 
+        /// <summary>
+        /// A builder's free mending (Buildings.Builders; the user, 2026-12-09): `amount` health back, never past full.
+        /// True when that made it whole -- the piggy bank counts it as a repair, like the button's.
+        /// </summary>
+        public bool MendBy(int amount)
+        {
+            if (IsBot || Data == null || amount <= 0 || CurrentHealth <= 0 || CurrentHealth >= MaxHealth || (Site != null && !Site.IsUpgrade)) return false;
+            CurrentHealth = Mathf.Min(MaxHealth, CurrentHealth + amount);
+            ShowHealthBar();
+            if (CurrentHealth < MaxHealth) return false;
+            Core.PiggyTasks.Report(Core.PiggyTasks.Repair);
+            return true;
+        }
+
         public bool TryRepair()
         {
             var cost = GetRepairCost();

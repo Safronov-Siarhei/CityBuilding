@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &2070445157315755195
+--- !u!1 &2405355189071304055
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,11 +8,11 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4241483516541300364}
-  - component: {fileID: 8463326287762616858}
-  - component: {fileID: 6081714747060513113}
-  - component: {fileID: 8673992073259501793}
-  - component: {fileID: 1662731497810855910}
+  - component: {fileID: 4296289417494739939}
+  - component: {fileID: 5443146640478900844}
+  - component: {fileID: 1019989542474374417}
+  - component: {fileID: 3839745181777100625}
+  - component: {fileID: 1196716346657502458}
   m_Layer: 0
   m_Name: Smokehouse
   m_TagString: Untagged
@@ -20,54 +20,54 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4241483516541300364
+--- !u!4 &4296289417494739939
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2070445157315755195}
+  m_GameObject: {fileID: 2405355189071304055}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2683595008102128007}
-  - {fileID: 4204690897313649213}
+  - {fileID: 7969275262430084909}
+  - {fileID: 9065431762006327602}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8463326287762616858
+--- !u!114 &5443146640478900844
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2070445157315755195}
+  m_GameObject: {fileID: 2405355189071304055}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bf100bf46c50ffc4591b6ceec3dfa752, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CityBuilder.Runtime::CityBuilder.Buildings.BuildingInstance
---- !u!114 &6081714747060513113
+--- !u!114 &1019989542474374417
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2070445157315755195}
+  m_GameObject: {fileID: 2405355189071304055}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 70482574febad6f44b69817ae91c40c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CityBuilder.Runtime::CityBuilder.Citizens.ProductionBuilding
---- !u!65 &8673992073259501793
+--- !u!65 &3839745181777100625
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2070445157315755195}
+  m_GameObject: {fileID: 2405355189071304055}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -82,21 +82,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.92, y: 1.654, z: 1.92}
   m_Center: {x: 0, y: 0.827, z: 0}
---- !u!114 &1662731497810855910
+--- !u!114 &1196716346657502458
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2070445157315755195}
+  m_GameObject: {fileID: 2405355189071304055}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5b9271cb3d3ae0b47941f8fbeeffdee8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CityBuilder.Runtime::CityBuilder.Buildings.BuildingLevelAppearance
   levelModels:
-  - {fileID: 2515770381328475049}
-  - {fileID: 7530310427878127885}
+  - {fileID: 4198368338876187692}
+  - {fileID: 3240642429334038766}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
@@ -107,7 +107,7 @@ MonoBehaviour:
   - 1.883
   - 1.883
   kitId: Smokehouse
---- !u!1 &2515770381328475049
+--- !u!1 &3240642429334038766
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -115,46 +115,46 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2683595008102128007}
-  - component: {fileID: 7353155994378443304}
-  - component: {fileID: 6577222500851301258}
+  - component: {fileID: 9065431762006327602}
+  - component: {fileID: 4750109528469459833}
+  - component: {fileID: 8812331574918617418}
   m_Layer: 0
-  m_Name: Smokehouse1-lvl1(Clone)
+  m_Name: Smokehouse-lvl2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2683595008102128007
+  m_IsActive: 0
+--- !u!4 &9065431762006327602
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2515770381328475049}
+  m_GameObject: {fileID: 3240642429334038766}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4241483516541300364}
+  m_Father: {fileID: 4296289417494739939}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &7353155994378443304
+--- !u!33 &4750109528469459833
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2515770381328475049}
-  m_Mesh: {fileID: -3456225734304335914, guid: 1b87a61950885c14d9e2ae61ef8c0b3c, type: 3}
---- !u!23 &6577222500851301258
+  m_GameObject: {fileID: 3240642429334038766}
+  m_Mesh: {fileID: -3441993289448690984, guid: 613155bf8c55e7f428c5d5426db5414a, type: 3}
+--- !u!23 &8812331574918617418
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2515770381328475049}
+  m_GameObject: {fileID: 3240642429334038766}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -197,7 +197,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &7530310427878127885
+--- !u!1 &4198368338876187692
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -205,46 +205,46 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4204690897313649213}
-  - component: {fileID: 2024498554577200170}
-  - component: {fileID: 7200630929535324884}
+  - component: {fileID: 7969275262430084909}
+  - component: {fileID: 7555037590259174587}
+  - component: {fileID: 5962884196532448375}
   m_Layer: 0
-  m_Name: Smokehouse-lvl2
+  m_Name: Smokehouse1-lvl1(Clone)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!4 &4204690897313649213
+  m_IsActive: 1
+--- !u!4 &7969275262430084909
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7530310427878127885}
+  m_GameObject: {fileID: 4198368338876187692}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4241483516541300364}
+  m_Father: {fileID: 4296289417494739939}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &2024498554577200170
+--- !u!33 &7555037590259174587
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7530310427878127885}
-  m_Mesh: {fileID: -3441993289448690984, guid: 613155bf8c55e7f428c5d5426db5414a, type: 3}
---- !u!23 &7200630929535324884
+  m_GameObject: {fileID: 4198368338876187692}
+  m_Mesh: {fileID: -3456225734304335914, guid: 1b87a61950885c14d9e2ae61ef8c0b3c, type: 3}
+--- !u!23 &5962884196532448375
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7530310427878127885}
+  m_GameObject: {fileID: 4198368338876187692}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1

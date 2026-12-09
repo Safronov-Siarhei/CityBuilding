@@ -63,6 +63,8 @@
 
         /// <summary>The Хижина охотника (the user, 2026-11-21, card hunting.md): its hunters shoot the herds on their island.</summary>
         public const string HunterHut = "HunterHut";
+        /// <summary>Дом строителя (sandbox): its builders mend the island's buildings for free (Buildings.Builders).</summary>
+        public const string BuilderHouse = "BuilderHouse";
 
         /// <summary>The stores (the storage rework, the user 2026-11-17): the start chain gives the three ordinary ones.</summary>
         public const string Warehouse = "Warehouse";
@@ -74,6 +76,6 @@
         public static readonly System.Collections.Generic.HashSet<string> OnlyOne = new System.Collections.Generic.HashSet<string> { TaxHouse, DiplomacyHall, CrystalMine };
 
         /// <summary>Buildings an ISLAND may have only one of (the user, 2026-11-21: one Hunter's Hut an island).</summary>
-        public static readonly System.Collections.Generic.HashSet<string> OnePerIsland = new System.Collections.Generic.HashSet<string> { HunterHut };
+        public static readonly System.Collections.Generic.HashSet<string> OnePerIsland = new System.Collections.Generic.HashSet<string> { HunterHut, BuilderHouse };
     }
 }

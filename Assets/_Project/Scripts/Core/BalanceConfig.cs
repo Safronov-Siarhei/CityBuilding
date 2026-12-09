@@ -548,6 +548,10 @@ namespace CityBuilder.Core
         [SerializeField] private float decorGiftCoinsPerBonus = 5f;
         [SerializeField] private float decorGiftCrystalChance = 0.03f;
         [SerializeField] private int decorGiftCrystals = 1;
+        [SerializeField] private float[] builderRepairHpSec = { 5f, 7f, 9f, 11f, 13f };
+        [SerializeField] private float builderReachCells = 1.5f;
+        [SerializeField] private float builderEnemyCells = 8f;
+        [SerializeField] private float builderWalkSpeed = 1.4f;
         // the Tax House's research in the Laboratory: its opening and levels 2..5 cost these upgrade
         // crystals (tax_house_research_crystals_<1..5>; the user, 2026-11-02)
         [SerializeField] private int[] taxHouseResearchCrystals = { 3, 5, 7, 9, 11 };
@@ -1662,6 +1666,15 @@ namespace CityBuilder.Core
         public float DecorGiftCoinsPerBonus => decorGiftCoinsPerBonus;
         public float DecorGiftCrystalChance => decorGiftCrystalChance;
         public int DecorGiftCrystals => decorGiftCrystals;
+        /// <summary>Health a second one builder mends for free, by his Builder's House's level (1..5).</summary>
+        public float BuilderRepairHpSec(int level) =>
+            builderRepairHpSec == null || builderRepairHpSec.Length == 0 ? 5f : builderRepairHpSec[Mathf.Clamp(level, 1, builderRepairHpSec.Length) - 1];
+        /// <summary>How near (cells, from the building's edge) a builder stands to mend.</summary>
+        public float BuilderReachCells => builderReachCells;
+        /// <summary>A builder keeps off a building with an enemy this near (cells).</summary>
+        public float BuilderEnemyCells => builderEnemyCells;
+        /// <summary>A builder's walk, cells a second.</summary>
+        public float BuilderWalkSpeed => builderWalkSpeed;
         public int IslandStartRocks => islandStartRocks;
         public float RockRespawnSeconds => rockRespawnSeconds;
         public float RockRespawnShare => rockRespawnShare;
@@ -3070,6 +3083,11 @@ namespace CityBuilder.Core
             decorGiftCoinsPerBonus = Read(economy, "decor_gift_coins_per_bonus", decorGiftCoinsPerBonus);
             decorGiftCrystalChance = Read(economy, "decor_gift_crystal_chance", decorGiftCrystalChance);
             decorGiftCrystals = (int)Read(economy, "decor_gift_crystals", decorGiftCrystals);
+            if (builderRepairHpSec == null || builderRepairHpSec.Length != 5) builderRepairHpSec = new float[5];
+            for (var l = 1; l <= 5; l++) builderRepairHpSec[l - 1] = Read(economy, "builder_repair_hp_sec_" + l, builderRepairHpSec[l - 1] > 0f ? builderRepairHpSec[l - 1] : 3f + 2f * l);
+            builderReachCells = Read(economy, "builder_reach_cells", builderReachCells);
+            builderEnemyCells = Read(economy, "builder_enemy_cells", builderEnemyCells);
+            builderWalkSpeed = Read(economy, "builder_walk_speed", builderWalkSpeed);
             for (var l = 0; l < taxHouseResearchCrystals.Length; l++) taxHouseResearchCrystals[l] = (int)Read(economy, $"tax_house_research_crystals_{l + 1}", taxHouseResearchCrystals[l]);
             for (var l = 0; l < crystalMineSeconds.Length; l++) crystalMineSeconds[l] = Read(economy, $"crystal_mine_seconds_{l + 1}", crystalMineSeconds[l]);
             for (var l = 0; l < crystalMineCap.Length; l++) crystalMineCap[l] = (int)Read(economy, $"crystal_mine_cap_{l + 1}", crystalMineCap[l]);
