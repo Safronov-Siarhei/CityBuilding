@@ -107,4 +107,4 @@ does not scroll through everything. Concepts (`Tools/ui/lab_concepts.py`): Desig
 
 ## Playtest 2026-12-09 (built, setup x2 green, not seen)
 - `UI/LabBubble.cs` (wired in SetupProjectCityScene with Icons/Laboratory.png): a round bubble over the player's Laboratory while research runs -- green ring fills with progress (grey when paused), lab icon, time left; tap opens the lab window. Hidden under ModalGate and for the bot's lab.
-- «В лаборатории нет лесопилки и каменоломни» NOT reproduced: in a fresh archipelago sandbox Sawmill/Quarry are the first rows of «Производственные». Asked the user for the map/save + screenshot.
+- «В лаборатории нет лесопилки и каменоломни» NOT reproduced (fresh archipelago sandbox shows them); the user: probably a very old save -- closed, reopen only if it repeats in a new game.
