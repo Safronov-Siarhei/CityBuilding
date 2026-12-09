@@ -1,12 +1,13 @@
 # Builder's House: builders repair damaged buildings for free, slowly (sandbox)
 
-> **Status (2026-12-09): CONCEPT, decided in part, nothing built.** Next: 3 render concepts of the level-1 model
-> for approval (models are approved BEFORE they enter the game).
+> **Status (2026-12-09): CONCEPT, nothing built.** Level-1 model concepts A «Плотницкая» / B «Леса» / C «Каменщик»
+> sent for approval: `Design/concepts/builders-house/BuilderHouse_concepts.png` (`Tools/blender/builderhouse_concepts.py`,
+> rendered by render_levels.py). Plot 1x1, City (orange roofs). Waiting for the user's pick.
 
 ## Rules the user decided (2026-12-09) -- do not re-ask
 - A new building, **5 levels**; **+1 builder per level** (1..5 builders).
 - Builders walk the island and **repair damaged buildings FREE but VERY SLOWLY**.
-- **Sandbox only** (confirmed).
+- **Sandbox only** (confirmed). **In the build menu at once** (no Lab unlock).
 - Repair is by **hp per second per builder**, by the house's level: **5 / 7 / 9 / 11 / 13 hp/s** (levels 1-5; sheet keys
   `builder_repair_hp_sec_1..5`). Building hp for scale (sandbox, median): lvl1 120, lvl3 300, lvl5 600; Town Hall 400..2000.
 - That is the player's choice: pay for a fast repair (the manual «Починить» button stays as it is) or wait for the builders.
@@ -17,7 +18,6 @@
 - Order: most damaged first; burning buildings are the fire crews'; no repair while enemies are near the building.
 - The Town Hall is repaired too; ruins are NOT restored (the player's decision).
 - Builder repairs count for the piggy-bank task «Почини N зданий».
-- Unlock: open question (at once, or via the Lab for crystals like the Tax House).
 
 ## Watch out
 - The shop booster «Ремонт» (instant, all buildings) keeps its value only because builders are slow.
