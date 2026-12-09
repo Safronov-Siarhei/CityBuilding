@@ -1298,6 +1298,7 @@ namespace CityBuilder.Combat
 
         private const float TurnDegreesPerSecond = 540f;
         private Vector3 _lastPosition;
+        private Vector3 _heading;
 
         /// <summary>Faces the way it walks: a raider used to slide along its route facing wherever it was made.</summary>
         private void LateUpdate()
@@ -1309,6 +1310,16 @@ namespace CityBuilder.Combat
             var dt = Time.deltaTime;
             // standing, or nudged by a neighbour: no turn
             if (dt <= 0f || moved.magnitude < 0.2f * dt) return;
+            if (IsPredator(Kind))
+            {
+                // a wolf or a bear is long: a shove from a neighbour or a step sideways while it bites turned it side-on
+                // (the user, 2026-12-09: «медведи ... могут ходить боком»). It turns to a smoothed heading, slower, and
+                // only for a real walk (0.6 m/s), not for a nudge.
+                if (moved.magnitude < 0.6f * dt) return;
+                _heading = _heading.sqrMagnitude < 0.01f ? moved.normalized : Vector3.Slerp(_heading, moved.normalized, 1f - Mathf.Exp(-5f * dt));
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(_heading), 300f * dt);
+                return;
+            }
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(moved), TurnDegreesPerSecond * Time.deltaTime);
         }
 
@@ -1335,6 +1346,7 @@ namespace CityBuilder.Combat
         {
             if (NeverStrikes) return;
             StrikeAt(building.transform.position);
+            building.ReportAttacked();
             if (IsRanged) CombatProjectiles.Fire(Shot, CombatProjectiles.MuzzleOfUnit(transform), building, _attackDamage);
             else
             {

@@ -371,6 +371,9 @@ namespace CityBuilder.Buildings
                 for (var l = 1; l <= Level; l++) seconds += Data.BuildSeconds(l);
                 var share = BalanceConfig.Instance != null ? BalanceConfig.Instance.RuinRestoreTimeFraction : 0.5f;
                 building.BuildOnTimer(seconds * share);
+                // a building just put back up from its ashes does not catch fire again at once (the user, 2026-12-09:
+                // «восстановленное только что сгоревшее здание снова горит»): not while it is built, nor fire_restore_grace_sec after
+                building.NoFireUntil = Time.time + seconds * share + (BalanceConfig.Instance != null ? BalanceConfig.Instance.FireRestoreGraceSeconds : 300f);
                 EventLogManager.Instance?.Log(Localization.Format("#log_ruin_restored", Data.LocalizedName));
                 // the half of a store's goods its ruin kept: back to the town, past the room if need be
                 if (HeldStock != null && ResourceManager.Instance != null)

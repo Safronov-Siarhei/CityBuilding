@@ -56,7 +56,7 @@ namespace CityBuilder.UI
 
         private void OnDelivered(Citizens.ProductionBuilding building, int amount)
         {
-            if (building != null) Show(building.transform.position + Vector3.up * HeightOverBuilding, amount, building.ProducesResource);
+            if (building != null) Show(building.transform.position + Vector3.up * Mathf.Min(HeightOverBuilding, Maps.HarvestProgressBar.MeasuredHeightOf(building.transform) + 0.3f), amount, building.ProducesResource);
         }
 
         /// <summary>The gold an enemy paid as it fell, over where it stood.</summary>

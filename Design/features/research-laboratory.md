@@ -103,3 +103,8 @@ does not scroll through everything. Concepts (`Tools/ui/lab_concepts.py`): Desig
 **2026-11-19 (playtest):** a locked level's label says what opens it (`BuildHints.UpgradeLockText`): no Laboratory -> `#research_blocked_no_lab`; Laboratory too small -> `#research_blocked_lab_level`; otherwise «Изучите {0} уровень в лаборатории» (`#building_upgrade_locked`, reworded). The tap leads to the same thing. A started Laboratory upgrade closes the Laboratory's window too, like any building's card.
 
 **2026-11-20 (the user):** the Crystal Mine's levels cannot be researched before it is bought (`ResearchManager.DescribeBlocker` -> `#crystal_mine_in_shop`). Chain again («нужна лаборатория 2» on a lab already level 2): the code path is consistent; the one case found is a lab UNDER UPGRADE (its Level is the old one): `BuildHints.UpgradeLockText` now says `#research_lab_upgrading` («Лаборатория улучшается до {0} уровня», new key, sheet «Тексты: исследования» row 45) and `LeadToResearch` no longer points at «Улучшить» then. If the user still sees it with a finished lab: ask for a screenshot of the card.
+
+
+## Playtest 2026-12-09 (built, setup x2 green, not seen)
+- `UI/LabBubble.cs` (wired in SetupProjectCityScene with Icons/Laboratory.png): a round bubble over the player's Laboratory while research runs -- green ring fills with progress (grey when paused), lab icon, time left; tap opens the lab window. Hidden under ModalGate and for the bot's lab.
+- «В лаборатории нет лесопилки и каменоломни» NOT reproduced: in a fresh archipelago sandbox Sawmill/Quarry are the first rows of «Производственные». Asked the user for the map/save + screenshot.

@@ -22,6 +22,7 @@ namespace CityBuilder.Buildings
         public static bool Burns(BuildingInstance b)
         {
             if (b == null || b.Data == null || b.IsBot || !b.IsOperational || b.CurrentHealth <= 0) return false;
+            if (Time.time < b.NoFireUntil) return false;
             var proof = b.Data.fireproofLevel;
             return proof <= 0 || b.Level < proof;
         }

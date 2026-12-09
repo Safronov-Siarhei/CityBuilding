@@ -529,6 +529,11 @@ namespace CityBuilder.EditorTools
             var crystalMinesSO = new SerializedObject(crystalMines);
             crystalMinesSO.FindProperty("crystalIcon").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(UiTextureImport.IconsFolder + "/Res_UpgradeCrystal.png");
             crystalMinesSO.ApplyModifiedPropertiesWithoutUndo();
+            // a bubble over the Laboratory while a research runs (the user, 2026-12-09)
+            var labBubble = managers.AddComponent<CityBuilder.UI.LabBubble>();
+            var labBubbleSO = new SerializedObject(labBubble);
+            labBubbleSO.FindProperty("labIcon").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(UiTextureImport.IconsFolder + "/Laboratory.png");
+            labBubbleSO.ApplyModifiedPropertiesWithoutUndo();
 
             // What contentment is finally FOR: it sets how fast people find their way here, or
             // away. Needs the placer as well as the citizens, because the settling-in grace period

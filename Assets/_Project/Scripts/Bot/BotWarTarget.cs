@@ -43,6 +43,7 @@ namespace CityBuilder.Bot
             var level = _building.Level;
             var data = _building.Data;
             var origin = _building.OriginCell;
+            _building.ReportAttacked();
             _building.TryDamage(amount);
             // razed by the town's army: the ransom falls (the user, 2026-11-05), and the bot does not
             // rebuild it until the war is over (the user, 2026-11-17)

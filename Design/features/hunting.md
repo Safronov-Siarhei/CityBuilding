@@ -91,3 +91,7 @@ herd and the hut's levels (more hunters) matter. The same day the user dropped t
 - The sign's canvas is at sortingOrder -5 (UNDER the HUD at 0); it drew over the interface at 4.
 - Hut card line `#hunt_card_chances` (hare/deer/boar hit %, `Hunting.CardLine`, shown in the band like the healer's
   line, no icon).
+
+
+## Playtest 2026-12-09 (built, setup x2 green, not seen)
+- «Не вижу охотника»: a probe (archipelago, hut + 8 residents) shows the hut gets its worker and one Hunter figure walks; the figure exists only while the hut has a worker (AssignedWorkers). Nothing changed; ask the user if it repeats.

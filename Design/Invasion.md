@@ -415,3 +415,7 @@
   каждая волна (номер, время, здоровье замка, золото), рубежи 5/10/15/20/30, первые здания/улучшение/солдат/герой,
   гигант, лагерь, гибель Короля, конец забега (волна, очки, рекорд, FPS), «Новый забег», выход. Список в
   Design/features/analytics.md. Правила забега не менялись. В коде, setup зелёный, на телефоне не проверено.
+
+
+## 2026-12-09
+- Town Hall repair costs resources like other buildings: worth `inv_castle_worth_wood/_stone` 40/40 (plus its upgrades) for the repair price.

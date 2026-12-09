@@ -688,6 +688,7 @@ namespace CityBuilder.Maps
             var store = _store;
             if (store == null) return;
             var before = store.CurrentHealth;
+            store.ReportAttacked();
             store.TryDamage(_orc.AttackDamage);
             var after = store.CurrentHealth;
             var dealt = before - after;

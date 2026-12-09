@@ -85,6 +85,13 @@ namespace CityBuilder.Buildings
                 Destroy(this);
                 return;
             }
+            // upgraded to a level that does not burn (stone): the fire goes out (the user, 2026-12-09: it burnt on)
+            var proof = _building.Data != null ? _building.Data.fireproofLevel : 0;
+            if (proof > 0 && _building.Level >= proof)
+            {
+                Out(true);
+                return;
+            }
             var config = BalanceConfig.Instance;
             var dt = Time.deltaTime;
             var rain = Thunderstorm.RainOver(transform.position) ? config.FireRainMultiplier : 1f;

@@ -433,3 +433,9 @@ Wake (2026-11-06): spawned at the stern, drifting back and out (`ShipWake.Sail`)
 **2026-11-19 (playtest):** an orc fleet lands only on a beach with a way on foot to the Town Hall (`ShipManagerOrcs.WalksTo`, NavMesh path, ends within 6 m of the hall's carve); none such -> the nearest beach as before. They had landed under cliffs and stood there.
 
 **2026-11-20 (the user):** (1) no notice when an orc/bot fleet puts out (`#log_orc_fleet`/`#log_bot_fleet` no longer posted for raids; the tutorial's fleet still is); the landing notice only when the beach is on an island with a player building (`ShipManagerOrcs.PlayerBuiltOn`). (2) Lighthouse reach was 80 m -- INSIDE the 45-80 cells it lights round itself, so every fogged spot was «далеко»: now `LighthouseAim.RangeOf` = its own lit circle (lighthouse_light_cells_N x cell) + lighthouse_range_meters (comment changed in the sheet + economy.csv); the reach disc shows that.
+
+
+## Playtest 2026-12-09 (built, setup x2 green, not seen)
+- Sandbox «under attack» notice: `BuildingInstance.ReportAttacked()` from OrcUnit strikes, predator store bites, BotWarTarget and CombatProjectiles shots at a building -> `#log_under_attack` «Враги атакуют: {0}!» (tap flies there), at most once per `attack_notice_sec` (30) for the town. Before, only a landing on a built-on island was news.
+- The Shipyard also gets a stone footing (BuildingFooting.SettleOnShore) down to the lowest ground under its plot, sea bed clamped at 1.5 below the water.
+- «+N» production popups hang just above the building's measured roof (max 2.2): they were too high over the mines.

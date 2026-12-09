@@ -319,3 +319,7 @@ C (`Design/ui/InvasionResults_C.png`: centred chest with light, wax seal «лу�
 - Photo: `UiPhotos.InvasionResults` (run.ps1 -Steps settingsshot → RunLogs/ui/invasion_results_day/_week.png).
 - Traps: the place is the LAST one read before the reset (a player who never opens the game near the end gets the
   place from their last read); Google's count is approximate.
+
+
+## Playtest 2026-12-09 (built, setup x2 green, not seen)
+- Town Hall repair is no longer free: the Hall is given free, so `BuildingInstance.RepairCostOf` adds `inv_castle_worth_wood/_stone` (40/40, «Нашествие: настройки») as its price before the repair share is taken.

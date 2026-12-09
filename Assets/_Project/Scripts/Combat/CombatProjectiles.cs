@@ -223,6 +223,7 @@ namespace CityBuilder.Combat
         public static void Fire(ProjectileKind kind, Vector3 from, BuildingInstance target, int damage)
         {
             if (target == null || target.CurrentHealth <= 0) return;
+            target.ReportAttacked();
             var instance = Instance;
             if (instance == null)
             {

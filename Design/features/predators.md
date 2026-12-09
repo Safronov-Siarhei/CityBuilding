@@ -91,3 +91,9 @@ Read with: [hunting](hunting.md) (the Hunter's Hut, hunters, hides), [resources-
 - Bears past 50 residents (rule 5's «и так далее») -- Claude's +1 per 40 is built (pred_bear_per_residents), to confirm.
 - A hunter with both a herd and a predator on his island: predators first (built that way), to confirm.
 - Not seen in the game: the cave's look/placement on the shore, the lunge, the balance (bear vs a 110-hp Кладовая = 3 blows to half).
+
+
+## Playtest 2026-12-09 (built, setup x2 green, not seen)
+- Bears/wolves turned side-on (shoves, side steps): OrcUnit.LateUpdate turns predators to a smoothed heading, only for a real walk (>0.6 m/s), 300 deg/s.
+- Notice icon `PredatorBear.png` re-cut from the approved render as a round-masked head (it looked unfinished).
+- «Волков не видел»: a probe proved wolves do come (attack 1 = wolves); a bear comes only at pred_bear_chance_pct 33% and with >10 residents. The first attack is at 15 min (pred_first_attack_sec 900).

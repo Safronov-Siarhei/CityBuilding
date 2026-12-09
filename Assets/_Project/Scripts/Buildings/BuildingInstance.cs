@@ -434,6 +434,28 @@ namespace CityBuilder.Buildings
             }
         }
 
+        // the last «under attack» notice, real seconds (one for the whole town: attack_notice_sec)
+        private static float _lastAttackNotice = -999f;
+
+        /// <summary>
+        /// An enemy (an orc, a bot soldier, a predator, an orc ship's shot) hits this building of the player's: in the
+        /// sandbox a notice «Враги атакуют: <здание>» that takes the camera there, at most once per attack_notice_sec
+        /// for the whole town (the user, 2026-12-09: «вообще не вижу уведомлений об атаках на остров»). The landing
+        /// notice alone came only for a landing on an island the player had built on.
+        /// </summary>
+        public void ReportAttacked()
+        {
+            if (IsBot || Data == null || CurrentHealth <= 0 || !StoreLedger.Sandbox) return;
+            var now = Time.unscaledTime;
+            var wait = BalanceConfig.Instance != null ? BalanceConfig.Instance.AttackNoticeSeconds : 30f;
+            if (now - _lastAttackNotice < wait) return;
+            _lastAttackNotice = now;
+            EventLogManager.Instance?.Post(GameEvent.About(this, Localization.Format("#log_under_attack", Data.LocalizedName), EventSeverity.Danger, EventGlyph.Swords));
+        }
+
+        /// <summary>Game time (Time.time) before which it cannot catch fire (FireRules.Burns): a restored ruin's grace.</summary>
+        public float NoFireUntil { get; set; }
+
         public void TryDamage(int amount)
         {
             if (amount <= 0 || CurrentHealth <= 0) return;
@@ -597,6 +619,17 @@ namespace CityBuilder.Buildings
                 }
             }
             Add(BuildingPlacer.CostOf(data));
+            // a run's castle is given for nothing, so its own price would make mending it free: it is
+            // worth the sheet's inv_castle_worth_* instead (the user, 2026-12-09)
+            if (Invasion.InvasionRules.Active && data.buildingName == BuildingIds.TownHall)
+            {
+                var config = BalanceConfig.Instance;
+                Add(new List<ResourceAmount>
+                {
+                    new ResourceAmount { type = ResourceType.Wood, amount = config.InvasionCastleWorthWood },
+                    new ResourceAmount { type = ResourceType.Stone, amount = config.InvasionCastleWorthStone },
+                });
+            }
             for (var l = 2; l <= level; l++) Add(UpgradePriceOf(data.UpgradeCostTo(l)));
             var share = BalanceConfig.Instance.RepairCostFraction * Mathf.Clamp01(missing);
             foreach (var amount in cost) amount.amount = Mathf.Max(1, Mathf.CeilToInt(amount.amount * share));

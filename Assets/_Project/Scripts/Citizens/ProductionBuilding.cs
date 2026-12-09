@@ -357,7 +357,7 @@ namespace CityBuilder.Citizens
             var stored = resources != null ? resources.AddProduced(recipe.output, amount, transform.position) : amount;
             ReportOverflow(data, amount - stored);
             // «+N» over the building after each cycle (the user, 2026-11-13)
-            if (stored > 0) UI.ResourceGainPopups.Instance?.Show(transform.position + Vector3.up * PopupHeight, stored, recipe.output);
+            if (stored > 0) UI.ResourceGainPopups.Instance?.Show(transform.position + Vector3.up * PopupHeight(), stored, recipe.output);
         }
 
         private bool _storeFull;
@@ -424,13 +424,26 @@ namespace CityBuilder.Citizens
                 ReportOverflow(Data, 1);
                 return;
             }
-            UI.ResourceGainPopups.Instance?.Show(transform.position + Vector3.up * PopupHeight, 1, ResourceType.Food);
+            UI.ResourceGainPopups.Instance?.Show(transform.position + Vector3.up * PopupHeight(), 1, ResourceType.Food);
             // a hut by a shoal: every other fish comes out of the shoal (it doubles the catch)
             if (BuildingId == Ships.ShipManager.FisherHutId && SiteMultiplier() > 1f && (++_shoalShare & 1) == 0)
                 Ships.ShipManager.Instance?.TakeFish(transform.position, 1);
         }
 
-        private const float PopupHeight = 2.2f;
+        // «+N» over the roof, not at one height for every building: over a low mine it hung far up in the air
+        // (the user, 2026-12-09: «над шахтами показатель добычи руды слишком высоко»). Measured once per level.
+        private float _popupHeight = -1f;
+        private int _popupLevel;
+
+        private float PopupHeight()
+        {
+            if (_popupHeight < 0f || _popupLevel != CurrentLevel)
+            {
+                _popupLevel = CurrentLevel;
+                _popupHeight = Mathf.Min(2.2f, Maps.HarvestProgressBar.MeasuredHeightOf(transform) + 0.3f);
+            }
+            return _popupHeight;
+        }
 
         /// <summary>What the settlement holds of each of this recipe's inputs, in the recipe's own order -- the shape AffordableBatches wants.</summary>
         private static int[] StocksFor(BuildingRecipe recipe, ResourceManager resources)

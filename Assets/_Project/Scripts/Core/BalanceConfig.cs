@@ -407,6 +407,7 @@ namespace CityBuilder.Core
 
         [Header("Raids (economy.csv)")]
         [SerializeField] private float raidIntervalSeconds = 90f;
+        [SerializeField] private float attackNoticeSeconds = 30f;
         [SerializeField] private int raidBaseSize = 2;
         [SerializeField] private int raidProgressPerExtraRaider = 40;
         [SerializeField] private int raidMaxSize = 8;
@@ -869,6 +870,7 @@ namespace CityBuilder.Core
         [SerializeField] private float fireDryMultiplier = 2f;
         [SerializeField] private int fireWaterCells = 8;
         [SerializeField] private float fireSpreadEverySeconds = 10f;
+        [SerializeField] private float fireRestoreGraceSeconds = 300f;
         [SerializeField] private float fireSpreadChance = 0.3f;
         [SerializeField] private float fireHpSharePerSecond = 0.015f;
         [SerializeField] private float fireStartStrength = 30f;
@@ -1343,6 +1345,8 @@ namespace CityBuilder.Core
         [SerializeField] private int invasionScorePerWaveSquared = 1;
         [SerializeField] private int invasionScoreBoss = 50;
         [SerializeField] private int invasionScoreCampBuilding = 10;
+        [SerializeField] private int invasionCastleWorthWood = 40;
+        [SerializeField] private int invasionCastleWorthStone = 40;
         [SerializeField] private int invasionRunsCountedPerDay = 5;
         // the online rating's rewards by place (the user, 2026-11-17): tier N covers places up to upto_N (0 = everyone
         // else) and pays prize_N crystals; the sheet's inv_rating_{day|week}_upto_N / _prize_N
@@ -1405,6 +1409,8 @@ namespace CityBuilder.Core
         public float ShipLevelSeconds(int level) => level >= 2 && level - 2 < shipLevelSeconds.Length ? shipLevelSeconds[level - 2] : 60f;
         public int ShipMachinePlaces => shipMachinePlaces;
         public float RaidIntervalSeconds => raidIntervalSeconds;
+        /// <summary>The sandbox's «Враги атакуют» notice comes at most this often (real seconds) for the whole town.</summary>
+        public float AttackNoticeSeconds => attackNoticeSeconds;
         public int RaidBaseSize => raidBaseSize;
         public int RaidProgressPerExtraRaider => raidProgressPerExtraRaider;
         public int RaidMaxSize => raidMaxSize;
@@ -1485,6 +1491,8 @@ namespace CityBuilder.Core
         public int FireWaterCells => fireWaterCells;
         /// <summary>Sandbox: how often a fire tries to jump to the burnable buildings touching it.</summary>
         public float FireSpreadEverySeconds => fireSpreadEverySeconds;
+        /// <summary>A restored ruin cannot catch fire for so many seconds after it is built again.</summary>
+        public float FireRestoreGraceSeconds => fireRestoreGraceSeconds;
         /// <summary>Sandbox: the chance of each try to set each touching neighbour alight.</summary>
         public float FireSpreadChance => fireSpreadChance;
         /// <summary>Sandbox: the share of max health a full-strength fire burns a second.</summary>
@@ -2689,6 +2697,9 @@ namespace CityBuilder.Core
         public int InvasionScorePerWaveSquared => invasionScorePerWaveSquared;
         public int InvasionScoreBoss => invasionScoreBoss;
         public int InvasionScoreCampBuilding => invasionScoreCampBuilding;
+        /// <summary>A run's castle is given, never bought: what it is worth for its repair price (the user, 2026-12-09: priced like every other building).</summary>
+        public int InvasionCastleWorthWood => invasionCastleWorthWood;
+        public int InvasionCastleWorthStone => invasionCastleWorthStone;
         public int InvasionRunsCountedPerDay => invasionRunsCountedPerDay;
         public int[] InvasionRatingPlacePrize(bool week) => week ? invasionRatingWeekPlace : invasionRatingDayPlace;
         public float[] InvasionRatingPercent(bool week) => week ? invasionRatingWeekPercent : invasionRatingDayPercent;
@@ -2858,6 +2869,7 @@ namespace CityBuilder.Core
             }
             shipMachinePlaces = (int)Read(economy, "ship_machine_places", shipMachinePlaces);
             raidIntervalSeconds = Read(economy, "raid_interval_seconds", raidIntervalSeconds);
+            attackNoticeSeconds = Read(economy, "attack_notice_sec", attackNoticeSeconds);
             raidBaseSize = (int)Read(economy, "raid_base_size", raidBaseSize);
             raidProgressPerExtraRaider = (int)Read(economy, "raid_progress_per_extra_raider", raidProgressPerExtraRaider);
             raidMaxSize = (int)Read(economy, "raid_max_size", raidMaxSize);
@@ -2925,6 +2937,7 @@ namespace CityBuilder.Core
             fireDryMultiplier = Read(economy, "fire_dry_mult", fireDryMultiplier);
             fireWaterCells = (int)Read(economy, "fire_water_cells", fireWaterCells);
             fireSpreadEverySeconds = Read(economy, "fire_spread_every_sec", fireSpreadEverySeconds);
+            fireRestoreGraceSeconds = Read(economy, "fire_restore_grace_sec", fireRestoreGraceSeconds);
             fireSpreadChance = Read(economy, "fire_spread_chance", fireSpreadChance);
             fireHpSharePerSecond = Read(economy, "fire_hp_share_per_sec", fireHpSharePerSecond);
             fireStartStrength = Read(economy, "fire_start_strength", fireStartStrength);
@@ -3686,6 +3699,8 @@ namespace CityBuilder.Core
             invasionScorePerWaveSquared = (int)Read(economy, "inv_score_wave_sq", invasionScorePerWaveSquared);
             invasionScoreBoss = (int)Read(economy, "inv_score_boss", invasionScoreBoss);
             invasionScoreCampBuilding = (int)Read(economy, "inv_score_camp_building", invasionScoreCampBuilding);
+            invasionCastleWorthWood = (int)Read(economy, "inv_castle_worth_wood", invasionCastleWorthWood);
+            invasionCastleWorthStone = (int)Read(economy, "inv_castle_worth_stone", invasionCastleWorthStone);
             invasionRunsCountedPerDay = (int)Read(economy, "inv_runs_per_day", invasionRunsCountedPerDay);
             invasionRatingDayOthers = ReadPrizes(economy, "inv_rating_day", invasionRatingDayPlace, invasionRatingDayPercent, invasionRatingDayPercentPrize, invasionRatingDayOthers);
             invasionRatingWeekOthers = ReadPrizes(economy, "inv_rating_week", invasionRatingWeekPlace, invasionRatingWeekPercent, invasionRatingWeekPercentPrize, invasionRatingWeekOthers);

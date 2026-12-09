@@ -46,7 +46,12 @@ namespace CityBuilder.Buildings
                 if (map.TryRaycastGround(new Ray(p, Vector3.down), out var hit)) lowest = Mathf.Min(lowest, hit.point.y);
             }
             if (top - lowest < MinDrop) return;
+            MakeFooting(building, grid, size, top, lowest);
+        }
 
+        private static void MakeFooting(BuildingInstance building, GridManager grid, Vector2Int size, float top, float lowest)
+        {
+            var cell = grid.CellSize;
             var footing = GameObject.CreatePrimitive(PrimitiveType.Cube);
             footing.name = "Footing";
             Object.Destroy(footing.GetComponent<Collider>());
@@ -79,10 +84,24 @@ namespace CityBuilder.Buildings
                 var p = new Vector3(origin.x + size.x * cell * (0.05f + 0.225f * ix), top + RayFrom, origin.z + size.y * cell * (0.05f + 0.225f * iz));
                 if (map.TryRaycastGround(new Ray(p, Vector3.down), out var hit) && hit.point.y > sea) highest = Mathf.Max(highest, hit.point.y);
             }
-            if (float.IsNegativeInfinity(highest) || top - highest < MinDrop) return;
-            var at = building.transform.position;
-            at.y = highest;
-            building.transform.position = at;
+            if (!float.IsNegativeInfinity(highest) && top - highest >= MinDrop)
+            {
+                var at = building.transform.position;
+                at.y = highest;
+                building.transform.position = at;
+                top = highest;
+            }
+            // and a stone footing down to the lowest ground under its plot, the sea bed included: it still hung
+            // over the lower half of its plot (the user, 2026-12-09: «верфь как будто висит в воздухе, нужен фундамент вниз»)
+            var lowest = top;
+            for (var ix = 0; ix <= 4; ix++)
+            for (var iz = 0; iz <= 4; iz++)
+            {
+                var p = new Vector3(origin.x + size.x * cell * (0.05f + 0.225f * ix), top + RayFrom, origin.z + size.y * cell * (0.05f + 0.225f * iz));
+                if (map.TryRaycastGround(new Ray(p, Vector3.down), out var hit)) lowest = Mathf.Min(lowest, hit.point.y);
+            }
+            lowest = Mathf.Max(lowest, sea - 1.5f);    // under the water nobody sees the rest
+            if (top - lowest >= MinDrop) MakeFooting(building, grid, size, top, lowest);
         }
     }
 }

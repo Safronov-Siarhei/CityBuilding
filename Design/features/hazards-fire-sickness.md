@@ -217,3 +217,8 @@ EditMode `SicknessAndFireTests`; PlayMode `HazardTests`.
 - The patient's face is clipped by a circle_mask `FaceMask` (0.74 of the button) and the treatment ring is centred on
   the round button's disc (+3, not +8: round.png is 192x202 with a 10 px shadow) at 0.86 of the button, inside the
   rim -- the faces stuck out and the ring was thicker on one side (SetupProjectHud, FocusHireBar Healer).
+
+
+## Playtest 2026-12-09 (built, setup x2 green, not seen)
+- A fire goes out (with the «потушен» notice) once the building is upgraded to its `fireproofLevel` (BuildingFire.Update).
+- A ruin restored (BuildingRuin.TryRestore) gets `BuildingInstance.NoFireUntil` = build time + `fire_restore_grace_sec` (300); `FireRules.Burns` refuses it till then. Not saved.
