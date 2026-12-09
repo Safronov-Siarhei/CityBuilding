@@ -341,9 +341,30 @@ STYLES.update({'D': style_d, 'E': style_e, 'F': style_f,
                '1': lambda sh, t: style_e(sh, t, 1), '2': lambda sh, t: style_e(sh, t, 2), '3': lambda sh, t: style_e(sh, t, 3)})
 
 
+def to_frame(img, part='auto'):
+    """Any screenshot -> 1920x1080: cut to 16:9 (a two-monitor shot: the left or right monitor), then scale."""
+    img = img.convert('RGB')
+    w, h = img.size
+    if part in ('left', 'right') or (part == 'auto' and w / h > 3):
+        half = w // 2
+        img = img.crop((0, 0, half, h) if part != 'right' else (half, 0, w, h))
+        w, h = img.size
+    if w / h > W / H:                       # too wide: trim the sides
+        nw = round(h * W / H)
+        img = img.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
+    elif w / h < W / H:                     # too tall: trim top and bottom
+        nh = round(w * H / W)
+        img = img.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
+    return img.resize((W, H), Image.LANCZOS)
+
+
+def render(img, text, style=None, part='auto'):
+    """The finished screenshot (an RGB 1920x1080 image) for a screenshot of any size and a caption."""
+    return STYLES[style or LOOK](to_frame(img, part), text).convert('RGB')
+
+
 def make(raw, text, style, out):
-    shot = Image.open(raw).convert('RGB').resize((W, H), Image.LANCZOS)
-    STYLES[style](shot, text).convert('RGB').save(out, optimize=True)
+    render(Image.open(raw), text, style).save(out, optimize=True)
 
 
 SHOTS = os.path.join(ROOT, 'Design', 'store', 'screenshots')

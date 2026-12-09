@@ -47,6 +47,13 @@ user) and as a 3D render from the game's models; waiting for the user's correcti
   `Design/store/screenshots/raw/`, one row each in `Design/store/screenshots/screenshots.tsv` (order, raw file,
   EN caption, RU caption as "Title | line under it"), `python Tools/store/make_screenshots.py build [orders]`
   writes `Design/store/screenshots/en|ru/NN.png`.
+- **Screenshot Studio** (the user's idea, 2026-12-09): a small Windows window, `Tools/store/ScreenshotStudio.bat`
+  (= `pythonw Tools/store/screenshot_studio.pyw`, tkinter + Pillow, uses make_screenshots.render). Load any
+  screenshots (any size; a two-monitor 3840-wide shot is cut to the left/right monitor, «Авто» = left when wider
+  than 3:1; other sizes cut to 16:9), pick a caption template (`Design/store/screenshots/templates.tsv`, en<TAB>ru)
+  or type one, preview EN/RU, «Сохранить этот / все» = <name>_en.png + <name>_ru.png in a chosen folder,
+  «Сохранить как шаблон» appends to templates.tsv, «Положить в набор» №N = raw/store_N.png + its row in
+  screenshots.tsv + rebuild en|ru/NN.png. Not seen by the user yet.
 - **Look = style E, gradient 1** (the user, 2026-12-09), after the top city builders' pages (Township, Clash of Clans,
   Rise of Kingdoms, Forge of Empires, SimCity, Pocket City 2, City Island 5 -- most hide the HUD, big chunky capitals,
   two lines, a character, split frames): the frame full-bleed, a tall smooth warm-brown band at the bottom, the
