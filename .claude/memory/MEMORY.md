@@ -120,3 +120,4 @@
 - [Google Play release (2026-11-24)](project_release_google_play.md) — READ FIRST for release work: Design/RELEASE_PLAN.md; app com.depigogames.citycraft created; old personal account (no 12x14 test); IAP + rewarded ads (Unity Ads via LevelPlay; NO AdMob) + PAD; upload key made; regional prices WAIT for API 403 (retry 2026-12-08)
 - [Install under 99 MB](feedback_install_ceiling.md) — every update keeps the store install under 99 MB; each new asset sorted into install vs download pack
 - [Playtest 2026-12-09](project_pending_2026_12_09.md) — 11 items: 10 built (not seen), lab item closed (old save)
+- [Builder's House (2026-12-09)](project_builders_house.md) — CONCEPT: 5 levels, +1 builder/level, free slow repair; next = model renders
