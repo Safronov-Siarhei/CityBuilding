@@ -150,6 +150,7 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
 ### E. Store listing (C drafts, U approves and uploads)
 - [~] Name, short description (80 chars), full description (4000): ASO version 2026-12-07 in `Design/store/ASO.md` (waiting for the user), older drafts in `Design/store/listing.md`
       (2026-11-24), waiting for the user's pick and edits; other languages with the game's translations.
+- [~] Screenshots: look = style E gradient 1 (the user, 2026-12-09); template Design/store/screenshots/ + `Tools/store/make_screenshots.py build`; 5 of 8 made (EN+RU), not uploaded; card store-listing.md «Screenshots».
 - [~] Icon 512x512, feature graphic 1024x500 (2026-12-07: icon = the orc, approved; banner = Design/store/Feature_Siege.png (siege render + logo); BOTH UPLOADED 2026-12-07 to the default store listing (draft, en-US; name/descriptions still empty)), 4-8 phone screenshots (+ tablet ones).
 - [x] Privacy policy PUBLISHED 2026-11-24 at https://citycraft-game.web.app/privacy-policy.html (Firebase Hosting,
       project citycraft-game on the user's working Google account; the user deploys from THEIR terminal --

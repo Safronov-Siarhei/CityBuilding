@@ -42,6 +42,33 @@ user) and as a 3D render from the game's models; waiting for the user's correcti
   asset, «Добавить на страницу приложения». The file must be pushed first.
 - Trap: Load_summer.png already has the King in the middle -- do not paste another King (first try had two).
 
+## Screenshots (2026-12-09: look chosen, 5 of 8 made, NOT uploaded)
+- **The template** (the user asked for one so new frames are swapped in fast): raw 1920x1080 frames in
+  `Design/store/screenshots/raw/`, one row each in `Design/store/screenshots/screenshots.tsv` (order, raw file,
+  EN caption, RU caption as "Title | line under it"), `python Tools/store/make_screenshots.py build [orders]`
+  writes `Design/store/screenshots/en|ru/NN.png`.
+- **Look = style E, gradient 1** (the user, 2026-12-09), after the top city builders' pages (Township, Clash of Clans,
+  Rise of Kingdoms, Forge of Empires, SimCity, Pocket City 2, City Island 5 -- most hide the HUD, big chunky capitals,
+  two lines, a character, split frames): the frame full-bleed, a tall smooth warm-brown band at the bottom, the
+  title in gold-gradient capitals with a thick dark edge and an extrusion, the line under it in cream capitals.
+  Rejected/kept for comparison in the script: A frame, B scroll ribbon, C wooden plaque, D Township plank,
+  F hero cut-out (Peek_King), E gradients 2 (dark cloud) and 3 (glow only).
+- **Shots** (the user's own, taken in the Windows build with Win+PrtScn): 1 city (raw 1), 2 islands (raw 2),
+  3 dungeon (raw 4), 4 campaign (raw 5), 5 modes/Invasion (raw 6). Raw 3 (dungeon pond) and 7 (Invasion wave 3)
+  judged weak. Captions are the user's ideas ("построй свой город", "открывай новые острова", "исследуй
+  подземелья", "проходи сюжетные миссии", "играй в разные режимы").
+- **Open:** 3 more shots (proposed: «управляй своей армией» -- a fight at the walls, the strongest missing one;
+  «улучшай здания»; «играй без интернета» = the top search term). Frames 2/4/5 are far: heroes tiny at store size,
+  closer re-shoots proposed. The RU listing shows the English in-game interface -- re-shoot in Russian for it.
+  Whether to hide the HUD (most top pages do; no hide-HUD key in the game yet).
+- Google rules: PNG/JPEG no alpha, 320..3840 px, long side <= 2x short (Pixel 6 Pro 3120x1440 is too wide: crop),
+  2-8 shots, 4+ at >=1080 px for featuring; no "best/#1/free/sale", no Play badges, no rankings.
+- Scripted frames: `Assets/_Project/Tests/PlayMode/StoreShots.cs` ([Explicit], `run.ps1 -Steps playmode -Filter
+  StoreShots -Graphics`, raw to playtest_shots/store/): builds a town round the castle on Map3, ends the start chain
+  (TryBeginChain by reflection), fills the houses, store-capped resource numbers, EN+RU HUD. The user preferred
+  their own frames; kept for the battle shot.
+- Competitor screenshots were downloaded only for a comparison sheet in the scratchpad, never committed.
+
 ## Texts / ASO (2026-12-07)
 - `Design/store/ASO.md`: Google Play search suggestions (EN+RU) for ~30 seeds each, the top 8 per key query with
   installs, the ranking rules, the recommended title/short/full description EN+RU (title EN (the user picked) «City Craft: Medieval
