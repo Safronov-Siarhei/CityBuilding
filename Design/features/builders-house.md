@@ -1,8 +1,9 @@
 # Builder's House: builders repair damaged buildings for free, slowly (sandbox)
 
 > **Status (2026-12-09): CONCEPT, nothing built.** Level-1 model concepts A «Плотницкая» / B «Леса» / C «Каменщик»
-> sent for approval: `Design/concepts/builders-house/BuilderHouse_concepts.png` (`Tools/blender/builderhouse_concepts.py`,
-> rendered by render_levels.py). Plot 1x1, City (orange roofs). Waiting for the user's pick.
+> sent; the user picked **C**. Levels 1-5 (`Tools/blender/builderhouse1.py`) sent for approval:
+> `Design/concepts/builders-house/BuilderHouse_levels.png` (concepts: `BuilderHouse_concepts.png`, `builderhouse_concepts.py`,
+> rendered by render_levels.py). Plot 1x1, City (orange roofs). Waiting for approval of the levels.
 
 ## Rules the user decided (2026-12-09) -- do not re-ask
 - A new building, **5 levels**; **+1 builder per level** (1..5 builders).
