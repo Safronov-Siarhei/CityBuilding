@@ -8,6 +8,8 @@ The root is a speck inside the body (a model must have a mesh).
 
 - ToolAxe:     a woodcutter's axe, held up across the body.
 - ToolPickaxe: a quarryman's pick, a double iron head.
+- ToolHammer:  the Builder's House's builder's hammer (the user, 2026-12-09): a short haft, a big square iron
+               head with a flat face forward and a split claw back -- oversized a little so it reads at the game's height.
 - ToolRod:     a fishing rod held out forward with its line, and a fish ("Catch") on the hook that
                the game shows only while the catch is pulled out.
 - ToolHoe:     a long hoe for the field.
@@ -64,6 +66,18 @@ def pickaxe(b):
     # the double head across the haft: a point forward, a point back
     b.rod((hx, hy + 0.09, hz - 0.03), (hx, hy, hz + 0.01), 0.022, IRON)
     b.rod((hx, hy, hz + 0.01), (hx, hy - 0.1, hz - 0.04), 0.022, IRON)
+
+
+def hammer(b):
+    fist(b)
+    b.rod((FIST[0], FIST[1] + 0.015, FIST[2] - 0.04), (FIST[0], FIST[1] - 0.06, FIST[2] + 0.17), 0.02, WOOD)
+    hx, hy, hz = FIST[0], FIST[1] - 0.06, FIST[2] + 0.17
+    b.box(hx - 0.012, hx + 0.012, hy - 0.012, hy + 0.012, hz - 0.03, hz + 0.01, WOOD_DARK)     # the wedge band
+    # the head across the haft: a square striking face forward (-y), a split claw back (+y)
+    b.box(hx - 0.018, hx + 0.018, hy - 0.06, hy - 0.012, hz - 0.01, hz + 0.026, IRON, bevel=0.004)
+    b.box(hx - 0.021, hx + 0.021, hy - 0.068, hy - 0.058, hz - 0.013, hz + 0.029, IRON, bevel=0.003)
+    for dx in (-0.01, 0.01):
+        b.rod((hx + dx, hy + 0.012, hz + 0.016), (hx + dx * 1.6, hy + 0.055, hz - 0.01), 0.01, IRON)
 
 
 def rod(b):
@@ -159,7 +173,7 @@ def fire_water(b):
 
 TOOLS = [("ToolAxe", axe, None), ("ToolPickaxe", pickaxe, None), ("ToolRod", rod, catch),
          ("ToolHoe", hoe, None), ("ToolBasket", basket, None), ("ToolBucket", bucket, None),
-         ("ToolFireBucket", fire_bucket, fire_water)]
+         ("ToolFireBucket", fire_bucket, fire_water), ("ToolHammer", hammer, None)]
 
 
 def mesh_of(name, fn, pivot, mat):
