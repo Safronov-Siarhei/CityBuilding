@@ -34,6 +34,8 @@ namespace CityBuilder.Combat
         Treasury = 11,
         /// <summary>The orcs' shipyard on the archipelago (phase 4b): stands in the water by the main base, launches their fleets, fires on ships and soldiers like a tower; broken, it is raised again after a while (ShipManager).</summary>
         Shipyard = 12,
+        /// <summary>A sandbox island's portal (the user, 2026-12-09; Maps/Archipelago/IslePortals): asleep until the player builds on its island, then sends waves; broken, it is gone for good.</summary>
+        IslandPortal = 13,
     }
 
     /// <summary>
@@ -131,6 +133,7 @@ namespace CityBuilder.Combat
         public static int HealthOf(OrcCampBuildingKind kind, int level, BalanceConfig balance)
         {
             if (kind == OrcCampBuildingKind.Shipyard) return balance.OrcShipyardHealth;
+            if (kind == OrcCampBuildingKind.IslandPortal) return balance.IslePortalHealth;
             if (level >= OrcBaseLayout.MainLevel)
             {
                 switch (kind)

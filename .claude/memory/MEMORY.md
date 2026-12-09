@@ -121,3 +121,4 @@
 - [Install under 99 MB](feedback_install_ceiling.md) — every update keeps the store install under 99 MB; each new asset sorted into install vs download pack
 - [Playtest 2026-12-09](project_pending_2026_12_09.md) — 11 items: 10 built (not seen), lab item closed (old save)
 - [Builder's House (2026-12-09)](project_builders_house.md) — BUILT, not seen: model C, free slow repair 5..13 hp/s, Buildings/Builders.cs
+- [Island portals (2026-12-09)](project_island_portals.md) — BUILT, not seen: 3 guarded portals near the player's island wake on building, waves by table; Maps/IslePortals.cs

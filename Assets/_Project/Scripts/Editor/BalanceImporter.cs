@@ -46,6 +46,8 @@ namespace CityBuilder.EditorTools
         /// <summary>The sheet's tab «Кампания: волны обороны» (the user, 2026-11-12): mission 2's waves, a row each.</summary>
         public const string M2WavesCsvPath = BalanceFolder + "/m2waves.csv";
         public const string OrcWavesCsvPath = BalanceFolder + "/orcwaves.csv";
+        public const string PortalWavesCsvPath = BalanceFolder + "/portalwaves.csv";
+        public const string PortalGuardsCsvPath = BalanceFolder + "/portalguards.csv";
         /// <summary>The sheet's tab «Копилка: задания» (the user, 2026-11-16): the piggy bank's tasks, a row each.</summary>
         public const string PiggyTasksCsvPath = BalanceFolder + "/piggytasks.csv";
         /// <summary>The sheet's tab «Зал дипломатии: таблицы» (the user, 2026-11-17): help requests, the bot's gifts, trade offers.</summary>
@@ -108,6 +110,7 @@ namespace CityBuilder.EditorTools
             config.EditorSetBotWaves(ReadBotWaves(BotWavesCsvPath));
             config.EditorSetM2Waves(ReadM2Waves(M2WavesCsvPath));
             config.EditorSetOrcWaves(ReadOrcWaves(OrcWavesCsvPath));
+            config.EditorSetIslePortals(ReadIslePortalWaves(PortalWavesCsvPath), ReadIslePortalGuards(PortalGuardsCsvPath));
             config.EditorSetPiggyTasks(ReadPiggyTasks(PiggyTasksCsvPath, out var piggyNames));
             config.EditorSetDiplomacyRows(ReadDiplomacy(DiplomacyCsvPath, out var diplomacyNames));
             config.EditorSetStoreCapRows(ReadStoreCaps(StorageCsvPath));
@@ -547,6 +550,66 @@ namespace CityBuilder.EditorTools
                     rams = Roads("rams"), towers = Roads("towers"), level = Mathf.Max(1, Int("level")), pause = Mathf.Max(0f, pause)
                 });
             }
+            return result;
+        }
+
+        /// <summary>A small table keyed on its first column `key`: each row's cells by header name (blank -> 0), rows whose key is not a number skipped.</summary>
+        private static List<System.Func<string, int>> ReadIntTable(string path, string key, out List<float> delays)
+        {
+            var result = new List<System.Func<string, int>>();
+            delays = new List<float>();
+            if (!File.Exists(path)) return result;
+            var rows = ReadCsv(path);
+            if (rows.Count == 0) return result;
+            var header = rows[0];
+            int Col(string name) => header.FindIndex(h => h.Trim() == name);
+            if (Col(key) < 0)
+            {
+                Debug.LogError($"BalanceImporter: {path} needs the column {key}.");
+                return result;
+            }
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            for (var i = 1; i < rows.Count; i++)
+            {
+                var row = rows[i];
+                string Cell(int c) => c >= 0 && c < row.Count ? row[c].Trim().Replace(',', '.') : string.Empty;
+                if (!int.TryParse(Cell(Col(key)), System.Globalization.NumberStyles.Integer, culture, out _)) continue;
+                float.TryParse(Cell(Col("delay_sec")), System.Globalization.NumberStyles.Float, culture, out var delay);
+                delays.Add(Mathf.Max(0f, delay));
+                result.Add(name => int.TryParse(Cell(Col(name)), System.Globalization.NumberStyles.Integer, culture, out var v) ? Mathf.Max(0, v) : 0);
+            }
+            return result;
+        }
+
+        /// <summary>The portalwaves tab: wave, delay_sec, raiders, throwers, brutes, chiefs, level, comment.</summary>
+        private static List<BalanceConfig.IslePortalWaveRow> ReadIslePortalWaves(string path)
+        {
+            var result = new List<BalanceConfig.IslePortalWaveRow>();
+            var rows = ReadIntTable(path, "wave", out var delays);
+            for (var i = 0; i < rows.Count; i++)
+            {
+                var r = rows[i];
+                result.Add(new BalanceConfig.IslePortalWaveRow
+                {
+                    wave = r("wave"), delay = delays[i], raiders = r("raiders"), throwers = r("throwers"), brutes = r("brutes"),
+                    chiefs = r("chiefs"), level = Mathf.Max(1, r("level"))
+                });
+            }
+            result.Sort((a, b) => a.wave.CompareTo(b.wave));
+            return result;
+        }
+
+        /// <summary>The portalguards tab: guard, towers, tower_level, raiders, throwers, brutes, chiefs, level, comment.</summary>
+        private static List<BalanceConfig.IslePortalGuardRow> ReadIslePortalGuards(string path)
+        {
+            var result = new List<BalanceConfig.IslePortalGuardRow>();
+            foreach (var r in ReadIntTable(path, "guard", out _))
+                result.Add(new BalanceConfig.IslePortalGuardRow
+                {
+                    guard = r("guard"), towers = r("towers"), towerLevel = Mathf.Clamp(r("tower_level"), 1, 3), raiders = r("raiders"),
+                    throwers = r("throwers"), brutes = r("brutes"), chiefs = r("chiefs"), level = Mathf.Max(1, r("level"))
+                });
+            result.Sort((a, b) => a.guard.CompareTo(b.guard));
             return result;
         }
 

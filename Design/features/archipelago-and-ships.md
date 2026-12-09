@@ -54,7 +54,8 @@
 - World 500×500 (variant А), start and orc islands ~25% smaller (Б). 12–20 islands, unique coasts.
 - Mandatory islands: the start (yellow Town Hall zone), the orc MAIN base (≥ 55% of the world away),
   the bot settlement. Islands keep the season themes. No island per ore.
-- Orcs: NO raids until orc ships exist; NO small camps on other islands, only the main island.
+- Orcs: NO raids until orc ships exist; NO small camps on other islands, only the main island -- BUT (the user,
+  2026-12-09) 3 guarded ISLAND PORTALS on the islands nearest the player's: [island-portals](island-portals.md).
   The orc base will be redone later — leave it.
 - Islands are made in BLENDER at old-map quality, 6 per kind (2 until 2026-11-03; the user's minimum is 4); the seed picks and turns them.
 - Map rule 1: no trees on beaches (every map, see maps-and-terrain).

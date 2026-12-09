@@ -56,6 +56,9 @@ TABS = {
     "m2waves": {"key": ["part", "wave"]},
     # the sandbox orc raids + tribute (2026-11-22): a row per wave
     "orcwaves": {"key": ["wave"]},
+    # the sandbox's island portals (2026-12-09): their waves and their guards, a row each
+    "portalwaves": {"key": ["wave"]},
+    "portalguards": {"key": ["guard"]},
     # the piggy bank's tasks (2026-11-16): a row per task
     "piggytasks": {"key": ["id"]},
     # the Diplomacy Hall's lists (2026-11-17): help requests, the bot's gifts, trade offers

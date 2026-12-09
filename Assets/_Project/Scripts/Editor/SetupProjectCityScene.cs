@@ -1092,6 +1092,8 @@ namespace CityBuilder.EditorTools
 
             // the sandbox predators (the user, 2026-11-22; card predators.md): the animal cave (Tools/blender/predators.py);
             // the wolf and the bear are OrcRaidManager's (predatorWolfModel / predatorBearModel)
+            // the sandbox's island portals (the user, 2026-12-09; card island-portals.md): models from OrcRaidManager
+            managers.AddComponent<CityBuilder.Maps.IslePortals>();
             var predators = managers.AddComponent<CityBuilder.Maps.Predators>();
             var predatorsSO = new SerializedObject(predators);
             predatorsSO.FindProperty("caveModel").objectReferenceValue =

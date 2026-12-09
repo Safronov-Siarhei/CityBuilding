@@ -173,6 +173,8 @@ namespace CityBuilder.Saving
         public float predClock;
         public float predNext;
         public List<PredatorCaveEntry> predCaves = new List<PredatorCaveEntry>();
+        /// <summary>The sandbox's island portals (Maps/IslePortals): where each stands, its guard, whether it is broken.</summary>
+        public List<IslePortalEntry> islePortals = new List<IslePortalEntry>();
 
         /// <summary>
         /// Everything alight, and how far into its burn it is. Without this a reload was a fire
@@ -432,6 +434,15 @@ namespace CityBuilder.Saving
         public int health;
         /// <summary>The main base's great portal (4x4). Absent in older saves, which had none.</summary>
         public bool main;
+    }
+
+    /// <summary>One island portal (Maps/IslePortals).</summary>
+    [Serializable]
+    public class IslePortalEntry
+    {
+        public int island, guard;
+        public float x, y, z, yaw;
+        public bool closed;
     }
 
     /// <summary>One predators' cave (Maps/Predators): its island and where it stands.</summary>

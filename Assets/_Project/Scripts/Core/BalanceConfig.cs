@@ -549,6 +549,10 @@ namespace CityBuilder.Core
         [SerializeField] private float decorGiftCrystalChance = 0.03f;
         [SerializeField] private int decorGiftCrystals = 1;
         [SerializeField] private float[] builderRepairHpSec = { 5f, 7f, 9f, 11f, 13f };
+        // the sandbox's island portals (the user, 2026-12-09; Maps/Archipelago/IslePortals)
+        [SerializeField] private int islePortalHealth = 1200;
+        [SerializeField] private float islePortalTowerCells = 3f, islePortalGuardCells = 6f;
+        [SerializeField] private int islePortalLootCoins = 150, islePortalLootWood = 100, islePortalLootStone = 100, islePortalLootCrystals = 2;
         [SerializeField] private float builderReachCells = 1.5f;
         [SerializeField] private float builderEnemyCells = 8f;
         [SerializeField] private float builderWalkSpeed = 1.4f;
@@ -1673,6 +1677,13 @@ namespace CityBuilder.Core
         public float BuilderReachCells => builderReachCells;
         /// <summary>A builder keeps off a building with an enemy this near (cells).</summary>
         public float BuilderEnemyCells => builderEnemyCells;
+        public int IslePortalHealth => Mathf.Max(1, islePortalHealth);
+        public float IslePortalTowerCells => islePortalTowerCells;
+        public float IslePortalGuardCells => islePortalGuardCells;
+        public int IslePortalLootCoins => islePortalLootCoins;
+        public int IslePortalLootWood => islePortalLootWood;
+        public int IslePortalLootStone => islePortalLootStone;
+        public int IslePortalLootCrystals => islePortalLootCrystals;
         /// <summary>A builder's walk, cells a second.</summary>
         public float BuilderWalkSpeed => builderWalkSpeed;
         public int IslandStartRocks => islandStartRocks;
@@ -1959,6 +1970,41 @@ namespace CityBuilder.Core
             return hit ?? last;
         }
 
+        /// <summary>One wave of the sandbox's island portals (the portalwaves tab, the user 2026-12-09): the wait before it comes
+        /// (wave 1: after the portal woke; later: after the last orc of the wave before died or went home), who comes, at what level.</summary>
+        [System.Serializable]
+        public class IslePortalWaveRow
+        {
+            public int wave, raiders, throwers, brutes, chiefs, level = 1;
+            public float delay;
+        }
+
+        /// <summary>One island portal's guard (the portalguards tab, the user 2026-12-09): towers round it and orcs standing by it.
+        /// There are as many portals as rows.</summary>
+        [System.Serializable]
+        public class IslePortalGuardRow
+        {
+            public int guard, towers, towerLevel = 1, raiders, throwers, brutes, chiefs, level = 1;
+        }
+
+        [SerializeField] private List<IslePortalWaveRow> islePortalWaves = new List<IslePortalWaveRow>();
+        [SerializeField] private List<IslePortalGuardRow> islePortalGuards = new List<IslePortalGuardRow>();
+
+        /// <summary>The island portals' guards, one per portal, in order.</summary>
+        public IReadOnlyList<IslePortalGuardRow> IslePortalGuards => islePortalGuards;
+
+        /// <summary>Island-portal wave `wave` (1 = the first since it woke); past the last row, the last. Null when the tab is empty.</summary>
+        public IslePortalWaveRow IslePortalWave(int wave)
+        {
+            IslePortalWaveRow last = null, hit = null;
+            foreach (var row in islePortalWaves)
+            {
+                if (last == null || row.wave > last.wave) last = row;
+                if (row.wave == wave) hit = row;
+            }
+            return hit ?? last;
+        }
+
         /// <summary>One task of the piggy bank (the piggytasks tab, the user 2026-11-16): what is counted (`kind`, a word
         /// Core/PiggyTasks knows), how many, the crystals it puts in the piggy, easy/medium/hard, where it counts (`mode`).</summary>
         [System.Serializable]
@@ -2049,6 +2095,11 @@ namespace CityBuilder.Core
         public void EditorSetBotWaves(List<BotWaveRow> rows) => botWaves = rows ?? new List<BotWaveRow>();
         public void EditorSetM2Waves(List<M2WaveRow> rows) => m2Waves = rows ?? new List<M2WaveRow>();
         public void EditorSetOrcWaves(List<OrcWaveRow> rows) => orcWaves = rows ?? new List<OrcWaveRow>();
+        public void EditorSetIslePortals(List<IslePortalWaveRow> waves, List<IslePortalGuardRow> guards)
+        {
+            islePortalWaves = waves ?? new List<IslePortalWaveRow>();
+            islePortalGuards = guards ?? new List<IslePortalGuardRow>();
+        }
         public void EditorSetPiggyTasks(List<PiggyTask> rows) => piggyTasks = rows ?? new List<PiggyTask>();
 #endif
 
@@ -3088,6 +3139,13 @@ namespace CityBuilder.Core
             builderReachCells = Read(economy, "builder_reach_cells", builderReachCells);
             builderEnemyCells = Read(economy, "builder_enemy_cells", builderEnemyCells);
             builderWalkSpeed = Read(economy, "builder_walk_speed", builderWalkSpeed);
+            islePortalHealth = Mathf.RoundToInt(Read(economy, "isle_portal_health", islePortalHealth));
+            islePortalTowerCells = Read(economy, "isle_portal_tower_cells", islePortalTowerCells);
+            islePortalGuardCells = Read(economy, "isle_portal_guard_cells", islePortalGuardCells);
+            islePortalLootCoins = Mathf.RoundToInt(Read(economy, "isle_portal_loot_coins", islePortalLootCoins));
+            islePortalLootWood = Mathf.RoundToInt(Read(economy, "isle_portal_loot_wood", islePortalLootWood));
+            islePortalLootStone = Mathf.RoundToInt(Read(economy, "isle_portal_loot_stone", islePortalLootStone));
+            islePortalLootCrystals = Mathf.RoundToInt(Read(economy, "isle_portal_loot_crystals", islePortalLootCrystals));
             for (var l = 0; l < taxHouseResearchCrystals.Length; l++) taxHouseResearchCrystals[l] = (int)Read(economy, $"tax_house_research_crystals_{l + 1}", taxHouseResearchCrystals[l]);
             for (var l = 0; l < crystalMineSeconds.Length; l++) crystalMineSeconds[l] = Read(economy, $"crystal_mine_seconds_{l + 1}", crystalMineSeconds[l]);
             for (var l = 0; l < crystalMineCap.Length; l++) crystalMineCap[l] = (int)Read(economy, $"crystal_mine_cap_{l + 1}", crystalMineCap[l]);

@@ -477,6 +477,14 @@ namespace CityBuilder.Saving
                         caves.Add(new Maps.Predators.SavedCave { Island = c.island, X = c.x, Y = c.y, Z = c.z, Yaw = c.yaw });
                 Maps.Predators.Instance.RestoreFromSave(data.predClock, data.predNext > 0f ? data.predNext : -1f, caves);
             }
+            if (Maps.IslePortals.Instance != null)
+            {
+                var portals = new List<Maps.IslePortals.SavedPortal>();
+                if (data.islePortals != null)
+                    foreach (var p in data.islePortals)
+                        portals.Add(new Maps.IslePortals.SavedPortal { Island = p.island, Guard = p.guard, X = p.x, Y = p.y, Z = p.z, Yaw = p.yaw, Closed = p.closed });
+                Maps.IslePortals.Instance.RestoreFromSave(portals);
+            }
         }
 
         /// <summary>The sandbox Лечебница's patients, each back in his house and his bed with his clocks (after the buildings).</summary>
@@ -1088,6 +1096,13 @@ namespace CityBuilder.Saving
                 Maps.Predators.Instance.Capture(out data.predClock, out data.predNext, caves);
                 foreach (var c in caves)
                     data.predCaves.Add(new PredatorCaveEntry { island = c.Island, x = c.X, y = c.Y, z = c.Z, yaw = c.Yaw });
+            }
+            if (Maps.IslePortals.Instance != null)
+            {
+                var portals = new List<Maps.IslePortals.SavedPortal>();
+                Maps.IslePortals.Instance.Capture(portals);
+                foreach (var p in portals)
+                    data.islePortals.Add(new IslePortalEntry { island = p.Island, guard = p.Guard, x = p.X, y = p.Y, z = p.Z, yaw = p.Yaw, closed = p.Closed });
             }
             if (Citizens.Plague.Instance != null)
                 foreach (var o in Citizens.Plague.Instance.Outbreaks)

@@ -92,6 +92,7 @@ namespace CityBuilder.Combat
             OrcCampBuildingKind.Totem => 1.6f,
             OrcCampBuildingKind.Palisade => 1f,
             OrcCampBuildingKind.Gate => 1.4f,
+            OrcCampBuildingKind.IslandPortal => 2.4f,
             _ => 1.2f,
         };
 
@@ -636,6 +637,55 @@ namespace CityBuilder.Combat
             obstacle.center = new Vector3(0f, 1f, 0f);
             obstacle.carving = true;
             return building;
+        }
+
+        /// <summary>
+        /// A sandbox island's portal (Maps/Archipelago/IslePortals): a breakable camp building of kind IslandPortal on 2x2
+        /// cells, with the level-1 portal's two looks -- `asleep` (smouldering) and `awake` (burning), switched by its owner
+        /// -- and the closed portal's ruin when it falls.
+        /// </summary>
+        public OrcCampBuilding SpawnIslePortal(Vector3 at, float yaw, out GameObject asleep, out GameObject awake)
+        {
+            EnsureMaterials();
+            var grid = GridManager.Instance;
+            var cell = grid != null ? grid.WorldToCell(at) : Vector2Int.zero;
+            var root = new GameObject("OrcIslePortal");
+            root.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+            var building = root.AddComponent<OrcCampBuilding>();
+            building.Initialize(OrcCampBuildingKind.IslandPortal, 1, null, cell, PortalFootprint, portalClosedModel);
+            Maps.FogCulling.Cull(root, 2);
+            asleep = awake = null;
+            var a = Pick(portalPassiveModels, 1);
+            var b = Pick(portalActiveModels, 1);
+            if (a != null && b != null)
+            {
+                asleep = Instantiate(a, root.transform, false);
+                awake = Instantiate(b, root.transform, false);
+                asleep.name = "PortalPassive";
+                awake.name = "PortalActive";
+                OrcPortalFx.Dress(awake, asleep, false);
+            }
+            else AddPortalPart(root.transform, new Vector3(0f, 1.2f, 0f), new Vector3(1.6f, 2.4f, 0.4f));
+            var click = root.AddComponent<BoxCollider>();
+            click.isTrigger = true;
+            click.center = new Vector3(0f, 1.2f, 0f);
+            click.size = new Vector3(1.9f, 2.4f, 1.2f);
+            var obstacle = root.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+            obstacle.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
+            obstacle.size = new Vector3(1.6f, 2f, 0.8f);
+            obstacle.center = new Vector3(0f, 1f, 0f);
+            obstacle.carving = true;
+            return building;
+        }
+
+        /// <summary>The closed portal's ruin model (the island portals' broken look after a load).</summary>
+        public GameObject PortalRuinModel => portalClosedModel;
+
+        /// <summary>One orc for the island portals (their guards and waves): a `kind` of `level` stepping out at `at`.</summary>
+        public OrcUnit SpawnIsleOrc(Vector3 at, int level, OrcKind kind)
+        {
+            EnsureMaterials();
+            return SpawnOrc(at, level, kind);
         }
 
         /// <summary>A round camp's open gateway: scenery, nothing to break, nothing in the way.</summary>
