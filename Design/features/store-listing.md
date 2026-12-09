@@ -54,6 +54,13 @@ user) and as a 3D render from the game's models; waiting for the user's correcti
   or type one, preview EN/RU, «Сохранить этот / все» = <name>_en.png + <name>_ru.png in a chosen folder,
   «Сохранить как шаблон» appends to templates.tsv, «Положить в набор» №N = raw/store_N.png + its row in
   screenshots.tsv + rebuild en|ru/NN.png. Not seen by the user yet.
+  **LATER (the user, 2026-12-09): make it a separate full application with wide features** -- not now. Ideas
+  offered: styles A-F per shot, a character cut-out to place, caption position/size/gradient sliders, crop/zoom with
+  the mouse, before/after split, all 9 languages + a fit check, tablet 7"/10" + portrait + banner/icon sizes (later
+  App Store/Steam), an 8-slot store set with drag-to-reorder, a «как в Google Play» page preview, Google rule check
+  (sizes, banned words), saved projects, «Снять из игры» (StoreShots), upload to Play Console by the API, one .exe
+  (PyInstaller) with drag-and-drop and the game's dark skin. My first five: crop/zoom, Play preview, style+hero per
+  shot, the 8-slot set, the .exe.
 - **Look = style E, gradient 1** (the user, 2026-12-09), after the top city builders' pages (Township, Clash of Clans,
   Rise of Kingdoms, Forge of Empires, SimCity, Pocket City 2, City Island 5 -- most hide the HUD, big chunky capitals,
   two lines, a character, split frames): the frame full-bleed, a tall smooth warm-brown band at the bottom, the
