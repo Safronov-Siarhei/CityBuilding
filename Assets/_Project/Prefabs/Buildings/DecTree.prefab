@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &7447387415683351799
+--- !u!1 &631822069306766765
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,10 +8,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 6696299075144090507}
-  - component: {fileID: 8622420617962503456}
-  - component: {fileID: 8767995152181512263}
-  - component: {fileID: 7410138070261426455}
+  - component: {fileID: 1162170863417476588}
+  - component: {fileID: 563306471482719306}
+  - component: {fileID: 4805371400263948235}
+  - component: {fileID: 1437601690724161670}
   m_Layer: 0
   m_Name: DecTree
   m_TagString: Untagged
@@ -19,42 +19,42 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &6696299075144090507
+--- !u!4 &1162170863417476588
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7447387415683351799}
+  m_GameObject: {fileID: 631822069306766765}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8985966245139583328}
-  - {fileID: 7047727630955458549}
+  - {fileID: 4760683224170684807}
+  - {fileID: 5354251699932183183}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8622420617962503456
+--- !u!114 &563306471482719306
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7447387415683351799}
+  m_GameObject: {fileID: 631822069306766765}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bf100bf46c50ffc4591b6ceec3dfa752, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CityBuilder.Runtime::CityBuilder.Buildings.BuildingInstance
---- !u!65 &8767995152181512263
+--- !u!65 &4805371400263948235
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7447387415683351799}
+  m_GameObject: {fileID: 631822069306766765}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -69,21 +69,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.92, y: 2.0000734, z: 0.92}
   m_Center: {x: 0, y: 1.0000367, z: 0}
---- !u!114 &7410138070261426455
+--- !u!114 &1437601690724161670
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7447387415683351799}
+  m_GameObject: {fileID: 631822069306766765}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5b9271cb3d3ae0b47941f8fbeeffdee8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CityBuilder.Runtime::CityBuilder.Buildings.BuildingLevelAppearance
   levelModels:
-  - {fileID: 9135584658384097334}
-  - {fileID: 8100459865431392219}
+  - {fileID: 4229323060054993400}
+  - {fileID: 4964118311360806810}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
@@ -94,7 +94,7 @@ MonoBehaviour:
   - 2.1000767
   - 2.1000767
   kitId: DecTree
---- !u!1 &8100459865431392219
+--- !u!1 &4229323060054993400
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -102,46 +102,46 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7047727630955458549}
-  - component: {fileID: 4101232271864186788}
-  - component: {fileID: 3817333263792723085}
+  - component: {fileID: 4760683224170684807}
+  - component: {fileID: 7370721006940079980}
+  - component: {fileID: 8445534503482786074}
   m_Layer: 0
-  m_Name: DecTree-lvl2
+  m_Name: DecTree1-lvl1(Clone)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!4 &7047727630955458549
+  m_IsActive: 1
+--- !u!4 &4760683224170684807
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8100459865431392219}
+  m_GameObject: {fileID: 4229323060054993400}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0.00003671646, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6696299075144090507}
+  m_Father: {fileID: 1162170863417476588}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &4101232271864186788
+--- !u!33 &7370721006940079980
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8100459865431392219}
-  m_Mesh: {fileID: 5471927829553256559, guid: 64e80e32b255e2a49a8b431707d1d853, type: 3}
---- !u!23 &3817333263792723085
+  m_GameObject: {fileID: 4229323060054993400}
+  m_Mesh: {fileID: -5016512919210755970, guid: 9588dbcb74ebfaf49b4db7bad3367bd6, type: 3}
+--- !u!23 &8445534503482786074
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8100459865431392219}
+  m_GameObject: {fileID: 4229323060054993400}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -184,7 +184,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &9135584658384097334
+--- !u!1 &4964118311360806810
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -192,46 +192,46 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8985966245139583328}
-  - component: {fileID: 840762198422692384}
-  - component: {fileID: 713426579366748412}
+  - component: {fileID: 5354251699932183183}
+  - component: {fileID: 8126474165288810591}
+  - component: {fileID: 3487313231460008233}
   m_Layer: 0
-  m_Name: DecTree1-lvl1(Clone)
+  m_Name: DecTree-lvl2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8985966245139583328
+  m_IsActive: 0
+--- !u!4 &5354251699932183183
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9135584658384097334}
+  m_GameObject: {fileID: 4964118311360806810}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0.00003671646, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6696299075144090507}
+  m_Father: {fileID: 1162170863417476588}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &840762198422692384
+--- !u!33 &8126474165288810591
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9135584658384097334}
-  m_Mesh: {fileID: -5016512919210755970, guid: 9588dbcb74ebfaf49b4db7bad3367bd6, type: 3}
---- !u!23 &713426579366748412
+  m_GameObject: {fileID: 4964118311360806810}
+  m_Mesh: {fileID: 5471927829553256559, guid: 64e80e32b255e2a49a8b431707d1d853, type: 3}
+--- !u!23 &3487313231460008233
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9135584658384097334}
+  m_GameObject: {fileID: 4964118311360806810}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1

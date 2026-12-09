@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CityBuilder.Citizens
 {
     /// <summary>What a worker does with his hands at the place he works (the user, 2026-11-02).</summary>
-    public enum WorkKind { None, Chop, Mine, Fish, Plough, Pick, Feed }
+    public enum WorkKind { None, Chop, Mine, Fish, Plough, Pick, Feed, Hammer }
 
     /// <summary>
     /// A townsman's walk, for a model in one piece (the user's pick A, 2026-10-28: no swinging arms
@@ -43,9 +43,9 @@ namespace CityBuilder.Citizens
         private WorkKind _work;
         private Vector3 _workFace;
         private float _workTime;
-        private readonly GameObject[] _tools = new GameObject[6];
-        private readonly Transform[] _swings = new Transform[6];
-        private readonly Quaternion[] _swingRest = new Quaternion[6];
+        private readonly GameObject[] _tools = new GameObject[7];
+        private readonly Transform[] _swings = new Transform[7];
+        private readonly Quaternion[] _swingRest = new Quaternion[7];
         private GameObject _catch;
 
         public void Bind(Transform figure)
@@ -161,6 +161,7 @@ namespace CityBuilder.Citizens
             {
                 case WorkKind.Chop:
                 case WorkKind.Mine:
+                case WorkKind.Hammer:     // the Builder's House's builder (Buildings.Builders): the pick's stroke
                     // drawn back over the shoulder, struck down, a beat, back up
                     swing = t < 0.55f ? Mathf.Lerp(0f, -75f, Ease(t / 0.55f))
                         : t < 0.68f ? Mathf.Lerp(-75f, 45f, (t - 0.55f) / 0.13f)
@@ -207,7 +208,7 @@ namespace CityBuilder.Citizens
         }
 
         private static float Cycle(WorkKind kind) =>
-            kind == WorkKind.Chop ? 1.1f : kind == WorkKind.Mine ? 1.3f : kind == WorkKind.Plough ? 1.4f
+            kind == WorkKind.Chop ? 1.1f : kind == WorkKind.Mine ? 1.3f : kind == WorkKind.Hammer ? 0.9f : kind == WorkKind.Plough ? 1.4f
             : kind == WorkKind.Fish ? 5f : kind == WorkKind.Pick ? 1.8f : 2.2f;
 
         private static float Ease(float x) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(x));

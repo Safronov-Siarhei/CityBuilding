@@ -17,7 +17,7 @@
   villager. Every 1 s a free builder picks the MOST damaged building of the player's on the house's island (another
   builder's target only if nothing else), skipping roads, burning ones (BuildingFire), sites under construction and any
   with an orc/beast/bot unit within builder_enemy_cells; walks a NavMesh path (one reused NavMeshPath) to a spot by its
-  edge; works it with the pick swing (WorkKind.Mine -- no hammer model yet) and `BuildingInstance.MendBy(hp)` (new: free,
+  edge; works it with a HAMMER (`ToolHammer`, tools.py, approved 2026-12-09; `WorkKind.Hammer` = the pick's stroke, 0.9 s) and `BuildingInstance.MendBy(hp)` (new: free,
   shows the bar, counts PiggyTasks.Repair when whole). Nothing to mend -> back to the house's door.
 - Not saved (made again from the workers); not on the minimap.
 
@@ -31,14 +31,14 @@
 
 ## Also built (proposed, the user did not object)
 - One house per island (BuildingIds.OnePerIsland, like the Hunter's Hut); builders repair their own island only.
-- Builders are residents (workers) of the island; visible villager figures (pick swing for now).
+- Builders are residents (workers) of the island; visible villager figures with a hammer.
 - Order: most damaged first; burning buildings are the fire crews'; no repair while enemies are near the building.
 - The Town Hall is repaired too; ruins are NOT restored (the player's decision).
 - Builder repairs count for the piggy-bank task «Почини N зданий».
 
 ## Watch out
 - The shop booster «Ремонт» (instant, all buildings) keeps its value only because builders are slow.
-- A hammer tool model would read better than the pick: a new model -> renders first (offered).
+- Hammer render: `Design/concepts/builders-house/Builder_hammer.png`.
 
 Read with: [building-levels-and-decay](building-levels-and-decay.md) (repair cost), [sandbox-run-systems](sandbox-run-systems.md),
 [hunting](hunting.md) (one-per-island hut + worker figures pattern), [hazards-fire-sickness](hazards-fire-sickness.md) (fire crews).

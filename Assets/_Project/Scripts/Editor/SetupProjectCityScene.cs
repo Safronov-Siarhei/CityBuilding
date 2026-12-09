@@ -845,9 +845,9 @@ namespace CityBuilder.EditorTools
             }
             WriteArray(citizenVisualsManagerSO.FindProperty("villagerPortraits"), portraits.ToArray());
             WriteArray(citizenVisualsManagerSO.FindProperty("villagerModels"), villagers.ToArray());
-            // the work tools, in WorkKind order (Chop, Mine, Fish, Plough, Pick, Feed) -- Tools/blender/tools.py
+            // the work tools, in WorkKind order (Chop, Mine, Fish, Plough, Pick, Feed, Hammer) -- Tools/blender/tools.py
             var tools = new List<Object>();
-            foreach (var tool in new[] { "ToolAxe", "ToolPickaxe", "ToolRod", "ToolHoe", "ToolBasket", "ToolBucket" })
+            foreach (var tool in new[] { "ToolAxe", "ToolPickaxe", "ToolRod", "ToolHoe", "ToolBasket", "ToolBucket", "ToolHammer" })
             {
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Models/Citizens/{tool}.fbx");
                 if (model == null) Debug.LogWarning($"[SetupProject] Models/Citizens/{tool}.fbx is missing -- run Tools/blender/export_fbx.py.");

@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &4292308901665939116
+--- !u!1 &4055236689512051837
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,46 +8,46 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 9069454925585071374}
-  - component: {fileID: 6344315130271990700}
-  - component: {fileID: 5106950540674588653}
+  - component: {fileID: 2070690495643924493}
+  - component: {fileID: 7541268818712393148}
+  - component: {fileID: 9205370300015519265}
   m_Layer: 0
-  m_Name: Warehouse-lvl2
+  m_Name: Warehouse1-lvl1(Clone)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!4 &9069454925585071374
+  m_IsActive: 1
+--- !u!4 &2070690495643924493
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4292308901665939116}
+  m_GameObject: {fileID: 4055236689512051837}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0.012588978, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6022743775022523246}
+  m_Father: {fileID: 5011723737222757038}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &6344315130271990700
+--- !u!33 &7541268818712393148
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4292308901665939116}
-  m_Mesh: {fileID: -2478812964673778219, guid: 5e973f26573a6184dab62c69a5fb477b, type: 3}
---- !u!23 &5106950540674588653
+  m_GameObject: {fileID: 4055236689512051837}
+  m_Mesh: {fileID: 1682751047153740246, guid: b0ce4d0406c09e6429e943e2e09d968c, type: 3}
+--- !u!23 &9205370300015519265
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4292308901665939116}
+  m_GameObject: {fileID: 4055236689512051837}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -90,7 +90,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &6145073764337807643
+--- !u!1 &5682253302382456690
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -98,10 +98,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 6022743775022523246}
-  - component: {fileID: 6577219788942163286}
-  - component: {fileID: 1356538501404809075}
-  - component: {fileID: 45549392517276705}
+  - component: {fileID: 5011723737222757038}
+  - component: {fileID: 1736956900084921623}
+  - component: {fileID: 2871528615671934224}
+  - component: {fileID: 1469234813573843921}
   m_Layer: 0
   m_Name: Warehouse
   m_TagString: Untagged
@@ -109,42 +109,42 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &6022743775022523246
+--- !u!4 &5011723737222757038
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6145073764337807643}
+  m_GameObject: {fileID: 5682253302382456690}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8433613004932685812}
-  - {fileID: 9069454925585071374}
+  - {fileID: 2070690495643924493}
+  - {fileID: 1013871039972948891}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6577219788942163286
+--- !u!114 &1736956900084921623
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6145073764337807643}
+  m_GameObject: {fileID: 5682253302382456690}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bf100bf46c50ffc4591b6ceec3dfa752, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CityBuilder.Runtime::CityBuilder.Buildings.BuildingInstance
---- !u!65 &1356538501404809075
+--- !u!65 &2871528615671934224
 BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6145073764337807643}
+  m_GameObject: {fileID: 5682253302382456690}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -159,21 +159,21 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.92, y: 1.536509, z: 1.92}
   m_Center: {x: 0, y: 0.7682545, z: 0}
---- !u!114 &45549392517276705
+--- !u!114 &1469234813573843921
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6145073764337807643}
+  m_GameObject: {fileID: 5682253302382456690}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5b9271cb3d3ae0b47941f8fbeeffdee8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CityBuilder.Runtime::CityBuilder.Buildings.BuildingLevelAppearance
   levelModels:
-  - {fileID: 7585217801513778546}
-  - {fileID: 4292308901665939116}
+  - {fileID: 4055236689512051837}
+  - {fileID: 5867048282415585239}
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
@@ -184,7 +184,7 @@ MonoBehaviour:
   - 2.612589
   - 2.612589
   kitId: Warehouse
---- !u!1 &7585217801513778546
+--- !u!1 &5867048282415585239
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -192,46 +192,46 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8433613004932685812}
-  - component: {fileID: 1006030313329120988}
-  - component: {fileID: 5142429191194700858}
+  - component: {fileID: 1013871039972948891}
+  - component: {fileID: 6866627779952382276}
+  - component: {fileID: 4433419727687825288}
   m_Layer: 0
-  m_Name: Warehouse1-lvl1(Clone)
+  m_Name: Warehouse-lvl2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8433613004932685812
+  m_IsActive: 0
+--- !u!4 &1013871039972948891
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7585217801513778546}
+  m_GameObject: {fileID: 5867048282415585239}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0.012588978, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6022743775022523246}
+  m_Father: {fileID: 5011723737222757038}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &1006030313329120988
+--- !u!33 &6866627779952382276
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7585217801513778546}
-  m_Mesh: {fileID: 1682751047153740246, guid: b0ce4d0406c09e6429e943e2e09d968c, type: 3}
---- !u!23 &5142429191194700858
+  m_GameObject: {fileID: 5867048282415585239}
+  m_Mesh: {fileID: -2478812964673778219, guid: 5e973f26573a6184dab62c69a5fb477b, type: 3}
+--- !u!23 &4433419727687825288
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7585217801513778546}
+  m_GameObject: {fileID: 5867048282415585239}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1

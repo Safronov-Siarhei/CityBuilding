@@ -7,7 +7,7 @@ metadata:
 The user's building (2026-12-09): Builder's House, sandbox only, one per island, in the build menu at once; 5 levels,
 +1 builder per level; builders mend damaged buildings FREE but slowly, 5/7/9/11/13 hp/s per builder by house level.
 Model concept C «Каменщик», levels approved. BUILT same day (setup green, a probe proved free mending), not seen.
-Builders swing the pickaxe for now; a hammer model was offered (needs renders first).
+Builders work with a hammer (ToolHammer approved + in the game, WorkKind.Hammer).
 Card: Design/features/builders-house.md.
 
 **Why:** spare the player repairing every building by hand; paid repair stays as the fast choice.

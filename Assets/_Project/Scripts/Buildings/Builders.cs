@@ -162,7 +162,7 @@ namespace CityBuilder.Buildings
                 // arrived: to work
                 b.Mending = true;
                 b.Debt = 0f;
-                b.Waddle?.Work(WorkKind.Mine, b.Target.transform.position);
+                b.Waddle?.Work(WorkKind.Hammer, b.Target.transform.position);
             }
             else b.Home = true;
         }
