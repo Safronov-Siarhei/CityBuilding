@@ -47,5 +47,10 @@ catch, sea battle).
   the hall's health).
 - Build places along the road are RUINS the player restores into towers (instead of stone pads).
 - Real FOREST and MOUNTAINS along the edges instead of scattered decorative trees.
-- Open (asked): damage per orc kind; ruin = any tower or a fixed kind; restore cost separate from the tower or one price;
-  can a ruin come back after selling.
+- DECIDED: hall damage per orc raider 1 / thrower 1 / brute 3 / chief 10 (sheet values); hp bar of the hall replaces
+  the hearts; any ruin takes any of the 4 towers; restoring = buying the tower, ONE price; a sold tower turns back
+  into a ruin. The road is SMOOTH (curves, no sharp corners).
+- Board v2 rendered (2026-12-10, waiting for the user): smooth spline road portal -> Town Hall (Castle1), 10 ruins
+  (`td_towers.build_ruin`, 3 looks; a NEW model, needs approval), the approved towers on 6 of them, fir/leafy forest
+  and crag mountains (kit-built) round the field; HUD hall hp bar replaces hearts; tower wheel icons from the new
+  tower renders (`src/icons/`). All 8 screens regenerated.

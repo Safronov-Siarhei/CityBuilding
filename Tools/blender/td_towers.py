@@ -249,6 +249,40 @@ def build_ballista(level):
     return b
 
 
+# ------------------------------------------------------------------------------------------------- ruin
+
+def build_ruin(level=1):
+    """A build place: the broken stump of an old tower -- a ring of stones with gaps, fallen blocks, a charred beam,
+    moss. `level` picks one of three looks so a row of ruins is not identical."""
+    b = Builder()
+    v = level - 1
+    r, n = 0.42, 10
+    b.cylinder(0, 0, 0, 0.04, 0.5, 'cobble', sides=12, rot_deg=0)
+    heights = [0.34, 0.22, 0.12, 0.0, 0.08, 0.28, 0.4, 0.18, 0.0, 0.1]
+    for i in range(n):
+        hh = heights[(i + v * 3) % n]
+        if hh <= 0:
+            continue
+        a = 2 * math.pi * i / n
+        hx = r * math.pi / n * 0.92
+        z = 0.04
+        k = 0
+        while z < hh:
+            top = min(hh, z + 0.12)
+            b.zbox(r * math.cos(a), r * math.sin(a), z, top - 0.006, 0.07, hx, math.degrees(a) + (k % 2) * 4,
+                   ('stone_light', 'stone_mid')[(i + k) % 2], bevel=0.022)
+            z, k = top, k + 1
+        if hh > 0.25:
+            b.ball(r * math.cos(a), r * math.sin(a), hh - 0.02, 0.07, 0.06, 'grass', sides=6)
+    for (x, y, ang) in ((0.55, -0.2, 30), (-0.52, 0.3, 70), (0.2, 0.55, 10))[: 2 + (v % 2)]:
+        b.zbox(x, y, 0.0, 0.09, 0.08, 0.06, ang + v * 20, 'stone_mid', bevel=0.02)
+    b.rod((-0.25 + 0.1 * v, -0.15, 0.05), (0.2, 0.2 - 0.1 * v, 0.2), 0.045, 'wood_dark')
+    b.cylinder(0, 0, 0.04, 0.06, 0.3, 'stone_dark', sides=10, rot_deg=0)
+    for (x, y) in ((-0.1, 0.12), (0.14, -0.08))[: 1 + (v != 1)]:
+        b.ball(x, y, 0.05, 0.06, 0.05, 'stone_mid', sides=6)
+    return b
+
+
 KIND = os.environ.get('TD_KIND', 'cannon')
-BUILD = {'archer': build_archer, 'cannon': build_cannon, 'mage': build_mage, 'ballista': build_ballista}[KIND]
+BUILD = {'ruin': build_ruin, 'archer': build_archer, 'cannon': build_cannon, 'mage': build_mage, 'ballista': build_ballista}[KIND]
 LEVELS = [lambda n=n: BUILD(n) for n in range(1, 4)]

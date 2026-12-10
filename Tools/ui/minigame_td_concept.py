@@ -119,7 +119,12 @@ def hud(img, wave=7, hearts=8, coins=145, crystals=2, to_chief=3):
     stroked(d, (215, 96), f'вожак через {to_chief}', 24, medium=True)
     # top centre: lives, coins, the run's crystals
     wood_pill(img, (620, 26, 1300, 112))
-    for x, path, text in ((700, HEART, f'{hearts}/10'), (920, COIN, str(coins)), (1150, CRYSTAL, str(crystals))):
+    # the Town Hall's health instead of hearts
+    put(img, pic(UI + 'Icons/Castle.png', height=70), (672, 66))
+    d.rounded_rectangle((712, 50, 900, 90), 12, fill=INK)
+    d.rounded_rectangle((717, 55, 717 + round(178 * hearts / 10), 85), 9, fill=(90, 190, 60) if hearts > 4 else (220, 60, 40))
+    stroked(d, (806, 70), f'{hearts * 50}/500', 26)
+    for x, path, text in ((960, COIN, str(coins)), (1160, CRYSTAL, str(crystals))):
         put(img, pic(path, height=58), (x, 69))
         stroked(d, (x + 44, 70), text, 42, anchor='lm')
     # top right: pause, speed x2
@@ -135,8 +140,8 @@ def hud(img, wave=7, hearts=8, coins=145, crystals=2, to_chief=3):
     stroked(d, (1846, 1005), '+15', 30, fill=(255, 255, 255), stroke=(40, 90, 20))
 
 
-TOWERS = [('Лучник', UI + 'Icons/Tower.png', 50), ('Пушка', UI + 'Icons/FortifiedTower.png', 80),
-          ('Маг', UI + 'Icons/Tower_L3.png', 90), ('Баллиста', UI + 'Icons/PortraitBallista.png', 120)]
+TOWERS = [('Лучник', SRC + 'icons/archer.png', 50), ('Пушка', SRC + 'icons/cannon.png', 80),
+          ('Маг', SRC + 'icons/mage.png', 90), ('Баллиста', SRC + 'icons/ballista.png', 120)]
 
 
 def wheel(img, c, coins=145):
@@ -148,10 +153,10 @@ def wheel(img, c, coins=145):
         p = (c[0] + dx, c[1] + dy)
         afford = price <= coins
         round_button(img, p, 74, (238, 222, 184) if afford else (150, 140, 120))
-        ic = pic(path, height=96)
+        ic = Image.open(path).convert('RGBA').resize((132, 132), Image.LANCZOS) if 'icons/' in path else pic(path, height=96)
         if not afford:
             g = ic.convert('LA').convert('RGBA'); g.putalpha(ic.getchannel('A')); ic = g
-        put(img, ic, (p[0], p[1] - 10))
+        put(img, ic, (p[0], p[1] - (0 if 'icons/' in path else 10)))
         wood_pill(img, (p[0] - 64, p[1] + 44, p[0] + 64, p[1] + 90), 22)
         put(img, pic(COIN, height=30), (p[0] - 34, p[1] + 67))
         stroked(d, (p[0] + 14, p[1] + 68), str(price), 30, fill=CREAM if afford else (255, 150, 140))
@@ -182,11 +187,12 @@ def play():
     pads = json.load(open(SRC + 'pads.json'))
     img = board()
     hud(img)
-    crystal_drop(img, (1020, 300))
+    ch = pads['chief']
+    crystal_drop(img, (ch[0] + 20, ch[1] - 60))
     wheel(img, pads['pads'][5])
-    caption(img, ['Концепт: оборона башнями. Тап по пустой площадке -> колесо из 4 башен с ценами',
+    caption(img, ['Концепт: оборона башнями. Тап по руине -> колесо из 4 башен с ценами',
                   '(серые -- не хватает монет). Вожак каждую 5-ю волну, из него падает кристалл.',
-                  'Модели башен для пушки и мага здесь временные (взяты из игры).'])
+                  'Орк, дошедший до ратуши, бьёт её: полоска жизней ратуши сверху.'])
     return img
 
 
@@ -247,7 +253,7 @@ def menu_entry():
     shadow_box(img, box, 30, 12, 150)
     card = Image.open(UI + 'DailyBonus/Card_big_today.png').convert('RGBA').resize((box[2] - box[0], box[3] - box[1]), Image.LANCZOS)
     img.alpha_composite(card, box[:2])
-    put(img, pic(UI + 'Icons/Tower_L3.png', height=150), (186, 345))
+    put(img, pic(SRC + 'icons/mage.png', height=150), (186, 345))
     stroked(d, (186, 246), 'Игра дня', 40)
     stroked(d, (186, 440), 'Оборона башнями', 26)
     put(img, pic(CRYSTAL, height=44), (150, 484))
@@ -275,10 +281,10 @@ def start_window():
         ph = UI + 'DailyBonus/' + ('Card_today.png' if today else 'Card_ahead.png')
         c = Image.open(ph).convert('RGBA').resize((116, 140), Image.LANCZOS)
         img.alpha_composite(c, (x - 58, 214))
-        put(img, pic(UI + 'Icons/Tower.png' if today else LOCK, height=80 if today else 52), (x, 290))
+        put(img, pic(SRC + 'icons/archer.png' if today else LOCK, height=80 if today else 52), (x, 290))
         d.text((x, 376), day, font=font(30), fill=INK, anchor='mm')
     d.text((960, 420), 'Каждый день недели -- своя мини-игра', font=font(30, True), fill=(120, 80, 40), anchor='mm')
-    rules = [('Не пускай орков в деревню: ставь башни на площадки.', None),
+    rules = [('Не пускай орков к ратуше: восстанавливай руины в башни.', None),
              ('Каждый вожак (каждая 5-я волна) приносит', CRYSTAL),
              ('Волны бесконечные. После поражения -- x2 за рекламу.', None)]
     for i, (t, ic) in enumerate(rules):
@@ -344,7 +350,7 @@ def chief_wave():
     d.text((960, 300), 'Победи его -- получишь кристалл', font=font(34, True), fill=CREAM, anchor='mm',
            stroke_width=3, stroke_fill=INK)
     # the chief at the portal: a crown marker and a big hp bar
-    at = (360, 330)
+    at = tuple(json.load(open(SRC + 'pads.json'))['chief'])
     glow = Image.new('RGBA', img.size, 0)
     ImageDraw.Draw(glow).ellipse((at[0] - 90, at[1] - 60, at[0] + 90, at[1] + 80), outline=(255, 200, 60, 230), width=8)
     img.alpha_composite(glow)
