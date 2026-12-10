@@ -37,6 +37,7 @@ game; batchmode loop). Read those two only when changing data or running Unity.
 | [predators](predators.md) | sandbox wolves/bears on 3 cave islands: wound/kill citizens, eat food stores by hp damage, back to the cave; hunters fight them (hides); BUILT 2026-11-22 (Maps/Predators.cs, OrcKind.PredatorWolf/Bear), not seen | хищники, волки, медведь, пещера, нападение зверей |
 | [builders-house](builders-house.md) | sandbox Builder's House: 5 levels, +1 builder per level, builders repair damaged buildings free but slowly (5/7/9/11/13 hp/s); BUILT 2026-12-09 (Buildings/Builders.cs), not seen | дом строителя, строители, ремонт, починка |
 | [island-portals](island-portals.md) | sandbox: 3 guarded orc portals on the nearest islands wake when the player builds there and send waves (portalwaves/portalguards tabs); BUILT 2026-12-09, not seen |
+| [daily-minigames](daily-minigames.md) | 7 daily main-menu mini-games for free crystals (+ battle pass later); game 1 = tower defence, chiefs drop crystals; DISCUSSION 2026-12-10 |
 | [swamp-island](swamp-island.md) | IDEA, parked 2026-11-22: a swamp island with its own resource; proposed herbs+moss → Apothecary potions (dungeon, plague, infirmary, soldiers, bites, tribute); open: island, direction | болото, болотный остров, травы, зелья, аптекарь, травник |
 | **Population** | | |
 | [citizens-and-workforce](citizens-and-workforce.md) | headcount, workers, workforce panel, citizen agents, tiers | жители, рабочие, назначить |
