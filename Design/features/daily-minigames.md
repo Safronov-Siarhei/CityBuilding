@@ -22,7 +22,12 @@
 - **Every chief = 1 crystal** (a sheet value). **No daily cap** -- long runs are encouraged (the user, 2026-12-10).
 - **After the defeat** the player may **double the run's crystals by watching an ad**.
 - **The whole mode lives on its own sheet tab** (all its numbers: towers, orcs, waves, coins, crystals).
-- Open: limited tries per day or unlimited; the concept screen.
+- **Energy** (the user, 2026-12-10): a run costs 1 energy; 1 energy comes back every hour. Proposed (not confirmed):
+  max 5, full at the start, sheet values.
+- Concept screens (2026-12-10, waiting for the user): `Design/concepts/minigame-td/TD_A_Play.png` (board, HUD: wave +
+  next chief, lives/coins/run crystals, pause/x2, «Волну сейчас +15», tower wheel on a pad, crystal drop) and
+  `TD_B_Defeat.png` (result, double by ad, take, energy). Board: `Tools/blender/minigame_td_concept.py`, overlay
+  `Tools/ui/minigame_td_concept.py`. Cannon/mage towers are stand-in models (new models need renders first).
 
 ## The other six (proposed, not decided)
 Tower stacking, woodcutter (dodge branches), sea runner, ore match-3, jousting timing, + spares (shell game, harvest

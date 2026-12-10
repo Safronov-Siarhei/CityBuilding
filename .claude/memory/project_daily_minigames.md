@@ -10,4 +10,4 @@ waves on one road, towers only on pads, 4 tower kinds, no hero, runs up to 5 min
 Card: Design/features/daily-minigames.md (the decided rules).
 
 **Why:** too few free-crystal sources; daily reason to come back.
-**How to apply:** don't re-ask the card's rules; next = tries per day?, then a concept screen.
+**How to apply:** don't re-ask the card's rules; energy: 1 per run, +1 per hour (max 5 proposed); next = concept screen.
