@@ -85,6 +85,8 @@ namespace CityBuilder.MiniGames
         public static int SlowMax(int level) => Mathf.RoundToInt(Td($"td_mage_slow_max_{level}"));
         public static float ChainRange => Td("td_mage_chain_range");
         public static float ChainFalloff => Td("td_mage_chain_falloff");
+        /// <summary>An orc's speed in a ford (board 5, the river) as a share of its own.</summary>
+        public static float FordSlow => Td("td_ford_slow");
 
         /// <summary>Everything spent on a tower up to `level` (for the sale).</summary>
         public static int Spent(TdTower t, int level)

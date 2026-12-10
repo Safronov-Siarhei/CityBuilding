@@ -10,7 +10,7 @@ namespace CityBuilder.EditorTools
 {
     /// <summary>
     /// The daily mini-game «Оборона башнями» (the user, 2026-12-10; card daily-minigames.md): its scene (a camera, the
-    /// sun, the EventSystem and TowerDefenseGame, which lays the approved board out from TdBoard.json at run time) and
+    /// sun, the EventSystem and TowerDefenseGame, which lays one of the five boards out from TdBoard1..5.json at run time) and
     /// the art asset the menu's button and the game's HUD share (Resources/MiniGameArt). The models are
     /// Tools/blender/td_export.py's (Models/MiniGame), the tower icons td_icons.py's (UI/MiniGame). In the install: small.
     /// </summary>
@@ -184,7 +184,11 @@ namespace CityBuilder.EditorTools
 
             var game = new GameObject("TowerDefense").AddComponent<TowerDefenseGame>();
             var so = new SerializedObject(game);
-            so.FindProperty("board").objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/MiniGame/TdBoard.json");
+            // the five boards, one picked at random each run (Tools/minigame/td_board.py)
+            var boardList = so.FindProperty("boards");
+            boardList.arraySize = 5;
+            for (var b = 0; b < 5; b++)
+                boardList.GetArrayElementAtIndex(b).objectReferenceValue = AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/MiniGame/TdBoard{b + 1}.json");
             void Models(string field, string[] files)
             {
                 var p = so.FindProperty(field);
@@ -227,6 +231,7 @@ namespace CityBuilder.EditorTools
             });
             so.FindProperty("groundMaterial").objectReferenceValue = CreateLitMaterial("TdGround", new Color(0.36f, 0.6f, 0.2f));
             so.FindProperty("roadMaterial").objectReferenceValue = CreateLitMaterial("TdRoad", new Color(0.8f, 0.66f, 0.44f));
+            so.FindProperty("waterMaterial").objectReferenceValue = CreateLitMaterial("TdWater", new Color(0.24f, 0.52f, 0.78f));
             so.FindProperty("roadEdgeMaterial").objectReferenceValue = CreateLitMaterial("TdRoadEdge", new Color(0.58f, 0.44f, 0.27f));
             so.FindProperty("lightningMaterial").objectReferenceValue = TransparentMaterial("TdLightning", new Color(0.45f, 0.85f, 1f, 1f));
             so.FindProperty("rangeMaterial").objectReferenceValue = TransparentMaterial("TdRange", new Color(1f, 1f, 1f, 0.22f));

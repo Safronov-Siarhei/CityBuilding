@@ -123,9 +123,21 @@ catch, sea battle).
 - Mage: one tower keeps at most `td_mage_slow_max_1..3` (3/4/5, the user's numbers) orcs slowed at once
   (`Orc.SlowedBy`); the lightning still damages every orc in the chain, only the slow is capped.
 
-## More boards (the user, 2026-12-10: «больше вариаций карт, чтобы не наскучил режим») -- PROPOSED, waiting
+## More boards (the user, 2026-12-10: «больше вариаций карт, чтобы не наскучил режим») -- BUILT 2026-12-10 (the user: «все эти карты, чередовать рандомно»)
 - `Tools/minigame/td_board_variants.py` -> `Design/concepts/minigame-td/TD_Var_*.png` + `TD_Var_All.png`:
   1 Спираль (in the game, summer), 2 Серпантин (autumn, 78), 3 Восьмёрка с мостом round two lakes (winter, 71),
   4 Два портала, two roads in their own halves joining at the hall (desert, 59 per orc, ~118 to guard),
   5 Река и броды (spring, 77; orcs slower in the fords). Each board its own look (palette) so they differ at a glance.
 - Proposed rotation (not decided): a new board each run in a fixed order, the record kept per board.
+
+## Five boards at random (BUILT 2026-12-10, setup x2 green, probe photos looked right; the user not seen)
+- `Tools/minigame/td_board.py` holds BOARDS (the pictures script imports them) and writes
+  `Assets/_Project/MiniGame/TdBoard1..5.json` (old TdBoard.json deleted). Keys: `road`, `road2` (two portals),
+  `portals` [[x,y,yaw]], `season` 0-3 (desert = summer, rocks instead of trees), `grass` (ground colour), `lakes`
+  [[cx,cy,rx,ry]], `river` + `river_half`, `fords` [[road, from, to]], `bridges` [[x,y,yaw,len,width]].
+- `TowerDefenseGame.boards[]` (setup fills 5): one at random, never the last run's (PlayerPrefs `td_last_board`).
+  Several roads: orcs take them in turn (`Orc.Road`), towers aim at the orc with the least road LEFT.
+  Fords: `td_ford_slow` (0.6 of speed). The season: `SeasonStyle.MapForced` + DressAny on the board and every tower;
+  OnDestroy puts MapForced back to null (else the next scene keeps the board's season).
+- Hall gate yaw and portal yaw are computed from the road ends. One shared record for all boards (not asked otherwise).
+- Photos: `Design/concepts/minigame-td/TD_Boards_InGame.png`.

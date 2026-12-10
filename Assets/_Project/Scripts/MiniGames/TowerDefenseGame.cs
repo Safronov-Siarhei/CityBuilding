@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CityBuilder.Core;
+using CityBuilder.Maps;
 using UnityEngine;
 
 namespace CityBuilder.MiniGames
@@ -15,7 +16,9 @@ namespace CityBuilder.MiniGames
     /// </summary>
     public class TowerDefenseGame : MonoBehaviour
     {
-        [SerializeField] private TextAsset board;
+        /// <summary>The boards (TdBoard1..5.json): one at random each run, never the same twice running (the user, 2026-12-10).</summary>
+        [SerializeField] private TextAsset[] boards;
+        [SerializeField] private Material waterMaterial;
         [SerializeField] private GameObject[] ruinModels = new GameObject[3];
         [Tooltip("Archer 1-3, cannon 1-3, mage 1-3, ballista 1-3.")]
         [SerializeField] private GameObject[] towerModels = new GameObject[12];
@@ -40,8 +43,10 @@ namespace CityBuilder.MiniGames
         [Serializable]
         private class BoardFile
         {
-            public float[] portal, hall, ground;
-            public float road_half, tower_scale, ruin_scale, orc_scale, tree_scale;
+            public string name;
+            public int season;
+            public float[] hall, ground, grass;
+            public float road_half, river_half, tower_scale, ruin_scale, orc_scale, tree_scale;
             public CameraFile camera;
         }
 
@@ -59,7 +64,7 @@ namespace CityBuilder.MiniGames
             public float Hp, MaxHp, Speed, Distance, SlowUntil, SlowFactor = 1f, Phase, DeadFor;
             /// <summary>The mage tower whose lightning slows this orc now (each holds at most td_mage_slow_max_N at once).</summary>
             public Slot SlowedBy;
-            public int Index;
+            public int Index, Road;
             public bool Dead, Arrived;
         }
 
@@ -110,8 +115,13 @@ namespace CityBuilder.MiniGames
         public event Action Defeated;
         public event Action HallHit;
 
-        private readonly List<Vector3> _road = new List<Vector3>();
-        private readonly List<float> _along = new List<float>();
+        /// <summary>Each road from its portal to the hall, and how far along it each point is.</summary>
+        private readonly List<List<Vector3>> _roads = new List<List<Vector3>>();
+        private readonly List<List<float>> _alongs = new List<List<float>>();
+        /// <summary>The fords: road, from, to (distances along it) -- orcs wade slower there.</summary>
+        private readonly List<float[]> _fords = new List<float[]>();
+        private int _spawned;
+        private Material _ground;
         private readonly List<Slot> _slots = new List<Slot>();
         private readonly List<Orc> _orcs = new List<Orc>();
         private readonly List<Shot> _shots = new List<Shot>();
@@ -132,17 +142,38 @@ namespace CityBuilder.MiniGames
             Time.timeScale = 1f;
         }
 
+        /// <summary>The board of this run: random among the boards, not the one of the last run.</summary>
+        private TextAsset PickBoard()
+        {
+            var count = boards != null ? boards.Length : 0;
+            if (count == 0) return null;
+            var last = PlayerPrefs.GetInt("td_last_board", -1);
+            var pick = UnityEngine.Random.Range(0, count);
+            if (count > 1 && pick == last) pick = (pick + 1 + UnityEngine.Random.Range(0, count - 1)) % count;
+            PlayerPrefs.SetInt("td_last_board", pick);
+            return boards[pick];
+        }
+
         private void OnDestroy()
         {
             if (Live == this) Live = null;
             Time.timeScale = 1f;
+            if (_ground != null) Destroy(_ground);
+            // the board's season was this scene's only: the next scene gets the player's own back
+            SeasonStyle.MapForced = null;
+            SeasonStyle.ApplyToScene();
         }
 
         private void Start()
         {
-            _board = JsonUtility.FromJson<BoardFile>(board.text);
-            var raw = MiniJson(board.text);
+            var file = PickBoard();
+            _board = JsonUtility.FromJson<BoardFile>(file.text);
+            var raw = MiniJson(file.text);
+            // each board in its own season (desert: summer without the forest), as a sandbox map would be dressed
+            SeasonStyle.MapForced = (MapSeason)Mathf.Clamp(_board.season, 0, 3);
+            SeasonStyle.ApplyToScene();
             BuildBoard(raw);
+            SeasonStyle.DressAny(gameObject);
             SetUpCamera();
             Coins = TdRules.StartCoins;
             HallMax = HallHp = TdRules.HallHp;
@@ -156,7 +187,7 @@ namespace CityBuilder.MiniGames
         private static Dictionary<string, List<float[]>> MiniJson(string text)
         {
             var result = new Dictionary<string, List<float[]>>();
-            foreach (var key in new[] { "road", "ruins", "trees", "bushes", "mountains" })
+            foreach (var key in new[] { "road", "road2", "road3", "portals", "ruins", "trees", "bushes", "mountains", "fords", "lakes", "river", "bridges" })
             {
                 var list = new List<float[]>();
                 var at = text.IndexOf($"\"{key}\":[[", StringComparison.Ordinal);
@@ -183,13 +214,50 @@ namespace CityBuilder.MiniGames
         private void BuildBoard(Dictionary<string, List<float[]>> raw)
         {
             var g = _board.ground;
-            Flat("Ground", new[] { P(g[0], g[1]), P(g[0], g[3]), P(g[2], g[3]), P(g[2], g[1]) }, groundMaterial);
+            var ground = groundMaterial;
+            if (_board.grass != null && _board.grass.Length >= 3 && groundMaterial != null)
+            {
+                ground = _ground = new Material(groundMaterial);
+                _ground.color = new Color(_board.grass[0], _board.grass[1], _board.grass[2]);
+            }
+            Flat("Ground", new[] { P(g[0], g[1]), P(g[0], g[3]), P(g[2], g[3]), P(g[2], g[1]) }, ground);
 
-            foreach (var p in raw["road"]) _road.Add(P(p[0], p[1]));
-            _along.Add(0f);
-            for (var i = 1; i < _road.Count; i++) _along.Add(_along[i - 1] + Vector3.Distance(_road[i - 1], _road[i]));
-            Ribbon("RoadEdge", _board.road_half + 0.14f, 0.015f, roadEdgeMaterial);
-            Ribbon("Road", _board.road_half, 0.02f, roadMaterial);
+            foreach (var key in new[] { "road", "road2", "road3" })
+            {
+                if (raw[key].Count < 2) continue;
+                var road = new List<Vector3>();
+                foreach (var p in raw[key]) road.Add(P(p[0], p[1]));
+                var along = new List<float> { 0f };
+                for (var i = 1; i < road.Count; i++) along.Add(along[i - 1] + Vector3.Distance(road[i - 1], road[i]));
+                _roads.Add(road);
+                _alongs.Add(along);
+                Ribbon("RoadEdge", road, _board.road_half + 0.14f, 0.015f, roadEdgeMaterial);
+                Ribbon("Road", road, _board.road_half, 0.02f, roadMaterial);
+            }
+            _fords.AddRange(raw["fords"]);
+
+            // water: the lakes, and the river over the roads at the fords (the orcs wade through it)
+            foreach (var l in raw["lakes"])
+            {
+                var lake = Disc("Lake", waterMaterial).transform;
+                lake.position = P(l[0], l[1], 0.025f);
+                lake.localScale = new Vector3(l[2], 1f, l[3]);
+            }
+            if (raw["river"].Count > 1)
+            {
+                var river = new List<Vector3>();
+                foreach (var p in raw["river"]) river.Add(P(p[0], p[1]));
+                Ribbon("River", river, _board.river_half, 0.025f, waterMaterial);
+            }
+            // a bridge: a plank deck where the road crosses itself (x, y, yaw, length, width)
+            foreach (var b in raw["bridges"])
+            {
+                var rot = Quaternion.Euler(0f, b[2], 0f);
+                var c = P(b[0], b[1], 0.035f);
+                var u = rot * Vector3.forward * b[3] * 0.5f;
+                var v = rot * Vector3.right * b[4] * 0.5f;
+                Flat("Bridge", new[] { c - u - v, c + u - v, c + u + v, c - u + v }, roadEdgeMaterial);
+            }
 
             var rng = new System.Random(11);
             var ruins = raw["ruins"];
@@ -207,8 +275,7 @@ namespace CityBuilder.MiniGames
             foreach (var m in raw["mountains"]) parts.Add((mountainModels[Mathf.Clamp((int)m[0], 0, mountainModels.Length - 1)], P(m[1], m[2]), m[3], m[4]));
             Combine("Scenery", parts);
 
-            var portal = _board.portal;
-            Place(portalModel, P(portal[0], portal[1]), portal[2], 1f, "Portal");
+            foreach (var portal in raw["portals"]) Place(portalModel, P(portal[0], portal[1]), portal[2], 1f, "Portal");
             var hall = _board.hall;
             var h = Place(hallModel, P(hall[0], hall[1]), hall[2], hall[3], "TownHall");
             if (h != null)
@@ -247,18 +314,18 @@ namespace CityBuilder.MiniGames
             return go;
         }
 
-        private void Ribbon(string name, float half, float y, Material material)
+        private void Ribbon(string name, List<Vector3> line, float half, float y, Material material)
         {
             var verts = new List<Vector3>();
             var tris = new List<int>();
-            for (var i = 0; i < _road.Count; i++)
+            for (var i = 0; i < line.Count; i++)
             {
-                var a = _road[Mathf.Max(0, i - 1)];
-                var b = _road[Mathf.Min(_road.Count - 1, i + 1)];
+                var a = line[Mathf.Max(0, i - 1)];
+                var b = line[Mathf.Min(line.Count - 1, i + 1)];
                 var d = (b - a).normalized;
                 var n = new Vector3(-d.z, 0f, d.x);
-                verts.Add(_road[i] + n * half + Vector3.up * y);
-                verts.Add(_road[i] - n * half + Vector3.up * y);
+                verts.Add(line[i] + n * half + Vector3.up * y);
+                verts.Add(line[i] - n * half + Vector3.up * y);
                 if (i == 0) continue;
                 var k = 2 * i;
                 tris.AddRange(new[] { k - 2, k, k - 1, k - 1, k, k + 1 });
@@ -405,6 +472,7 @@ namespace CityBuilder.MiniGames
                 slot.Muzzle = towerMuzzle != null && index < towerMuzzle.Length ? towerMuzzle[index] : Vector3.zero;
                 slot.Top.rotation = Quaternion.Euler(0f, yaw, 0f);
             }
+            SeasonStyle.DressAny(slot.Tower);  // the board's season: snow on a winter tower
             if (slot.Tower != null) StartCoroutine(Pop(slot.Tower.transform));
         }
 
@@ -516,7 +584,9 @@ namespace CityBuilder.MiniGames
             var model = orcModels[(int)kind];
             var root = new GameObject(kind.ToString()).transform;
             root.SetParent(transform, false);
-            root.position = _road[0];
+            // the roads take the orcs in turn: on two portals each wave splits in half
+            var road = _spawned++ % Mathf.Max(1, _roads.Count);
+            root.position = _roads[road][0];
             Transform body = null;
             if (model != null)
             {
@@ -529,8 +599,22 @@ namespace CityBuilder.MiniGames
             _orcs.Add(new Orc
             {
                 Kind = kind, Root = root, Model = body, Hp = hp, MaxHp = hp, Speed = TdRules.Speed(kind, wave),
-                Phase = UnityEngine.Random.value * 6f,
+                Phase = UnityEngine.Random.value * 6f, Road = road,
             });
+        }
+
+        /// <summary>How far the orc still has to walk to the hall.</summary>
+        private float Left(Orc o)
+        {
+            var along = _alongs[o.Road];
+            return along[along.Count - 1] - o.Distance;
+        }
+
+        private bool InFord(Orc o)
+        {
+            foreach (var f in _fords)
+                if ((int)f[0] == o.Road && o.Distance >= f[1] && o.Distance <= f[2]) return true;
+            return false;
         }
 
         private void Walk(float dt)
@@ -555,19 +639,22 @@ namespace CityBuilder.MiniGames
                 }
                 if (Over) continue;
                 var slow = Time.time < o.SlowUntil ? o.SlowFactor : 1f;
+                if (InFord(o)) slow *= TdRules.FordSlow;
+                var path = _roads[o.Road];
+                var along = _alongs[o.Road];
                 o.Distance += o.Speed * slow * dt;
-                if (o.Distance >= _along[_along.Count - 1])
+                if (o.Distance >= along[along.Count - 1])
                 {
                     ReachHall(o);
                     Destroy(o.Root.gameObject);
                     _orcs.RemoveAt(i);
                     continue;
                 }
-                while (o.Index < _along.Count - 2 && _along[o.Index + 1] <= o.Distance) o.Index++;
-                var a = _road[o.Index];
-                var b = _road[o.Index + 1];
-                var seg = Mathf.Max(1e-4f, _along[o.Index + 1] - _along[o.Index]);
-                o.Root.position = Vector3.Lerp(a, b, (o.Distance - _along[o.Index]) / seg);
+                while (o.Index < along.Count - 2 && along[o.Index + 1] <= o.Distance) o.Index++;
+                var a = path[o.Index];
+                var b = path[o.Index + 1];
+                var seg = Mathf.Max(1e-4f, along[o.Index + 1] - along[o.Index]);
+                o.Root.position = Vector3.Lerp(a, b, (o.Distance - along[o.Index]) / seg);
                 var dir = b - a;
                 if (dir.sqrMagnitude > 1e-6f) o.Root.rotation = Quaternion.Slerp(o.Root.rotation, Quaternion.LookRotation(dir), 10f * dt);
                 if (o.Model != null)
@@ -613,8 +700,8 @@ namespace CityBuilder.MiniGames
                     var d = o.Root.position - s.Position;
                     d.y = 0f;
                     if (d.sqrMagnitude > range * range) continue;
-                    // the one furthest along the road: the most dangerous
-                    if (best == null || o.Distance > best.Distance) best = o;
+                    // the one nearest the hall: the most dangerous
+                    if (best == null || Left(o) < Left(best)) best = o;
                 }
                 if (best == null) continue;
                 if (s.Top != null)
