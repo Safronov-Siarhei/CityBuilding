@@ -56,3 +56,5 @@ catch, sea battle).
   tower renders (`src/icons/`). All 8 screens regenerated. Board + ruin APPROVED by the user 2026-12-10. Open: mountains look flat/grey, polish
   them when the board is built for real.
 - DECIDED 2026-12-10: energy max 3 (sheet value), +1 per hour, a run costs 1; the «Нет энергии» window keeps «+1 за рекламу».
+- 2026-12-10: the other 6 games are NOT made for now (the user). Ideas offered, not chosen: ship runner, block
+  stacking, ore match-3, wall archer, hunting, camp raid (spares: bakery orders, fire buckets, river crossing).
