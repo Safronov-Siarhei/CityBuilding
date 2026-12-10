@@ -166,6 +166,8 @@ The user: «нормальные водоёмы как в песочнице, в
 - `ModeBannersController.MiniGames = 6`, in the row after «Нашествие»; live line `#banner_energy` («Энергия: 3/3»),
   motto `#banner_motto_minigames`, name `#mode_minigames`; analytics `mode_minigames`.
 - «Играть» -> `DailyGameMenu.PlayFromModes()`: spends the energy and goes to the loading screen + tower defence at once;
-  only without energy the «Нет энергии» window. The «Игра дня» card on the main screen stays (my proposal, not refused).
+  only without energy the «Нет энергии» window. The main screen's «Игра дня» card and the rules window before a run were REMOVED
+  (the user, 2026-12-10: «Убрать»); after the ad's energy the window just closes. Texts #td_daily_title, #td_rules_1-3,
+  #td_total, #td_play, #td_energy_full/next are unused now (kept in the sheet in case the rules come back).
 - Art: `Tools/ui/make_mode_banners.py` «MiniGames» (rose cloth, `dice()`) -> `UI/MenuArt/Banner_MiniGames.png`;
   setup `BuildModeBanners` names/keys arrays got the 7th entry. When more games come: the banner opens a list then.

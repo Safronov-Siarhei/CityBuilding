@@ -122,4 +122,4 @@
 - [Playtest 2026-12-09](project_pending_2026_12_09.md) — 11 items: 10 built (not seen), lab item closed (old save)
 - [Builder's House (2026-12-09)](project_builders_house.md) — BUILT, not seen: model C, free slow repair 5..13 hp/s, Buildings/Builders.cs
 - [Island portals (2026-12-09)](project_island_portals.md) — BUILT, not seen: 3 guarded portals near the player's island wake on building, waves by table; Maps/IslePortals.cs
-- [Daily mini-games (2026-12-10)](project_daily_minigames.md) — tower defence «Оборона башнями» BUILT, not seen (own scene, sheet tab, 5 random boards, menu card «Игра дня» + its own MODE banner «Мини-игры»); other 6 not for now; card daily-minigames.md
+- [Daily mini-games (2026-12-10)](project_daily_minigames.md) — tower defence «Оборона башнями» BUILT, not seen (own scene, sheet tab, 5 random boards, own MODE banner «Мини-игры» (main-screen card removed)); other 6 not for now; card daily-minigames.md
