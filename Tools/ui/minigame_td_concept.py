@@ -219,7 +219,7 @@ def defeat():
     wood_button(img, (760, 815, 1160, 895), 'Забрать 4', 36)
     # the energy under the window
     wood_pill(img, (1380, 26, 1890, 106))
-    stroked(d, (1635, 66), 'Энергия 3/5 · +1 через 42:10', 30)
+    stroked(d, (1635, 66), 'Энергия 1/3 · +1 через 42:10', 30)
     caption(img, ['Концепт: после поражения -- итог и кристаллы; за рекламу удваиваются.',
                   'Партия стоит 1 энергию, энергия +1 в час.'])
     return img
@@ -238,7 +238,7 @@ def bolt(img, c, h, fill=(255, 214, 60)):
     d.polygon(pts, fill=fill, outline=INK, width=max(2, round(5 * k)))
 
 
-def energy_pill(img, box, now=4, top=5, timer='52:10', size=34):
+def energy_pill(img, box, now=2, top=3, timer='52:10', size=34):
     wood_pill(img, box, (box[3] - box[1]) // 2)
     cy = (box[1] + box[3]) // 2
     bolt(img, (box[0] + 44, cy), (box[3] - box[1]) * 0.8)
@@ -370,7 +370,7 @@ def no_energy():
     put(img, pic(UI + 'Plague/Band.png', width=760), (960, 272))
     stroked(d, (960, 260), 'Нет энергии', 56, fill=(255, 240, 200), stroke=(70, 10, 8))
     bolt(img, (960, 450), 160, fill=(200, 190, 170))
-    stroked(d, (960, 450), '0/5', 46)
+    stroked(d, (960, 450), '0/3', 46)
     d.text((960, 580), 'Следующая энергия через', font=font(34, True), fill=INK, anchor='mm')
     d.text((960, 630), '42:10', font=font(56), fill=INK, anchor='mm')
     green_button(img, (690, 690, 1230, 790), '', 44)
