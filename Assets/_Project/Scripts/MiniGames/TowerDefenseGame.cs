@@ -18,7 +18,10 @@ namespace CityBuilder.MiniGames
     {
         /// <summary>The boards (TdBoard1..5.json): one at random each run, never the same twice running (the user, 2026-12-10).</summary>
         [SerializeField] private TextAsset[] boards;
+        /// <summary>The sandbox's living water (CityBuilder/MoatWater).</summary>
         [SerializeField] private Material waterMaterial;
+        /// <summary>The sandbox maps' terrain palette: the ground's colour zones (and the season's copy through SeasonStyle).</summary>
+        [SerializeField] private Material terrainMaterial;
         [SerializeField] private GameObject[] ruinModels = new GameObject[3];
         [Tooltip("Archer 1-3, cannon 1-3, mage 1-3, ballista 1-3.")]
         [SerializeField] private GameObject[] towerModels = new GameObject[12];
@@ -44,8 +47,8 @@ namespace CityBuilder.MiniGames
         private class BoardFile
         {
             public string name;
-            public int season;
-            public float[] hall, ground, grass;
+            public int season, land;
+            public float[] hall, ground;
             public float road_half, river_half, tower_scale, ruin_scale, orc_scale, tree_scale;
             public CameraFile camera;
         }
@@ -121,7 +124,6 @@ namespace CityBuilder.MiniGames
         /// <summary>The fords: road, from, to (distances along it) -- orcs wade slower there.</summary>
         private readonly List<float[]> _fords = new List<float[]>();
         private int _spawned;
-        private Material _ground;
         private readonly List<Slot> _slots = new List<Slot>();
         private readonly List<Orc> _orcs = new List<Orc>();
         private readonly List<Shot> _shots = new List<Shot>();
@@ -158,7 +160,6 @@ namespace CityBuilder.MiniGames
         {
             if (Live == this) Live = null;
             Time.timeScale = 1f;
-            if (_ground != null) Destroy(_ground);
             // the board's season was this scene's only: the next scene gets the player's own back
             SeasonStyle.MapForced = null;
             SeasonStyle.ApplyToScene();
@@ -213,20 +214,19 @@ namespace CityBuilder.MiniGames
 
         private void BuildBoard(Dictionary<string, List<float[]>> raw)
         {
-            var g = _board.ground;
-            var ground = groundMaterial;
-            if (_board.grass != null && _board.grass.Length >= 3 && groundMaterial != null)
-            {
-                ground = _ground = new Material(groundMaterial);
-                _ground.color = new Color(_board.grass[0], _board.grass[1], _board.grass[2]);
-            }
-            Flat("Ground", new[] { P(g[0], g[1]), P(g[0], g[3]), P(g[2], g[3]), P(g[2], g[1]) }, ground);
+            // the water first: the land sinks to it, and the roads follow the land (a ford goes under the water)
+            foreach (var l in raw["lakes"]) _lakes.Add(l);
+            foreach (var p in raw["river"]) _river.Add(P(p[0], p[1]));
+            BuildLand();
+            // the water reaches a little past where the bank meets its level: the land hides the rest
+            foreach (var l in _lakes) WaterDisc(new[] { l[0], l[1], l[2] + LakeReach, l[3] + LakeReach });
+            if (_river.Count > 1) WaterRibbon(_river, _board.river_half + RiverReach);
 
             foreach (var key in new[] { "road", "road2", "road3" })
             {
                 if (raw[key].Count < 2) continue;
                 var road = new List<Vector3>();
-                foreach (var p in raw[key]) road.Add(P(p[0], p[1]));
+                foreach (var p in raw[key]) road.Add(P(p[0], p[1], HeightAt(p[0], p[1])));
                 var along = new List<float> { 0f };
                 for (var i = 1; i < road.Count; i++) along.Add(along[i - 1] + Vector3.Distance(road[i - 1], road[i]));
                 _roads.Add(road);
@@ -236,19 +236,6 @@ namespace CityBuilder.MiniGames
             }
             _fords.AddRange(raw["fords"]);
 
-            // water: the lakes, and the river over the roads at the fords (the orcs wade through it)
-            foreach (var l in raw["lakes"])
-            {
-                var lake = Disc("Lake", waterMaterial).transform;
-                lake.position = P(l[0], l[1], 0.025f);
-                lake.localScale = new Vector3(l[2], 1f, l[3]);
-            }
-            if (raw["river"].Count > 1)
-            {
-                var river = new List<Vector3>();
-                foreach (var p in raw["river"]) river.Add(P(p[0], p[1]));
-                Ribbon("River", river, _board.river_half, 0.025f, waterMaterial);
-            }
             // a bridge: a plank deck where the road crosses itself (x, y, yaw, length, width)
             foreach (var b in raw["bridges"])
             {
@@ -343,6 +330,206 @@ namespace CityBuilder.MiniGames
                 mesh.RecalculateNormals();
             }
             MeshObject(name, mesh, material);
+        }
+
+        // ------------------------------------------------------------------ the land and the water
+
+        /// <summary>The lakes (cx, cz, rx, rz) and the river's line: the land sinks into them.</summary>
+        private readonly List<float[]> _lakes = new List<float[]>();
+        private readonly List<Vector3> _river = new List<Vector3>();
+        private const float WaterLevel = -0.12f, LakeDepth = 0.6f, RiverDepth = 0.34f, BankWidth = 0.7f;
+        /// <summary>The water's shore colours are laid out per this many cells (MoatWater's units: lip, foam, band).</summary>
+        private const float WaterScale = 2.6f;
+        /// <summary>
+        /// How far the water mesh reaches past the lake's / river's line: its foam lip (MoatWater _Lip, 0.12 x WaterScale)
+        /// must fall where the bank meets the water's level, the band before it is under the land.
+        /// </summary>
+        private const float LakeReach = 0.6f, RiverReach = 0.5f;
+
+        // cells of the sandbox maps' terrain palette (Tools/blender/terrain.py TERRAIN_PALETTE, 8 x 6)
+        private static readonly int[] GreenCells = { 0, 1, 2, 3, 41, 40 };   // grass_light, grass, grass_mid, grass_lush, *_b
+        private static readonly int[] SandCells = { 8, 12, 9, 7, 15, 10 };   // sand, path, sand_wet, grass_dry, pebble, dirt
+        private const int BankCell = 8, BedCell = 9, ForestCell = 5;         // sand, sand_wet, forest_floor
+
+        private static Vector2 PaletteCell(int i) => new Vector2((i % 8 + 0.5f) / 8f, 1f - (i / 8 + 0.5f) / 6f);
+
+        /// <summary>How far into the water a point is, in cells (negative: on land, that far from the shore).</summary>
+        private float WaterDepthInto(float x, float z, out float depth)
+        {
+            var best = -99f;
+            depth = RiverDepth;
+            foreach (var l in _lakes)
+            {
+                var dx = (x - l[0]) / l[2];
+                var dz = (z - l[1]) / l[3];
+                var w = (1f - Mathf.Sqrt(dx * dx + dz * dz)) * Mathf.Min(l[2], l[3]);
+                if (w > best) { best = w; depth = LakeDepth; }
+            }
+            if (_river.Count > 1)
+            {
+                var near = 99f;
+                var p = new Vector3(x, 0f, z);
+                for (var i = 1; i < _river.Count; i++)
+                {
+                    var a = _river[i - 1];
+                    var ab = _river[i] - a;
+                    var t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(1e-5f, ab.sqrMagnitude));
+                    near = Mathf.Min(near, Vector3.Distance(p, a + ab * t));
+                }
+                var w = _board.river_half - near;
+                if (w > best) { best = w; depth = RiverDepth; }
+            }
+            return best;
+        }
+
+        /// <summary>The land's height: 0 on the plain, sinking down a bank into each lake and the river.</summary>
+        private float HeightAt(float x, float z)
+        {
+            if (_lakes.Count == 0 && _river.Count < 2) return 0f;
+            var w = WaterDepthInto(x, z, out var depth);
+            return -depth * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-BankWidth, BankWidth, w));
+        }
+
+        /// <summary>
+        /// The ground as the sandbox maps draw theirs (the user, 2026-12-10: «земля с разными цветами»): the terrain palette,
+        /// calm zones of several greens (sands in the desert), a sand bank round the water. Faces are flat-coloured
+        /// (the palette is read Closest), so a zone follows the triangles. Outside the field one plain forest-floor quad.
+        /// </summary>
+        private void BuildLand()
+        {
+            var g = _board.ground;
+            var material = terrainMaterial != null ? terrainMaterial : groundMaterial;
+            var cells = _board.land == 1 ? SandCells : GreenCells;
+            var seed = (_board.name ?? "").Length * 13.7f;
+            const float x0 = -24f, x1 = 24f, z0 = -15f, z1 = 16f, step = 0.8f;
+            var nx = Mathf.CeilToInt((x1 - x0) / step);
+            var nz = Mathf.CeilToInt((z1 - z0) / step);
+            var heights = new float[nx + 1, nz + 1];
+            for (var i = 0; i <= nx; i++)
+                for (var k = 0; k <= nz; k++)
+                    heights[i, k] = HeightAt(x0 + i * step, z0 + k * step);
+            var verts = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var tris = new List<int>();
+            void Face(Vector3 a, Vector3 b, Vector3 c, int cell)
+            {
+                var n = verts.Count;
+                verts.Add(a); verts.Add(b); verts.Add(c);
+                var uv = PaletteCell(cell);
+                uvs.Add(uv); uvs.Add(uv); uvs.Add(uv);
+                tris.Add(n); tris.Add(n + 1); tris.Add(n + 2);
+            }
+            int CellAt(Vector3 a, Vector3 b, Vector3 c)
+            {
+                var m = (a + b + c) / 3f;
+                if (m.y < -0.06f) return BedCell;
+                if (_lakes.Count > 0 || _river.Count > 1)
+                    if (WaterDepthInto(m.x, m.z, out _) > -BankWidth - 0.35f) return _board.land == 1 ? 9 : BankCell;
+                // big calm zones (a slow noise) with a finer one wobbling their edges
+                var v = Mathf.PerlinNoise(m.x * 0.085f + seed, m.z * 0.085f + seed * 0.5f) * 0.8f
+                        + Mathf.PerlinNoise(m.x * 0.3f + 40f, m.z * 0.3f + seed) * 0.2f;
+                var band = Mathf.Clamp(Mathf.FloorToInt((v - 0.2f) / 0.6f * 4f), 0, 3);
+                // a rare second-noise patch of the palette's other shades
+                if (Mathf.PerlinNoise(m.x * 0.16f + 77f + seed, m.z * 0.16f) > 0.74f) band = 4 + (band & 1);
+                return cells[band];
+            }
+            for (var i = 0; i < nx; i++)
+                for (var k = 0; k < nz; k++)
+                {
+                    var a = P(x0 + i * step, z0 + k * step, heights[i, k]);
+                    var b = P(x0 + (i + 1) * step, z0 + k * step, heights[i + 1, k]);
+                    var c = P(x0 + (i + 1) * step, z0 + (k + 1) * step, heights[i + 1, k + 1]);
+                    var d = P(x0 + i * step, z0 + (k + 1) * step, heights[i, k + 1]);
+                    // alternate the diagonal: a regular grid of same-way triangles reads as a pattern
+                    if (((i + k) & 1) == 0)
+                    {
+                        Face(a, d, c, CellAt(a, d, c));
+                        Face(a, c, b, CellAt(a, c, b));
+                    }
+                    else
+                    {
+                        Face(a, d, b, CellAt(a, d, b));
+                        Face(b, d, c, CellAt(b, d, c));
+                    }
+                }
+            // the plain under the forest and the mountains, below the deepest lake bed (above it, it hid the water)
+            var y = -LakeDepth - 0.1f;
+            var outer = new[] { P(g[0], g[1], y), P(g[0], g[3], y), P(g[2], g[3], y), P(g[2], g[1], y) };
+            var o = verts.Count;
+            verts.AddRange(outer);
+            for (var j = 0; j < 4; j++) uvs.Add(PaletteCell(_board.land == 1 ? 7 : ForestCell));
+            tris.AddRange(new[] { o, o + 1, o + 2, o, o + 2, o + 3 });
+            var mesh = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(verts);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            var land = MeshObject("Ground", mesh, material);
+            land.GetComponent<MeshRenderer>().receiveShadows = true;
+        }
+
+        /// <summary>
+        /// A lake as the sandbox's living water (MoatWater: foam at the shore, the shallows' turquoise, the deep): a fan whose
+        /// UV0.x is the distance from the shore in WaterScale cells, UV1.x = 8 (that one «bank» side).
+        /// </summary>
+        private void WaterDisc(float[] l)
+        {
+            const int n = 48;
+            var verts = new List<Vector3> { P(l[0], l[1], WaterLevel) };
+            var uvs = new List<Vector2> { new Vector2(Mathf.Min(l[2], l[3]) / WaterScale, 0f) };
+            var masks = new List<Vector2> { new Vector2(8f, 0f) };
+            var tris = new List<int>();
+            for (var i = 0; i < n; i++)
+            {
+                var a = 2f * Mathf.PI * i / n;
+                verts.Add(P(l[0] + Mathf.Cos(a) * l[2], l[1] + Mathf.Sin(a) * l[3], WaterLevel));
+                uvs.Add(Vector2.zero);
+                masks.Add(new Vector2(8f, 0f));
+                tris.Add(0); tris.Add(1 + (i + 1) % n); tris.Add(1 + i);
+            }
+            WaterMesh("Lake", verts, uvs, masks, tris);
+        }
+
+        /// <summary>The river the same way: UV0.x runs across it bank to bank, both banks marked (2 | 8).</summary>
+        private void WaterRibbon(List<Vector3> line, float half)
+        {
+            var verts = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var masks = new List<Vector2>();
+            var tris = new List<int>();
+            var across = 2f * half / WaterScale;
+            for (var i = 0; i < line.Count; i++)
+            {
+                var d = (line[Mathf.Min(line.Count - 1, i + 1)] - line[Mathf.Max(0, i - 1)]).normalized;
+                var n = new Vector3(-d.z, 0f, d.x);
+                verts.Add(line[i] + n * half + Vector3.up * WaterLevel);
+                verts.Add(line[i] - n * half + Vector3.up * WaterLevel);
+                uvs.Add(new Vector2(0f, 0f));
+                uvs.Add(new Vector2(across, 0f));
+                masks.Add(new Vector2(10f, 0f));
+                masks.Add(new Vector2(10f, 0f));
+                if (i == 0) continue;
+                var k = 2 * i;
+                tris.AddRange(new[] { k - 2, k, k - 1, k - 1, k, k + 1 });
+            }
+            WaterMesh("River", verts, uvs, masks, tris);
+        }
+
+        private void WaterMesh(string name, List<Vector3> verts, List<Vector2> uvs, List<Vector2> masks, List<int> tris)
+        {
+            var mesh = new Mesh();
+            mesh.SetVertices(verts);
+            mesh.SetUVs(0, uvs);
+            mesh.SetUVs(1, masks);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            if (mesh.normals.Length > 0 && mesh.normals[0].y < 0f)
+            {
+                for (var i = 0; i < tris.Count; i += 3) (tris[i + 1], tris[i + 2]) = (tris[i + 2], tris[i + 1]);
+                mesh.SetTriangles(tris, 0);
+                mesh.RecalculateNormals();
+            }
+            MeshObject(name, mesh, waterMaterial);
         }
 
         private GameObject Disc(string name, Material material)

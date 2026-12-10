@@ -19,3 +19,4 @@ Card: Design/features/daily-minigames.md (the decided rules).
 2026-12-10 round 2: orcs face forward, flat cannon shot from the muzzle, hall gate left, mage = chain lightning (2/3/4 jumps, slows). Not seen.
 2026-12-10 round 3 (code only, setup not run on the user's request): orc facing really fixed (Walk overwrote it), mage slow cap 3/4/5 per tower.
 2026-12-10: FIVE boards built (spiral/serpentine/eight+lakes/two portals desert/river+fords), random each run, own season each; setup green, not seen by the user.
+2026-12-10: land = terrain palette colour zones, sunk lakes/river with MoatWater living water (sandbox look); not seen by the user.

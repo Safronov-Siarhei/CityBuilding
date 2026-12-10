@@ -158,7 +158,7 @@ def build(b, number):
     board = {
         'name': b['key'],
         'season': SEASON[b['look']],
-        'grass': [round(c / 255 * 0.82, 3) for c in b['grass']],
+        'land': 1 if desert else 0,  # 0 greens, 1 sands (the ground's palette zones)
         'portals': portals,
         'hall': [hall[0], hall[1], gate, 0.9],
         'road_half': HALF, 'river_half': RIVER_HALF,

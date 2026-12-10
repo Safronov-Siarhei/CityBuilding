@@ -231,7 +231,9 @@ namespace CityBuilder.EditorTools
             });
             so.FindProperty("groundMaterial").objectReferenceValue = CreateLitMaterial("TdGround", new Color(0.36f, 0.6f, 0.2f));
             so.FindProperty("roadMaterial").objectReferenceValue = CreateLitMaterial("TdRoad", new Color(0.8f, 0.66f, 0.44f));
-            so.FindProperty("waterMaterial").objectReferenceValue = CreateLitMaterial("TdWater", new Color(0.24f, 0.52f, 0.78f));
+            // the sandbox's living water and the maps' terrain palette (the user, 2026-12-10: water and ground as in the sandbox)
+            so.FindProperty("waterMaterial").objectReferenceValue = CrystalMaterial("TdWaterLiving", "CityBuilder/MoatWater", null);
+            so.FindProperty("terrainMaterial").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Material>(ModelImportDefaults.TerrainPaletteMaterialPath);
             so.FindProperty("roadEdgeMaterial").objectReferenceValue = CreateLitMaterial("TdRoadEdge", new Color(0.58f, 0.44f, 0.27f));
             so.FindProperty("lightningMaterial").objectReferenceValue = TransparentMaterial("TdLightning", new Color(0.45f, 0.85f, 1f, 1f));
             so.FindProperty("rangeMaterial").objectReferenceValue = TransparentMaterial("TdRange", new Color(1f, 1f, 1f, 0.22f));

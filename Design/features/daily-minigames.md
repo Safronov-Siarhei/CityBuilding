@@ -141,3 +141,16 @@ catch, sea battle).
   OnDestroy puts MapForced back to null (else the next scene keeps the board's season).
 - Hall gate yaw and portal yaw are computed from the road ends. One shared record for all boards (not asked otherwise).
 - Photos: `Design/concepts/minigame-td/TD_Boards_InGame.png`.
+
+## Land and water as in the sandbox (BUILT 2026-12-10, setup x2 green, probe photos checked; the user not seen)
+The user: «нормальные водоёмы как в песочнице, вода не просто рисунок; земля с разными цветами». `TowerDefenseGame.BuildLand`:
+- Ground = a 0.8-cell grid (x -24..24, z -15..16) drawn with the sandbox maps' TERRAIN PALETTE (`terrainMaterial` =
+  ModelImportDefaults.TerrainPaletteMaterialPath), flat-coloured faces in calm Perlin zones of 4 greens + rare `_b`
+  shades (desert, board `land` = 1: sands/path/dry grass); a sand bank round the water; sand_wet bed. The season's copy
+  comes through `SeasonStyle.DressAny` (terrainSummer swap). Outside the grid one forest-floor quad BELOW the deepest bed
+  (at -0.03 it covered the water -- trap).
+- Water sinks: `HeightAt` lowers the land into lakes (0.6) and the river (0.34); water surface -0.12 drawn with the
+  sandbox's living water `CityBuilder/MoatWater` (`TdWaterLiving.mat`): UV0.x = distance from the shore / 2.6 cells,
+  UV1.x = bank mask (lake 8, river 2|8). `LakeReach`/`RiverReach` put the foam lip on the shore line.
+- Roads follow the land height: a ford dips under the water, orcs wade in it.
+- Palette cell indices (terrain.py order) are in the C# as constants: append-only palette, so they stay valid.
