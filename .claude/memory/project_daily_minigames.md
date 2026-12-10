@@ -1,6 +1,6 @@
 ---
 name: project_daily_minigames
-description: Daily mini-games idea (2026-12-10) -- 7 games, one per weekday, for free crystals; game 1 tower defence decided; card daily-minigames.md
+description: Daily mini-games (2026-12-10) -- tower defence «Оборона башнями» BUILT (own scene, sheet tab, menu card), not seen; other 6 not for now; card daily-minigames.md
 metadata:
   type: project
 ---
@@ -14,3 +14,4 @@ Card: Design/features/daily-minigames.md (the decided rules).
 
 2026-12-10: TD concept screens APPROVED; tower models round 2 (chunky mobile-strategy look, archer/cannon/mage/ballista x3, Tools/blender/td_towers.py) APPROVED. Next: build game 1 when the user says, or discuss games 2-7.
 2026-12-10: TD core revised + APPROVED: smooth road portal->Town Hall (hall hp; dmg raider1/thrower1/brute3/chief10), ruins = build places (any tower, one price, sold -> ruin), forest+mountains; board v2 + ruin model approved; 8 concept screens in Design/concepts/minigame-td. Energy: max 3, +1/h, +1 for an ad (decided). The other 6 games: NOT for now (the user); only TD.
+2026-12-10: TD BUILT («Да, начинай»): scene TowerDefense, Scripts/MiniGames, menu card «Игра дня», sheet tab gid 2000093, 38 #td_ texts; setup green, probe run plays to defeat; NOT seen by the user, balance untuned (dumb bot fell at wave 5). Next: the user's playtest.

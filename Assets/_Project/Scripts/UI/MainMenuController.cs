@@ -107,6 +107,8 @@ namespace CityBuilder.UI
             // the piggy bank: top right of the main screen, under the settings on the modes screen
             if (mainScreen != null) PiggyButton.Create(mainScreen.transform, new Vector2(1f, 1f), new Vector2(-20f, -20f));
             if (modesScreen != null) PiggyButton.Create(modesScreen.transform, new Vector2(1f, 1f), new Vector2(0f, -180f));
+            // the daily mini-game: top left of the main screen (the user, 2026-12-10; card daily-minigames.md)
+            if (mainScreen != null) MiniGames.DailyGameMenu.Create(mainScreen.transform);
             RefreshBadges();
             Snap();
             PiggyWindow.OfferInMenu();

@@ -68,6 +68,8 @@ TABS = {
     "news": {"key": ["number"]},
     # every number of the tutorial (2026-11-05): key/value like economy
     "tutorial": {"key": ["key"]},
+    # the daily mini-game «Оборона башнями» (2026-12-10): key/value like economy
+    "minigametd": {"key": ["key"]},
 }
 
 # Differences that are correct and permanent. Reported as a note, not as a failure.

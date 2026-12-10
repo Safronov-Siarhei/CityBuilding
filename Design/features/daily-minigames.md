@@ -1,6 +1,6 @@
 # Daily mini-games in the main menu (+ a link to a battle pass later)
 
-> **Status (2026-12-10): DISCUSSION. Nothing built.** First game being shaped: tower defence (below).
+> **Status (2026-12-10): game 1 «Оборона башнями» BUILT (setup green, one PlayMode probe run: board, waves, towers, defeat work), not seen by the user.** The other six are not made for now.
 
 ## The user's rules (do not re-ask)
 - Purpose: a way to EARN FREE CRYSTALS and spend time; they should raise play time -> simple but engaging mechanics.
@@ -58,3 +58,36 @@ catch, sea battle).
 - DECIDED 2026-12-10: energy max 3 (sheet value), +1 per hour, a run costs 1; the «Нет энергии» window keeps «+1 за рекламу».
 - 2026-12-10: the other 6 games are NOT made for now (the user). Ideas offered, not chosen: ship runner, block
   stacking, ore match-3, wall archer, hunting, camp raid (spares: bakery orders, fire buckets, river crossing).
+
+## BUILT 2026-12-10 (not seen by the user)
+- **Menu**: «Игра дня» card top-left of the main screen (`DailyGameMenu.Create`, called in `MainMenuController.Start`),
+  energy pill under it, red «!» when energy is full. Start window: 3 rules, record, crystals total, «Играть ⚡1»
+  -> `TdEnergy.Spend()` + `LoadingScreen.Load("TowerDefense", true, td_loading_sec)`. «Нет энергии» window: timer +
+  «+1 за рекламу» (`RewardedAds.Show("td_energy")`). The week strip of concept D is LEFT OUT until there are 7 games.
+- **Scene** `Scenes/TowerDefense.unity` (in the build list), made by `Editor/SetupProjectTowerDefense.cs`; the board is
+  laid out at run time by `MiniGames/TowerDefenseGame.cs` from `MiniGame/TdBoard.json` (written by
+  `Tools/minigame/td_board.py` from the approved Blender board: road points, ruins, forest, mountains, camera).
+  Scenery is merged into a few meshes per material (mobile).
+- **Code** `Scripts/MiniGames/`: `TdRules` (all numbers via `BalanceConfig.Td(key)`), `TdEnergy` (PlayerPrefs
+  `minigame.energy` / `minigame.energy_at`, refill settled on read), `TowerDefenseGame` (+ `TdStats`: record / total in
+  `minigame.td_record` / `minigame.td_total`), `TdHud` (HUD, tower wheel, tower menu + range ring, chief banner +
+  red flash, crystal fly, orc hp bars, pause, defeat + «Удвоить» by `RewardedAds.Show("td_double")`), `TdUi`, `TdArt`
+  (`Resources/MiniGameArt.asset`, filled by setup).
+- **Crystals** go into `Wallet.UpgradeCrystals` the moment a chief dies; the ad double adds the run's crystals again.
+- **Numbers**: `Balance/minigametd.csv` = sheet tab «Мини-игра: оборона башнями» (gid 2000093; in sheet_tabs.csv,
+  «Оглавление», verify_sheet key `minigametd`). Texts `#td_*` (38) on «Тексты: интерфейс и меню».
+- **Models** `Models/MiniGame/` (1.1 MB, install): TdRuin-1..3, TdArcher/Cannon/Mage/Ballista-lvl1..3, TdFir, TdLeafy,
+  TdBush, TdMountain-1..3 -- `Tools/blender/td_export.py` (run in a copy of Buildings-Size1-Models.blend with
+  td_towers.py). Tower icons `UI/MiniGame/Tower_*.png` by `Tools/blender/td_icons.py`; `UI/MiniGame/Bolt.png`. Cannon
+  barrel is near-black now. Orcs = the game's OrcGrunt/Thrower/Brute/Chief, portal OrcPortal1, hall Castle1-lvl1.
+
+### Traps
+- In batchmode PlayMode `WaitForEndOfFrame` never comes: a photo probe must render the camera into a RenderTexture.
+  Even then the sprite Images of the HUD came out blank on the probe picture while their state was correct (sprite,
+  colour, enabled, size) -- a capture artefact; check the UI in the Editor, not by that probe.
+- `CityBuilder.Resources` exists: inside `CityBuilder.*` namespaces write `UnityEngine.Resources.Load`.
+
+### Open
+- Balance not tuned: a greedy probe bot (builds one tower, upgrades it) fell at wave 5 before the first chief.
+  Needs the user's playtest.
+- Mountains still look flat/grey; orc facing along the road not checked by eye.

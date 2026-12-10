@@ -2101,7 +2101,35 @@ namespace CityBuilder.Core
             islePortalGuards = guards ?? new List<IslePortalGuardRow>();
         }
         public void EditorSetPiggyTasks(List<PiggyTask> rows) => piggyTasks = rows ?? new List<PiggyTask>();
+        public void EditorSetTd(IDictionary<string, float> values)
+        {
+            var keys = new List<string>(values.Keys);
+            keys.Sort(System.StringComparer.Ordinal);
+            tdKeys = keys.ToArray();
+            tdValues = new float[keys.Count];
+            for (var i = 0; i < keys.Count; i++) tdValues[i] = values[keys[i]];
+            _td = null;
+        }
 #endif
+
+        // the tower-defence mini-game's own tab «Мини-игра: оборона башнями» (minigametd.csv; the user, 2026-12-10: the
+        // whole mode lives on its own sheet tab), every number of it by key -- see MiniGames/TdRules
+        [SerializeField] private string[] tdKeys = new string[0];
+        [SerializeField] private float[] tdValues = new float[0];
+        private Dictionary<string, float> _td;
+
+        /// <summary>A number of the tower-defence mini-game by its key (td_*). A missing key is an error and reads 0.</summary>
+        public float Td(string key)
+        {
+            if (_td == null)
+            {
+                _td = new Dictionary<string, float>();
+                for (var i = 0; i < tdKeys.Length && i < tdValues.Length; i++) _td[tdKeys[i]] = tdValues[i];
+            }
+            if (_td.TryGetValue(key, out var v)) return v;
+            Debug.LogError($"[BalanceConfig] the mini-game tab has no key {key}");
+            return 0f;
+        }
 
         /// <summary>One good inside an offer bundle: a ResourceType name or `Crystals`, and how many.</summary>
         [System.Serializable]

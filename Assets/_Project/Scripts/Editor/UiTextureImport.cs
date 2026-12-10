@@ -62,12 +62,14 @@ namespace CityBuilder.EditorTools
         public const string TributeFolder = "Assets/_Project/UI/Tribute";
         /// <summary>The Diplomacy Hall's windows and banners (Tools/ui/diplomacy_game_art.py), placed by SetupProjectDiplomacy.</summary>
         public const string DiplomacyFolder = "Assets/_Project/UI/Diplomacy";
+        /// <summary>The daily mini-game's own pictures: the tower icons and the energy bolt (Tools/blender/td_icons.py).</summary>
+        public const string MiniGameFolder = "Assets/_Project/UI/MiniGame";
 
         private void OnPreprocessTexture()
         {
             var isHudSkin = assetPath.StartsWith(HudSkinsFolder + "/") || assetPath.StartsWith(MenuSkinsFolder + "/");
             var isSkin = assetPath.StartsWith(SkinFolder + "/") || isHudSkin;
-            var isArt = assetPath.StartsWith(MenuArtFolder + "/") || assetPath.StartsWith(LoadingFolder + "/") || assetPath.StartsWith(CampaignFolder + "/") || assetPath.StartsWith(RateUsFolder + "/") || assetPath.StartsWith(ShopFolder + "/") || assetPath.StartsWith(DailyBonusFolder + "/") || assetPath.StartsWith(PlagueFolder + "/") || assetPath.StartsWith(FireFolder + "/") || assetPath.StartsWith(InvasionDefeatFolder + "/") || assetPath.StartsWith(TutorialOfferFolder + "/") || assetPath.StartsWith(DevGiftFolder + "/") || assetPath.StartsWith(InvasionSignInFolder + "/") || assetPath.StartsWith(InvasionResultsFolder + "/") || assetPath.StartsWith(DiplomacyFolder + "/") || assetPath.StartsWith(TributeFolder + "/");
+            var isArt = assetPath.StartsWith(MenuArtFolder + "/") || assetPath.StartsWith(LoadingFolder + "/") || assetPath.StartsWith(CampaignFolder + "/") || assetPath.StartsWith(RateUsFolder + "/") || assetPath.StartsWith(ShopFolder + "/") || assetPath.StartsWith(DailyBonusFolder + "/") || assetPath.StartsWith(PlagueFolder + "/") || assetPath.StartsWith(FireFolder + "/") || assetPath.StartsWith(InvasionDefeatFolder + "/") || assetPath.StartsWith(TutorialOfferFolder + "/") || assetPath.StartsWith(DevGiftFolder + "/") || assetPath.StartsWith(InvasionSignInFolder + "/") || assetPath.StartsWith(InvasionResultsFolder + "/") || assetPath.StartsWith(DiplomacyFolder + "/") || assetPath.StartsWith(TributeFolder + "/") || assetPath.StartsWith(MiniGameFolder + "/");
             var isIcon = assetPath.StartsWith(IconsFolder + "/") || assetPath.StartsWith(GlyphsFolder + "/") || isArt;
             if (!isSkin && !isIcon) return;
             if (!(assetImporter is TextureImporter importer)) return;

@@ -48,6 +48,8 @@ namespace CityBuilder.EditorTools
         public const string OrcWavesCsvPath = BalanceFolder + "/orcwaves.csv";
         public const string PortalWavesCsvPath = BalanceFolder + "/portalwaves.csv";
         public const string PortalGuardsCsvPath = BalanceFolder + "/portalguards.csv";
+        /// <summary>The sheet's tab «Мини-игра: оборона башнями» (the user, 2026-12-10): the tower-defence mini-game's keys.</summary>
+        public const string MiniGameTdCsvPath = BalanceFolder + "/minigametd.csv";
         /// <summary>The sheet's tab «Копилка: задания» (the user, 2026-11-16): the piggy bank's tasks, a row each.</summary>
         public const string PiggyTasksCsvPath = BalanceFolder + "/piggytasks.csv";
         /// <summary>The sheet's tab «Зал дипломатии: таблицы» (the user, 2026-11-17): help requests, the bot's gifts, trade offers.</summary>
@@ -112,6 +114,7 @@ namespace CityBuilder.EditorTools
             config.EditorSetOrcWaves(ReadOrcWaves(OrcWavesCsvPath));
             config.EditorSetIslePortals(ReadIslePortalWaves(PortalWavesCsvPath), ReadIslePortalGuards(PortalGuardsCsvPath));
             config.EditorSetPiggyTasks(ReadPiggyTasks(PiggyTasksCsvPath, out var piggyNames));
+            if (System.IO.File.Exists(MiniGameTdCsvPath)) config.EditorSetTd(ReadEconomy(ReadCsv(MiniGameTdCsvPath), MiniGameTdCsvPath));
             config.EditorSetDiplomacyRows(ReadDiplomacy(DiplomacyCsvPath, out var diplomacyNames));
             config.EditorSetStoreCapRows(ReadStoreCaps(StorageCsvPath));
             config.EditorSetNews(ReadNews(NewsCsvPath, out var newsTexts));

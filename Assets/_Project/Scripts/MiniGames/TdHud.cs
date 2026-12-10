@@ -1,0 +1,447 @@
+using System.Collections.Generic;
+using CityBuilder.Core;
+using CityBuilder.Shop;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace CityBuilder.MiniGames
+{
+    /// <summary>
+    /// The tower-defence mini-game's HUD and windows, after the approved concept screens (Design/concepts/minigame-td,
+    /// 2026-12-10): the wave and the next chief (top left), the hall's health, the coins and the run's crystals (top
+    /// centre), pause and x2 (top right), «Волну сейчас» (bottom right); a tap on a ruin opens the wheel of the four
+    /// towers with their prices (grey when short), a tap on a tower its range with «Улучшить» / «Продать»; the chief's
+    /// banner; the hp bars over the orcs; the pause and the defeat windows.
+    /// </summary>
+    public class TdHud : MonoBehaviour
+    {
+        private TowerDefenseGame _game;
+        private RectTransform _safe, _popup;
+        private Text _wave, _chief, _hp, _coins, _crystals, _callLabel;
+        private Image _hpFill;
+        private Button _call, _fast;
+        private TowerDefenseGame.Slot _open;
+        private RectTransform _banner;
+        private float _bannerFor;
+        private readonly List<(RectTransform bar, Image fill)> _bars = new List<(RectTransform, Image)>();
+        private GameObject _window;
+        private int _shownCoins = -1;
+        private readonly List<(Button b, int price)> _priced = new List<(Button, int)>();
+
+        public void Bind(TowerDefenseGame game)
+        {
+            _game = game;
+            _game.ChiefWaveStarted += OnChiefWave;
+            _game.ChiefKilled += OnChiefKilled;
+            _game.Defeated += OnDefeated;
+            Build();
+        }
+
+        private void OnDestroy()
+        {
+            if (_game == null) return;
+            _game.ChiefWaveStarted -= OnChiefWave;
+            _game.ChiefKilled -= OnChiefKilled;
+            _game.Defeated -= OnDefeated;
+        }
+
+        private static string L(string key) => Localization.Get(key);
+
+        private void Build()
+        {
+            var art = TdArt.Instance;
+            _safe = TdUi.Canvas(transform, "TdHud", 5);
+            // the field: an invisible catcher under everything takes the taps on the board
+            var field = TdUi.Fill(_safe, "Field");
+            var fi = field.gameObject.AddComponent<Image>();
+            fi.color = new Color(0f, 0f, 0f, 0f);
+            field.gameObject.AddComponent<TdFieldTap>().Hud = this;
+            var bars = TdUi.Fill(_safe, "HpBars");
+
+            var tl = new Vector2(0f, 1f);
+            TdUi.Pill(_safe, new Vector2(140f, -44f), new Vector2(250f, 66f), tl);
+            _wave = TdUi.Label(_safe, "", 30, TdUi.Cream, new Vector2(140f, -36f), new Vector2(240f, 36f), TextAnchor.MiddleCenter, true, TdUi.Ink, tl);
+            _chief = TdUi.Label(_safe, "", 16, TdUi.Cream, new Vector2(140f, -62f), new Vector2(240f, 22f), TextAnchor.MiddleCenter, false, null, tl);
+
+            var top = new Vector2(0.5f, 1f);
+            TdUi.Pill(_safe, new Vector2(0f, -44f), new Vector2(460f, 66f), top);
+            TdUi.Pic(_safe, art != null ? art.hall : null, new Vector2(-196f, -42f), new Vector2(48f, 48f), top);
+            var track = TdUi.Box(_safe, "HallBar", top, new Vector2(-105f, -44f), new Vector2(124f, 26f));
+            track.gameObject.AddComponent<Image>().color = TdUi.Ink;
+            var fill = TdUi.Box(track, "Fill", new Vector2(0f, 0.5f), new Vector2(3f, 0f), new Vector2(118f, 20f));
+            fill.pivot = new Vector2(0f, 0.5f);
+            _hpFill = fill.gameObject.AddComponent<Image>();
+            _hpFill.color = new Color(0.36f, 0.75f, 0.24f);
+            _hp = TdUi.Label(track, "", 15, TdUi.Cream, Vector2.zero, new Vector2(124f, 26f), TextAnchor.MiddleCenter, true, TdUi.Ink);
+            TdUi.Pic(_safe, art != null ? art.coin : null, new Vector2(-10f, -44f), new Vector2(40f, 40f), top);
+            _coins = TdUi.Label(_safe, "", 28, TdUi.Cream, new Vector2(60f, -44f), new Vector2(100f, 36f), TextAnchor.MiddleLeft, true, TdUi.Ink, top);
+            _coins.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            TdUi.Pic(_safe, art != null ? art.crystal : null, new Vector2(140f, -44f), new Vector2(40f, 40f), top);
+            _crystals = TdUi.Label(_safe, "", 28, TdUi.Cream, new Vector2(200f, -44f), new Vector2(80f, 36f), TextAnchor.MiddleLeft, true, TdUi.Ink, top);
+
+            var tr = new Vector2(1f, 1f);
+            var pause = TdUi.Round(_safe, tr, new Vector2(-150f, -46f), 70f, Color.white, OpenPause);
+            for (var k = -1; k <= 1; k += 2)
+            {
+                var bar = TdUi.Box(pause.transform, "Bar", new Vector2(0.5f, 0.5f), new Vector2(k * 8f, 2f), new Vector2(9f, 28f));
+                bar.gameObject.AddComponent<Image>().color = TdUi.Cream;
+            }
+            _fast = TdUi.Round(_safe, tr, new Vector2(-66f, -46f), 70f, Color.white, () =>
+            {
+                _game.SetFast(!_game.Fast);
+                RedrawFast();
+            });
+            TdUi.Label(_fast.transform, "×2", 26, TdUi.Cream, new Vector2(0f, 2f), new Vector2(70f, 40f), TextAnchor.MiddleCenter, true, TdUi.Ink);
+
+            var br = new Vector2(1f, 0f);
+            _call = TdUi.Green(_safe, "", new Vector2(-150f, 50f), new Vector2(270f, 70f), 24, () =>
+            {
+                _game.CallWave();
+                Close();
+            }, br);
+            _callLabel = _call.transform.Find("Label").GetComponent<Text>();
+            _callLabel.rectTransform.anchoredPosition = new Vector2(-24f, 3f);
+            TdUi.Pic(_call.transform, art != null ? art.coin : null, new Vector2(76f, 2f), new Vector2(30f, 30f));
+            TdUi.Label(_call.transform, "+" + TdRules.CallBonus, 20, Color.white, new Vector2(112f, 2f), new Vector2(50f, 30f), TextAnchor.MiddleCenter, true, TdUi.GreenInk);
+            _callLabel.text = L("#td_call_wave");
+
+            _banner = TdUi.Box(_safe, "ChiefBanner", new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(640f, 120f));
+            var bandImg = TdUi.Pic(_banner, art != null ? art.band : null, Vector2.zero, new Vector2(640f, 100f));
+            bandImg.preserveAspect = false;
+            TdUi.Label(_banner, L("#td_chief_banner"), 40, new Color(1f, 0.94f, 0.78f), new Vector2(0f, 8f), new Vector2(620f, 50f), TextAnchor.MiddleCenter, true, TdUi.RedInk);
+            TdUi.Label(_banner, L("#td_chief_sub"), 20, TdUi.Cream, new Vector2(0f, -58f), new Vector2(620f, 30f), TextAnchor.MiddleCenter, true, TdUi.Ink);
+            _banner.gameObject.SetActive(false);
+
+            _barsRoot = bars;
+            RedrawFast();
+        }
+
+        private RectTransform _barsRoot;
+
+        private void RedrawFast()
+        {
+            var img = _fast.GetComponent<Image>();
+            img.color = _game.Fast ? new Color(0.55f, 1f, 0.45f) : Color.white;
+        }
+
+        private void Update()
+        {
+            if (_game == null) return;
+            _wave.text = string.Format(L("#td_wave"), Mathf.Max(1, _game.Wave));
+            var toChief = TdRules.WavesToChief(Mathf.Max(1, _game.Wave));
+            _chief.text = toChief == 0 ? L("#td_chief_now") : string.Format(L("#td_chief_in"), toChief);
+            _hp.text = $"{_game.HallHp}/{_game.HallMax}";
+            var k = _game.HallMax > 0 ? (float)_game.HallHp / _game.HallMax : 0f;
+            _hpFill.rectTransform.sizeDelta = new Vector2(118f * k, 20f);
+            _hpFill.color = k > 0.4f ? new Color(0.36f, 0.75f, 0.24f) : new Color(0.86f, 0.24f, 0.16f);
+            if (_shownCoins != _game.Coins)
+            {
+                _shownCoins = _game.Coins;
+                _coins.text = TdUi.Number(_game.Coins);
+                foreach (var (b, price) in _priced) Grey(b, _game.Coins < price);
+            }
+            _crystals.text = _game.RunCrystals.ToString();
+            _call.gameObject.SetActive(!_game.Over && _game.NextWaveIn >= 0f);
+            if (_bannerFor > 0f)
+            {
+                _bannerFor -= Time.unscaledDeltaTime;
+                var s = 1f + 0.05f * Mathf.Sin(Time.unscaledTime * 8f);
+                _banner.localScale = Vector3.one * s;
+                if (_bannerFor <= 0f) _banner.gameObject.SetActive(false);
+            }
+            DrawBars();
+        }
+
+        // ------------------------------------------------------------------ the hp bars over the orcs
+
+        private void DrawBars()
+        {
+            var cam = _game.Cam;
+            var used = 0;
+            foreach (var o in _game.Orcs)
+            {
+                if (o.Dead || o.Hp >= o.MaxHp || cam == null) continue;
+                var head = o.Root.position + Vector3.up * (o.Kind == TdOrc.Chief ? 2.6f : 2.0f);
+                if (used == _bars.Count)
+                {
+                    var bar = TdUi.Box(_barsRoot, "Bar", Vector2.zero, Vector2.zero, new Vector2(40f, 7f));
+                    bar.anchorMin = bar.anchorMax = Vector2.zero;
+                    bar.gameObject.AddComponent<Image>().color = TdUi.Ink;
+                    var f = TdUi.Box(bar, "Fill", new Vector2(0f, 0.5f), new Vector2(1f, 0f), new Vector2(38f, 5f));
+                    f.pivot = new Vector2(0f, 0.5f);
+                    var fi = f.gameObject.AddComponent<Image>();
+                    fi.color = new Color(0.86f, 0.24f, 0.16f);
+                    _bars.Add((bar, fi));
+                }
+                var (rt, fill) = _bars[used++];
+                rt.gameObject.SetActive(true);
+                var w = o.Kind == TdOrc.Chief ? 80f : 40f;
+                rt.sizeDelta = new Vector2(w, o.Kind == TdOrc.Chief ? 10f : 7f);
+                rt.anchoredPosition = CanvasPoint(head);
+                fill.rectTransform.sizeDelta = new Vector2((w - 2f) * Mathf.Clamp01(o.Hp / o.MaxHp), rt.sizeDelta.y - 2f);
+            }
+            for (var i = used; i < _bars.Count; i++) _bars[i].bar.gameObject.SetActive(false);
+        }
+
+        // ------------------------------------------------------------------ taps on the board
+
+        public void Tap(Vector2 screen)
+        {
+            if (_game.Over || _game.Paused) return;
+            var cam = _game.Cam;
+            TowerDefenseGame.Slot best = null;
+            var bestD = float.MaxValue;
+            var scale = _safe.GetComponentInParent<Canvas>().scaleFactor;
+            foreach (var s in _game.Slots)
+            {
+                var p = cam.WorldToScreenPoint(s.Position + Vector3.up * 0.6f);
+                var d = Vector2.Distance(screen, p) / scale;
+                if (d < bestD) { bestD = d; best = s; }
+            }
+            if (best == null || bestD > 70f || best == _open)
+            {
+                Close();
+                return;
+            }
+            Open(best);
+        }
+
+        private void Close()
+        {
+            if (_popup != null) Destroy(_popup.gameObject);
+            _popup = null;
+            _open = null;
+            _priced.Clear();
+            _game.ShowRange(null);
+        }
+
+        private Vector2 CanvasPoint(Vector3 world)
+        {
+            var scale = _safe.GetComponentInParent<Canvas>().scaleFactor;
+            var p = _game.Cam.WorldToScreenPoint(world);
+            var corner = _safe.TransformPoint(_safe.rect.min);
+            var origin = RectTransformUtility.WorldToScreenPoint(null, corner);
+            return new Vector2((p.x - origin.x) / scale, (p.y - origin.y) / scale);
+        }
+
+        private void Open(TowerDefenseGame.Slot slot)
+        {
+            Close();
+            _open = slot;
+            var art = TdArt.Instance;
+            var at = CanvasPoint(slot.Position + Vector3.up * 0.6f);
+            _popup = TdUi.Box(_safe, "Popup", Vector2.zero, at, new Vector2(10f, 10f));
+            if (!slot.Built)
+            {
+                // the wheel: archer left, cannon top, mage right, ballista bottom (as on the approved screen)
+                var offsets = new[] { new Vector2(-120f, 0f), new Vector2(0f, 110f), new Vector2(120f, 0f), new Vector2(0f, -110f) };
+                for (var i = 0; i < 4; i++)
+                {
+                    var kind = (TdTower)i;
+                    var price = TdRules.Cost(kind, 1);
+                    var b = TdUi.Round(_popup, new Vector2(0.5f, 0.5f), offsets[i], 92f, new Color(0.96f, 0.9f, 0.76f), () =>
+                    {
+                        if (_game.Build(slot, kind)) Close();
+                    });
+                    TdUi.Pic(b.transform, art != null ? art.Tower(kind) : null, new Vector2(0f, 6f), new Vector2(78f, 78f));
+                    TdUi.Label(b.transform, L("#td_tower_" + TdRules.Id(kind)), 17, TdUi.Cream, new Vector2(0f, 58f), new Vector2(140f, 24f), TextAnchor.MiddleCenter, true, TdUi.Ink);
+                    PriceTag(b.transform, price, new Vector2(0f, -50f), false);
+                    _priced.Add((b, price));
+                    Grey(b, !_game.CanAfford(price));
+                }
+                return;
+            }
+            _game.ShowRange(slot);
+            TdUi.Pill(_popup, new Vector2(0f, 150f), new Vector2(230f, 44f));
+            TdUi.Label(_popup, $"{L("#td_tower_" + TdRules.Id(slot.Kind))} · {string.Format(L("#td_level"), slot.Level)}", 20, TdUi.Cream,
+                new Vector2(0f, 150f), new Vector2(230f, 40f), TextAnchor.MiddleCenter, true, TdUi.Ink);
+            var maxed = slot.Level >= TdRules.MaxLevel;
+            var up = TdUi.Round(_popup, new Vector2(0.5f, 0.5f), new Vector2(-100f, 10f), 88f, new Color(0.96f, 0.9f, 0.76f), () =>
+            {
+                if (_game.Upgrade(slot)) Open(slot);
+            });
+            TdUi.Pic(up.transform, art != null ? art.upgrade : null, new Vector2(0f, 4f), new Vector2(48f, 48f));
+            TdUi.Label(up.transform, L("#td_upgrade"), 17, TdUi.Cream, new Vector2(0f, 58f), new Vector2(140f, 24f), TextAnchor.MiddleCenter, true, TdUi.Ink);
+            if (maxed)
+            {
+                up.interactable = false;
+                TdUi.Pill(up.transform, new Vector2(0f, -50f), new Vector2(90f, 32f));
+                TdUi.Label(up.transform, L("#td_max"), 17, TdUi.Cream, new Vector2(0f, -50f), new Vector2(90f, 28f), TextAnchor.MiddleCenter, true, TdUi.Ink);
+            }
+            else
+            {
+                var price = TdRules.Cost(slot.Kind, slot.Level + 1);
+                PriceTag(up.transform, price, new Vector2(0f, -50f), false);
+                _priced.Add((up, price));
+                Grey(up, !_game.CanAfford(price));
+            }
+            var sell = TdUi.Round(_popup, new Vector2(0.5f, 0.5f), new Vector2(100f, 10f), 88f, new Color(0.96f, 0.9f, 0.76f), () =>
+            {
+                _game.Sell(slot);
+                Close();
+            });
+            TdUi.Pic(sell.transform, art != null ? art.trash : null, new Vector2(0f, 4f), new Vector2(46f, 46f));
+            TdUi.Label(sell.transform, L("#td_sell"), 17, TdUi.Cream, new Vector2(0f, 58f), new Vector2(140f, 24f), TextAnchor.MiddleCenter, true, TdUi.Ink);
+            PriceTag(sell.transform, TdRules.SellPrice(slot.Kind, slot.Level), new Vector2(0f, -50f), true);
+        }
+
+        private void PriceTag(Transform parent, int price, Vector2 at, bool plus)
+        {
+            var art = TdArt.Instance;
+            TdUi.Pill(parent, at, new Vector2(96f, 32f));
+            TdUi.Pic(parent, art != null ? art.coin : null, at + new Vector2(-26f, 0f), new Vector2(24f, 24f));
+            TdUi.Label(parent, (plus ? "+" : "") + price, 18, TdUi.Cream, at + new Vector2(12f, 0f), new Vector2(60f, 28f), TextAnchor.MiddleCenter, true, TdUi.Ink).name = "Price";
+        }
+
+        private static void Grey(Button b, bool grey)
+        {
+            if (b == null) return;
+            b.GetComponent<Image>().color = grey ? new Color(0.62f, 0.58f, 0.5f) : new Color(0.96f, 0.9f, 0.76f);
+            var price = b.transform.Find("Price");
+            if (price != null) price.GetComponent<Text>().color = grey ? new Color(1f, 0.6f, 0.55f) : TdUi.Cream;
+        }
+
+        // ------------------------------------------------------------------ the chief
+
+        private void OnChiefWave(int wave)
+        {
+            _banner.gameObject.SetActive(true);
+            _bannerFor = 2.5f;
+            StartCoroutine(Flash());
+        }
+
+        private System.Collections.IEnumerator Flash()
+        {
+            var red = TdUi.Fill(_safe, "RedFlash").gameObject.AddComponent<Image>();
+            red.raycastTarget = false;
+            red.transform.SetSiblingIndex(1);
+            for (var t = 0f; t < 2f; t += Time.unscaledDeltaTime)
+            {
+                red.color = new Color(0.6f, 0f, 0f, 0.28f * (1f - t / 2f) * (0.6f + 0.4f * Mathf.Sin(t * 12f)));
+                yield return null;
+            }
+            Destroy(red.gameObject);
+        }
+
+        private void OnChiefKilled(Vector3 at) => StartCoroutine(CrystalFly(CanvasPoint(at + Vector3.up * 2f)));
+
+        /// <summary>The crystal pops out of the chief with «+1» and flies to the run's count.</summary>
+        private System.Collections.IEnumerator CrystalFly(Vector2 from)
+        {
+            var art = TdArt.Instance;
+            var gem = TdUi.Pic(_safe, art != null ? art.crystal : null, from, new Vector2(64f, 64f), Vector2.zero);
+            var plus = TdUi.Label(gem.transform, "+" + TdRules.ChiefCrystals, 30, new Color(0.8f, 0.95f, 1f), new Vector2(54f, 4f), new Vector2(60f, 40f), TextAnchor.MiddleCenter, true, new Color(0.08f, 0.16f, 0.35f));
+            for (var t = 0f; t < 0.8f; t += Time.unscaledDeltaTime)
+            {
+                gem.rectTransform.anchoredPosition = from + Vector2.up * (40f * Mathf.Sin(t / 0.8f * Mathf.PI * 0.5f));
+                gem.rectTransform.localScale = Vector3.one * (1f + 0.25f * Mathf.Sin(t * 10f) * (1f - t / 0.8f));
+                yield return null;
+            }
+            Destroy(plus.gameObject);
+            var to = CanvasPointOf(_crystals.rectTransform);
+            var start = gem.rectTransform.anchoredPosition;
+            for (var t = 0f; t < 0.5f; t += Time.unscaledDeltaTime)
+            {
+                gem.rectTransform.anchoredPosition = Vector2.Lerp(start, to, t / 0.5f);
+                gem.rectTransform.localScale = Vector3.one * Mathf.Lerp(1f, 0.5f, t / 0.5f);
+                yield return null;
+            }
+            Destroy(gem.gameObject);
+        }
+
+        private Vector2 CanvasPointOf(RectTransform r)
+        {
+            var scale = _safe.GetComponentInParent<Canvas>().scaleFactor;
+            var p = RectTransformUtility.WorldToScreenPoint(null, r.position);
+            var origin = RectTransformUtility.WorldToScreenPoint(null, _safe.TransformPoint(_safe.rect.min));
+            return new Vector2((p.x - origin.x) / scale, (p.y - origin.y) / scale);
+        }
+
+        // ------------------------------------------------------------------ pause and defeat
+
+        private void OpenPause()
+        {
+            if (_game.Over || _window != null) return;
+            Close();
+            _game.SetPaused(true);
+            var panel = TdUi.Window(_safe, L("#td_pause"), new Vector2(460f, 400f), out _window);
+            var art = TdArt.Instance;
+            TdUi.Label(panel, string.Format(L("#td_wave"), Mathf.Max(1, _game.Wave)), 26, TdUi.Ink, new Vector2(-50f, 90f), new Vector2(240f, 36f), TextAnchor.MiddleCenter, true);
+            TdUi.Pic(panel, art != null ? art.crystal : null, new Vector2(100f, 90f), new Vector2(40f, 40f));
+            TdUi.Label(panel, _game.RunCrystals.ToString(), 26, TdUi.Ink, new Vector2(145f, 90f), new Vector2(60f, 36f), TextAnchor.MiddleCenter, true);
+            TdUi.Green(panel, L("#td_continue"), new Vector2(0f, 10f), new Vector2(320f, 80f), 30, () =>
+            {
+                Destroy(_window);
+                _window = null;
+                _game.SetPaused(false);
+            });
+            TdUi.WoodButton(panel, L("#td_give_up"), new Vector2(0f, -85f), new Vector2(260f, 62f), 24, () =>
+            {
+                Destroy(_window);
+                _window = null;
+                _game.GiveUp();
+            });
+            TdUi.Label(panel, L("#td_give_up_note"), 17, TdUi.Ink, new Vector2(0f, -140f), new Vector2(400f, 26f), TextAnchor.MiddleCenter, false);
+        }
+
+        private void OnDefeated()
+        {
+            Close();
+            if (_window != null) Destroy(_window);
+            StartCoroutine(DefeatLater());
+        }
+
+        private System.Collections.IEnumerator DefeatLater()
+        {
+            yield return new WaitForSecondsRealtime(1.2f);
+            var art = TdArt.Instance;
+            var panel = TdUi.Window(_safe, L("#td_defeat"), new Vector2(560f, 520f), out _window);
+            var waves = Mathf.Max(0, _game.Wave - 1);
+            void Row(float y, string key, string value, Sprite icon)
+            {
+                TdUi.Label(panel, L(key), 24, TdUi.Ink, new Vector2(-60f, y), new Vector2(360f, 34f), TextAnchor.MiddleLeft, true);
+                if (icon != null) TdUi.Pic(panel, icon, new Vector2(170f, y), new Vector2(40f, 40f));
+                TdUi.Label(panel, value, 32, TdUi.Ink, new Vector2(220f, y), new Vector2(80f, 40f), TextAnchor.MiddleRight, true);
+            }
+            Row(160f, "#td_waves_held", waves.ToString(), null);
+            Row(105f, "#td_chiefs_beaten", _game.ChiefsKilled.ToString(), null);
+            Row(50f, "#td_crystals_run", _game.RunCrystals.ToString(), art != null ? art.crystal : null);
+            var record = TdStats.LastWasRecord ? L("#td_new_record") : string.Format(L("#td_record"), TdStats.Record);
+            TdUi.Label(panel, record, 20, TdStats.LastWasRecord ? new Color(0.7f, 0.4f, 0.05f) : TdUi.Ink, new Vector2(0f, 0f), new Vector2(480f, 30f), TextAnchor.MiddleCenter, true);
+            var canDouble = _game.RunCrystals > 0;
+            if (canDouble)
+            {
+                Button dbl = null;
+                dbl = TdUi.Green(panel, string.Format(L("#td_double"), _game.RunCrystals * 2), new Vector2(0f, -80f), new Vector2(400f, 86f), 30, () =>
+                {
+                    dbl.interactable = false;
+                    var shown = RewardedAds.Show("td_double", ok =>
+                    {
+                        if (ok)
+                        {
+                            _game.Double();
+                            _game.BackToMenu();
+                        }
+                        else dbl.interactable = true;
+                    });
+                    if (!shown) dbl.interactable = true;
+                });
+                TdUi.Pic(dbl.transform, art != null ? art.play : null, new Vector2(-160f, 3f), new Vector2(48f, 48f));
+                TdUi.Pic(dbl.transform, art != null ? art.crystal : null, new Vector2(165f, 3f), new Vector2(44f, 44f));
+                dbl.interactable = RewardedAds.IsReady;
+            }
+            TdUi.WoodButton(panel, canDouble ? $"{L("#td_take")} {_game.RunCrystals}" : L("#td_take"), new Vector2(0f, canDouble ? -180f : -100f), new Vector2(300f, 64f), 26, _game.BackToMenu);
+        }
+    }
+
+    /// <summary>The invisible field under the HUD: its taps go to the board.</summary>
+    public class TdFieldTap : MonoBehaviour, IPointerClickHandler
+    {
+        public TdHud Hud;
+        public void OnPointerClick(PointerEventData e)
+        {
+            if (Hud != null) Hud.Tap(e.position);
+        }
+    }
+}

@@ -100,6 +100,8 @@ namespace CityBuilder.EditorTools
             BuildCampaignMapScene();
             // the studio splash «Чернильное перо» -- the build's FIRST scene; it loads MainMenu (SetupProjectSplash)
             BuildSplashScene();
+            // the daily mini-game «Оборона башнями» (SetupProjectTowerDefense; the user, 2026-12-10)
+            BuildTowerDefenseScene();
 
             EditorBuildSettings.scenes = new[]
             {
@@ -108,6 +110,7 @@ namespace CityBuilder.EditorTools
                 new EditorBuildSettingsScene($"{ScenesFolder}/CityBuilder.unity", true),
                 new EditorBuildSettingsScene(CampaignOpeningScenePath, true),
                 new EditorBuildSettingsScene(CampaignMapScenePath, true),
+                new EditorBuildSettingsScene(TowerDefenseScenePath, true),
             };
 
             CleanupTemplateAssets();

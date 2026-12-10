@@ -130,8 +130,8 @@ def cannon(b, z, length, r, gold=False, plates=False):
         b.hcylinder('x', (sx * 1.6, -0.02, z + 0.1), 0.035, 0.035, 'iron', sides=8)
     # the barrel, raised a little toward the front
     bz = z + 0.24
-    b.hcylinder('y', (0, -length * 0.25, bz), length / 2, r, 'stone_dark', sides=10)
-    b.ball(0, length * 0.28, bz - r * 0.9, r * 0.95, r * 1.8, 'stone_dark', sides=10)
+    b.hcylinder('y', (0, -length * 0.25, bz), length / 2, r, 'window', sides=10)
+    b.ball(0, length * 0.28, bz - r * 0.9, r * 0.95, r * 1.8, 'window', sides=10)
     mz = -length * 0.25 - length / 2
     b.hcylinder('y', (0, mz, bz), 0.035, r * 1.32, 'iron' if not gold else 'gold', sides=10)
     for t in ((0.15, 0.5) if not gold else (0.05, 0.3, 0.55)):
@@ -152,7 +152,7 @@ def build_cannon(level):
     cannon(b, z + 0.05, 0.62 + 0.08 * (level - 1), 0.12 + 0.012 * (level - 1), gold=level == 3, plates=level >= 2)
     if level >= 2:
         for bx, by, bz in ((0.3, 0.2, 0), (0.37, 0.12, 0), (0.33, 0.29, 0), (0.33, 0.2, 0.07)):
-            b.ball(bx, by, z + bz, 0.05, 0.1, 'stone_dark', sides=7)
+            b.ball(bx, by, z + bz, 0.05, 0.1, 'window', sides=7)
     if level == 3:
         flag(b, -0.34, 0.26, z, 0.55)
     return b
