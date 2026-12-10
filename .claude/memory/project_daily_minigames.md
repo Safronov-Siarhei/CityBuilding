@@ -11,3 +11,5 @@ Card: Design/features/daily-minigames.md (the decided rules).
 
 **Why:** too few free-crystal sources; daily reason to come back.
 **How to apply:** don't re-ask the card's rules; energy: 1 per run, +1 per hour (max 5 proposed); next = concept screen.
+
+2026-12-10: TD concept screens APPROVED; tower models round 2 (chunky mobile-strategy look, archer/cannon/mage/ballista x3, Tools/blender/td_towers.py) APPROVED. Next: build game 1 when the user says, or discuss games 2-7.

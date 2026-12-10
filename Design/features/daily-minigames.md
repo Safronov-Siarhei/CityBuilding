@@ -31,7 +31,8 @@
 - New towers for it (cannon, mage, ballista; 3 levels each; archer = Tower1 L1-3): `Tools/blender/td_towers.py`
   (TD_KIND), renders `Design/concepts/minigame-td/TD_Towers_levels.png` -- round 1 REJECTED («не нравится»); round 2 in the
   mobile-strategy look the user named (Clash of Clans as a LOOK reference, none of its buildings copied): chunky
-  stone-block bases, oversized weapons, all 4 kinds incl. a new archer -- WAITING for approval.
+  stone-block bases, oversized weapons, all 4 kinds incl. a new archer -- APPROVED by the user 2026-12-10. Open: the cannon barrel renders grey, make it
+  near-black when the models enter the game.
 
 ## The other six (proposed, not decided)
 Tower stacking, woodcutter (dodge branches), sea runner, ore match-3, jousting timing, + spares (shell game, harvest
