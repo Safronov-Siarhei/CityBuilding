@@ -122,3 +122,10 @@ catch, sea battle).
   180 from `Spawn` -- the 180 is now in those rotations too.
 - Mage: one tower keeps at most `td_mage_slow_max_1..3` (3/4/5, the user's numbers) orcs slowed at once
   (`Orc.SlowedBy`); the lightning still damages every orc in the chain, only the slow is capped.
+
+## More boards (the user, 2026-12-10: «больше вариаций карт, чтобы не наскучил режим») -- PROPOSED, waiting
+- `Tools/minigame/td_board_variants.py` -> `Design/concepts/minigame-td/TD_Var_*.png` + `TD_Var_All.png`:
+  1 Спираль (in the game, summer), 2 Серпантин (autumn, 78), 3 Восьмёрка с мостом round two lakes (winter, 71),
+  4 Два портала, two roads in their own halves joining at the hall (desert, 59 per orc, ~118 to guard),
+  5 Река и броды (spring, 77; orcs slower in the fords). Each board its own look (palette) so they differ at a glance.
+- Proposed rotation (not decided): a new board each run in a fixed order, the record kept per board.
