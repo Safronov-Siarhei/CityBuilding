@@ -41,3 +41,11 @@
 ## The other six (proposed, not decided)
 Tower stacking, woodcutter (dodge branches), sea runner, ore match-3, jousting timing, + spares (shell game, harvest
 catch, sea battle).
+
+### TD core revision (the user, 2026-12-10)
+- The road runs from the orc PORTAL to the TOWN HALL; every orc that reaches the hall damages it (the lives become
+  the hall's health).
+- Build places along the road are RUINS the player restores into towers (instead of stone pads).
+- Real FOREST and MOUNTAINS along the edges instead of scattered decorative trees.
+- Open (asked): damage per orc kind; ruin = any tower or a fixed kind; restore cost separate from the tower or one price;
+  can a ruin come back after selling.
