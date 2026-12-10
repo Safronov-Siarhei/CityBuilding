@@ -28,6 +28,10 @@
   next chief, lives/coins/run crystals, pause/x2, «Волну сейчас +15», tower wheel on a pad, crystal drop) and
   `TD_B_Defeat.png` (result, double by ad, take, energy). Board: `Tools/blender/minigame_td_concept.py`, overlay
   `Tools/ui/minigame_td_concept.py`. Concept APPROVED by the user («Утверждаю», 2026-12-10).
+- More concept screens (2026-12-10, waiting for the user): TD_C_MenuEntry (menu button «Игра дня» + energy, red dot
+  when full), TD_D_Start (week strip, rules, record, «Играть» for 1 energy), TD_E_TowerTap (range, upgrade, sell half),
+  TD_F_ChiefWave (red flash, banner, chief hp bar + crystal), TD_G_NoEnergy (timer; «+1 за рекламу» is a QUESTION),
+  TD_H_Pause (continue / give up = defeat).
 - New towers for it (cannon, mage, ballista; 3 levels each; archer = Tower1 L1-3): `Tools/blender/td_towers.py`
   (TD_KIND), renders `Design/concepts/minigame-td/TD_Towers_levels.png` -- round 1 REJECTED («не нравится»); round 2 in the
   mobile-strategy look the user named (Clash of Clans as a LOOK reference, none of its buildings copied): chunky

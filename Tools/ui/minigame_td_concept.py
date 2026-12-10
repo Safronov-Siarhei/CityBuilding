@@ -219,9 +219,191 @@ def defeat():
     return img
 
 
+MENU = R + 'Design/ui/lang/MainMenu_lang_C_under_piggy.png'
+LOCK = UI + 'Glyphs/Hud_Lock.png'
+DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+
+
+def bolt(img, c, h, fill=(255, 214, 60)):
+    k = h / 100
+    pts = [(10, -50), (-24, 6), (-2, 6), (-12, 50), (24, -8), (2, -8), (14, -50)]
+    pts = [(c[0] + x * k, c[1] + y * k) for x, y in pts]
+    d = ImageDraw.Draw(img)
+    d.polygon(pts, fill=fill, outline=INK, width=max(2, round(5 * k)))
+
+
+def energy_pill(img, box, now=4, top=5, timer='52:10', size=34):
+    wood_pill(img, box, (box[3] - box[1]) // 2)
+    cy = (box[1] + box[3]) // 2
+    bolt(img, (box[0] + 44, cy), (box[3] - box[1]) * 0.8)
+    stroked(ImageDraw.Draw(img), (box[0] + 80, cy), f'{now}/{top}' + (f'   +1 через {timer}' if timer else ''), size, anchor='lm')
+
+
+def menu_entry():
+    img = Image.open(MENU).convert('RGBA')
+    d = ImageDraw.Draw(img)
+    # the daily mini-game button: left side under the settings cog
+    box = (36, 210, 336, 520)
+    shadow_box(img, box, 30, 12, 150)
+    card = Image.open(UI + 'DailyBonus/Card_big_today.png').convert('RGBA').resize((box[2] - box[0], box[3] - box[1]), Image.LANCZOS)
+    img.alpha_composite(card, box[:2])
+    put(img, pic(UI + 'Icons/Tower_L3.png', height=150), (186, 345))
+    stroked(d, (186, 246), 'Игра дня', 40)
+    stroked(d, (186, 440), 'Оборона башнями', 26)
+    put(img, pic(CRYSTAL, height=44), (150, 484))
+    stroked(d, (200, 486), '+?', 30)
+    energy_pill(img, (46, 540, 326, 608), timer='', size=34)
+    # a red dot: energy is full
+    d.ellipse((300, 196, 346, 242), fill=(220, 40, 30), outline=(255, 255, 255), width=4)
+    stroked(d, (323, 219), '!', 30)
+    caption(img, ['Вход в главном меню: кнопка «Игра дня» слева, под ней энергия.',
+                  'Красная точка -- энергия полная, пора играть.'])
+    return img
+
+
+def start_window():
+    img = board(0.55, 5)
+    d = ImageDraw.Draw(img)
+    box = (430, 110, 1490, 980)
+    parchment(img, box)
+    put(img, pic(UI + 'Plague/Band.png', width=1000), (960, 132))
+    stroked(d, (960, 120), 'Оборона башнями', 58, fill=(255, 240, 200), stroke=(70, 10, 8))
+    # the week strip: today open, the rest locked with their day
+    for i, day in enumerate(DAYS):
+        x = 560 + i * 133
+        today = i == 0
+        ph = UI + 'DailyBonus/' + ('Card_today.png' if today else 'Card_ahead.png')
+        c = Image.open(ph).convert('RGBA').resize((116, 140), Image.LANCZOS)
+        img.alpha_composite(c, (x - 58, 214))
+        put(img, pic(UI + 'Icons/Tower.png' if today else LOCK, height=80 if today else 52), (x, 290))
+        d.text((x, 376), day, font=font(30), fill=INK, anchor='mm')
+    d.text((960, 420), 'Каждый день недели -- своя мини-игра', font=font(30, True), fill=(120, 80, 40), anchor='mm')
+    rules = [('Не пускай орков в деревню: ставь башни на площадки.', None),
+             ('Каждый вожак (каждая 5-я волна) приносит', CRYSTAL),
+             ('Волны бесконечные. После поражения -- x2 за рекламу.', None)]
+    for i, (t, ic) in enumerate(rules):
+        y = 480 + i * 56
+        d.text((520, y), '•  ' + t, font=font(30, True), fill=INK, anchor='lm')
+        if ic:
+            w = d.textlength('•  ' + t, font=font(30, True))
+            put(img, pic(ic, height=44), (520 + w + 34, y))
+            d.text((520 + w + 62, y), '1', font=font(34), fill=INK, anchor='lm')
+    d.line((520, 660, 1400, 660), fill=PARCH_D, width=3)
+    put(img, pic(UI + 'Glyphs/Hud_Trophy.png', height=56), (560, 712))
+    d.text((600, 712), 'Рекорд: 31 волна', font=font(36), fill=INK, anchor='lm')
+    put(img, pic(CRYSTAL, height=52), (1080, 712))
+    d.text((1116, 712), 'всего: 46', font=font(36), fill=INK, anchor='lm')
+    green_button(img, (620, 780, 1300, 900), '', 50)
+    stroked(d, (900, 836), 'Играть', 54, fill=(255, 255, 255), stroke=(40, 90, 20))
+    bolt(img, (1080, 836), 64)
+    stroked(d, (1130, 838), '1', 50, fill=(255, 255, 255), stroke=(40, 90, 20))
+    round_button(img, (1470, 130), 40, (170, 50, 40))
+    put(img, pic(UI + 'Glyphs/Hud_Cancel.png', height=40), (1470, 130))
+    energy_pill(img, (1380, 26, 1890, 100), size=32)
+    caption(img, ['Окно перед партией: неделя игр, правила, рекорд, «Играть» за 1 энергию.'])
+    return img
+
+
+def upgrade_wheel(img, c, coins=145):
+    d = ImageDraw.Draw(img)
+    ring = Image.new('RGBA', img.size, 0)
+    ImageDraw.Draw(ring).ellipse((c[0] - 300, c[1] - 200, c[0] + 300, c[1] + 200), fill=(255, 255, 255, 40), outline=(255, 255, 255, 190), width=6)
+    img.alpha_composite(ring)
+    # the tower's card above it
+    wood_pill(img, (c[0] - 150, c[1] - 330, c[0] + 150, c[1] - 262), 30)
+    stroked(d, (c[0], c[1] - 296), 'Лучник · ур. 2', 32)
+    for (dx, dy), (icon, title, price, col) in zip(((-150, 20), (150, 20)),
+            ((UI + 'Glyphs/Upgrade.png', 'Улучшить', '-110', (238, 222, 184)), (UI + 'Glyphs/Hud_Trash.png', 'Продать', '+40', (238, 222, 184)))):
+        p = (c[0] + dx, c[1] + dy)
+        round_button(img, p, 70, col)
+        put(img, pic(icon, height=74), (p[0], p[1] - 6))
+        stroked(d, (p[0], p[1] - 92), title, 28)
+        wood_pill(img, (p[0] - 64, p[1] + 44, p[0] + 64, p[1] + 90), 22)
+        put(img, pic(COIN, height=30), (p[0] - 34, p[1] + 67))
+        stroked(d, (p[0] + 14, p[1] + 68), price, 30)
+
+
+def tower_tap():
+    pads = json.load(open(SRC + 'pads.json'))
+    img = board()
+    hud(img, wave=9, coins=180, to_chief=1)
+    upgrade_wheel(img, pads['pads'][4])
+    caption(img, ['Тап по построенной башне: круг дальности, «Улучшить» (до 3 уровня) и',
+                  '«Продать» (вернёт половину потраченного).'])
+    return img
+
+
+def chief_wave():
+    img = board()
+    hud(img, wave=10, coins=210, to_chief=0)
+    d = ImageDraw.Draw(img)
+    tint = Image.new('RGBA', img.size, (120, 0, 0, 60))
+    img.alpha_composite(tint)
+    put(img, pic(UI + 'Plague/Band.png', width=980), (960, 230))
+    stroked(d, (960, 218), 'Идёт вожак!', 64, fill=(255, 240, 200), stroke=(70, 10, 8))
+    d.text((960, 300), 'Победи его -- получишь кристалл', font=font(34, True), fill=CREAM, anchor='mm',
+           stroke_width=3, stroke_fill=INK)
+    # the chief at the portal: a crown marker and a big hp bar
+    at = (360, 330)
+    glow = Image.new('RGBA', img.size, 0)
+    ImageDraw.Draw(glow).ellipse((at[0] - 90, at[1] - 60, at[0] + 90, at[1] + 80), outline=(255, 200, 60, 230), width=8)
+    img.alpha_composite(glow)
+    d.rounded_rectangle((at[0] - 90, at[1] - 110, at[0] + 90, at[1] - 88), 8, fill=INK)
+    d.rounded_rectangle((at[0] - 86, at[1] - 106, at[0] + 86, at[1] - 92), 6, fill=(220, 40, 30))
+    put(img, pic(CRYSTAL, height=50), (at[0], at[1] - 140))
+    caption(img, ['Волна вожака: красный экран на 2 с, баннер, у вожака полоска жизней и кристалл над головой.'])
+    return img
+
+
+def no_energy():
+    img = Image.open(MENU).convert('RGBA')
+    img.alpha_composite(Image.new('RGBA', img.size, (12, 8, 4, 150)))
+    d = ImageDraw.Draw(img)
+    box = (620, 250, 1300, 830)
+    parchment(img, box)
+    put(img, pic(UI + 'Plague/Band.png', width=760), (960, 272))
+    stroked(d, (960, 260), 'Нет энергии', 56, fill=(255, 240, 200), stroke=(70, 10, 8))
+    bolt(img, (960, 450), 160, fill=(200, 190, 170))
+    stroked(d, (960, 450), '0/5', 46)
+    d.text((960, 580), 'Следующая энергия через', font=font(34, True), fill=INK, anchor='mm')
+    d.text((960, 630), '42:10', font=font(56), fill=INK, anchor='mm')
+    green_button(img, (690, 690, 1230, 790), '', 44)
+    put(img, pic(UI + 'Shop/Play.png', height=54), (760, 736))
+    stroked(d, (960, 738), '+1 за рекламу', 42, fill=(255, 255, 255), stroke=(40, 90, 20))
+    bolt(img, (1150, 738), 56)
+    round_button(img, (1290, 262), 40, (170, 50, 40))
+    put(img, pic(UI + 'Glyphs/Hud_Cancel.png', height=40), (1290, 262))
+    caption(img, ['Нет энергии: таймер до следующей. Кнопка «+1 за рекламу» -- ВОПРОС:',
+                  'давать ли энергию за рекламу (пока не решено).'])
+    return img
+
+
+def pause():
+    img = board(0.5, 4)
+    hud(img)
+    d = ImageDraw.Draw(img)
+    box = (700, 230, 1220, 830)
+    parchment(img, box)
+    put(img, pic(UI + 'Plague/Band.png', width=600), (960, 252))
+    stroked(d, (960, 240), 'Пауза', 56, fill=(255, 240, 200), stroke=(70, 10, 8))
+    d.text((960, 380), 'Волна 7 · кристаллов: 2', font=font(34, True), fill=INK, anchor='mm')
+    green_button(img, (760, 450, 1160, 550), 'Продолжить', 44)
+    wood_button(img, (780, 580, 1140, 660), 'Сдаться', 36)
+    d.text((960, 720), 'Сдаться -- забрать кристаллы', font=font(28, True), fill=(120, 80, 40), anchor='mm')
+    d.text((960, 760), 'и закончить партию', font=font(28, True), fill=(120, 80, 40), anchor='mm')
+    caption(img, ['Пауза: продолжить или сдаться (как поражение: итог, удвоение за рекламу).'])
+    return img
+
+
 def main():
     play().convert('RGB').save(OUT + 'TD_A_Play.png')
     defeat().convert('RGB').save(OUT + 'TD_B_Defeat.png')
+    menu_entry().convert('RGB').save(OUT + 'TD_C_MenuEntry.png')
+    start_window().convert('RGB').save(OUT + 'TD_D_Start.png')
+    tower_tap().convert('RGB').save(OUT + 'TD_E_TowerTap.png')
+    chief_wave().convert('RGB').save(OUT + 'TD_F_ChiefWave.png')
+    no_energy().convert('RGB').save(OUT + 'TD_G_NoEnergy.png')
+    pause().convert('RGB').save(OUT + 'TD_H_Pause.png')
     print('written to', OUT)
 
 
