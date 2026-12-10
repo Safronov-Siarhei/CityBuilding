@@ -91,3 +91,18 @@ catch, sea battle).
 - Balance not tuned: a greedy probe bot (builds one tower, upgrades it) fell at wave 5 before the first chief.
   Needs the user's playtest.
 - Mountains still look flat/grey; orc facing along the road not checked by eye.
+
+## Board v3: the spiral (the user picked scheme Б, 2026-12-10)
+- Asked: «карта слишком маленькая, путь орков длиннее как минимум в 1,5 раза». Schemes А серпантин / Б спираль /
+  В длинная долина drawn by `Tools/minigame/td_board_schemes.py` (`Design/concepts/minigame-td/TD_Map_*.png`); the user
+  chose **Б**: portal in the top-left corner, the road winds almost twice round the Town Hall in the middle,
+  **114 cells (x2.4 of the old 47)**, 13 ruins auto-placed beside the road (`td_board.py` `auto_ruins`, kept 3.4 off
+  the hall). Not re-rendered in Blender (the board is built at run time from TdBoard.json).
+- Fixed with it (the user's notes): orcs came out of a stray straight piece of road -- `MiniJson` started one
+  character early, so the first row of every list (road, ruins, trees...) lost its first number and read 0;
+  the cannon's and the ballista's tops turn to their target now (`TdCannonTop-lvlN` / `TdBallistaTop-lvlN`, split
+  in `td_towers.py` with `part='base'|'top'`; the weapon's forward is measured by setup, `towerTopYaw`); the Town
+  Hall's own grass square is cut off its mesh by setup (`MiniGame/TdHall.prefab` + `TdHallMesh0.asset`).
+- Trap: meshes are not readable in the game (Read/Write off) -- any vertex work goes in setup.
+- Open: with a road 2.4x longer an orc walks ~70 s to the hall at td_raider_speed 1.6; waves overlap -- tune
+  with the user's playtest.

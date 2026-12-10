@@ -140,21 +140,24 @@ def cannon(b, z, length, r, gold=False, plates=False):
         b.box(-r * 0.7, r * 0.7, -0.05, 0.15, bz + r * 0.7, bz + r * 1.05, 'stone_mid', bevel=0.01)
 
 
-def build_cannon(level):
+def build_cannon(level, part='all'):
+    """part: 'all' (renders), 'base' (the drum and deck) or 'top' (the turntable and the gun, which turns in the game)."""
     b = Builder()
+    t = b if part != 'base' else Builder()
+    base = b if part != 'top' else Builder()
     top = 0.44 + 0.1 * (level - 1)
-    stone_drum(b, 0.46, 0, top, 2 + (level > 1))
-    deck_round(b, 0.47, top)
+    stone_drum(base, 0.46, 0, top, 2 + (level > 1))
+    deck_round(base, 0.47, top)
     z = top + 0.1
     if level == 3:
-        b.ring(0, 0, top + 0.07, top + 0.1, 0.46, 0.5, ['gold'], sides=12)
-    b.cylinder(0, 0, z, z + 0.05, 0.24, 'stone_mid', sides=10, bevel=0.01)
-    cannon(b, z + 0.05, 0.62 + 0.08 * (level - 1), 0.12 + 0.012 * (level - 1), gold=level == 3, plates=level >= 2)
+        base.ring(0, 0, top + 0.07, top + 0.1, 0.46, 0.5, ['gold'], sides=12)
+    t.cylinder(0, 0, z, z + 0.05, 0.24, 'stone_mid', sides=10, bevel=0.01)
+    cannon(t, z + 0.05, 0.62 + 0.08 * (level - 1), 0.12 + 0.012 * (level - 1), gold=level == 3, plates=level >= 2)
     if level >= 2:
         for bx, by, bz in ((0.3, 0.2, 0), (0.37, 0.12, 0), (0.33, 0.29, 0), (0.33, 0.2, 0.07)):
-            b.ball(bx, by, z + bz, 0.05, 0.1, 'window', sides=7)
+            base.ball(bx, by, z + bz, 0.05, 0.1, 'window', sides=7)
     if level == 3:
-        flag(b, -0.34, 0.26, z, 0.55)
+        flag(base, -0.34, 0.26, z, 0.55)
     return b
 
 
@@ -230,22 +233,25 @@ def crossbow(b, z, scale, double=False, gold=False):
     b.zbox(0, -0.72 * s, bz - 0.025, bz + 0.025, 0.012, 0.06 * s, 0, trim)
 
 
-def build_ballista(level):
+def build_ballista(level, part='all'):
+    """part: 'all' (renders), 'base' (the stone block and deck) or 'top' (the crossbow, which turns in the game)."""
     b = Builder()
+    t = b if part != 'base' else Builder()
+    base = b if part != 'top' else Builder()
     top = 0.5 + 0.14 * (level - 1)
-    stone_square(b, 0.44, 0, top, 2 + (level > 1))
-    b.box(-0.46, 0.46, -0.46, 0.46, top, top + 0.07, 'wood_dark', bevel=0.015)
+    stone_square(base, 0.44, 0, top, 2 + (level > 1))
+    base.box(-0.46, 0.46, -0.46, 0.46, top, top + 0.07, 'wood_dark', bevel=0.015)
     for i in range(-3, 4):
-        b.box(-0.44, 0.44, i * 0.12 - 0.054, i * 0.12 + 0.054, top + 0.07, top + 0.1, 'wood_mid', bevel=0.008)
+        base.box(-0.44, 0.44, i * 0.12 - 0.054, i * 0.12 + 0.054, top + 0.07, top + 0.1, 'wood_mid', bevel=0.008)
     if level >= 2:
         for px in (-0.42, 0.42):
             for py in (-0.42, 0.42):
-                b.box(px - 0.06, px + 0.06, py - 0.06, py + 0.06, top + 0.1, top + 0.24, 'stone_light', bevel=0.02)
+                base.box(px - 0.06, px + 0.06, py - 0.06, py + 0.06, top + 0.1, top + 0.24, 'stone_light', bevel=0.02)
                 if level == 3:
-                    b.box(px - 0.065, px + 0.065, py - 0.065, py + 0.065, top + 0.24, top + 0.27, 'gold')
-    crossbow(b, top + 0.1, 1.0 + 0.1 * (level - 1), double=level == 3, gold=level == 3)
+                    base.box(px - 0.065, px + 0.065, py - 0.065, py + 0.065, top + 0.24, top + 0.27, 'gold')
+    crossbow(t, top + 0.1, 1.0 + 0.1 * (level - 1), double=level == 3, gold=level == 3)
     if level == 3:
-        flag(b, 0.4, 0.4, top + 0.27, 0.5, 'banner_blue')
+        flag(base, 0.4, 0.4, top + 0.27, 0.5, 'banner_blue')
     return b
 
 

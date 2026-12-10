@@ -27,6 +27,70 @@ namespace CityBuilder.EditorTools
             return model;
         }
 
+        /// <summary>Which way a top's weapon points in its model: towards its farthest vertex (the muzzle, the bolt's tip).</summary>
+        private static float ForwardYaw(GameObject model)
+        {
+            var best = Vector3.zero;
+            foreach (var f in model.GetComponentsInChildren<MeshFilter>())
+            {
+                if (f.sharedMesh == null) continue;
+                var m = model.transform.worldToLocalMatrix * f.transform.localToWorldMatrix;
+                foreach (var v in f.sharedMesh.vertices)
+                {
+                    var p = m.MultiplyPoint3x4(v);
+                    p.y = 0f;
+                    if (p.sqrMagnitude > best.sqrMagnitude) best = p;
+                }
+            }
+            return best.sqrMagnitude > 1e-6f ? Mathf.Atan2(best.x, best.z) * Mathf.Rad2Deg : 0f;
+        }
+
+        /// <summary>
+        /// The Town Hall's model stands on its own square of grass (castle1.py's plot box, 0.02 high on a 4.6 square), which
+        /// drew a green square on the board (the user, 2026-12-10): a prefab of the model whose meshes lose the triangles
+        /// lying wholly in the bottom 0.03 of a model 4.6 wide. Done here: meshes are not readable in the game.
+        /// </summary>
+        private static GameObject HallWithoutLawn(GameObject model)
+        {
+            if (model == null) return null;
+            const string folder = "Assets/_Project/MiniGame";
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(model);
+            PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            var n = 0;
+            foreach (var f in go.GetComponentsInChildren<MeshFilter>())
+            {
+                var src = f.sharedMesh;
+                if (src == null) continue;
+                var b = src.bounds;
+                var floor = b.min.y + 0.03f * Mathf.Max(b.size.x, b.size.z) / 4.6f;
+                var v = src.vertices;
+                var mesh = Object.Instantiate(src);
+                mesh.name = src.name + "_NoLawn";
+                for (var s = 0; s < src.subMeshCount; s++)
+                {
+                    var tris = src.GetTriangles(s);
+                    var kept = new System.Collections.Generic.List<int>(tris.Length);
+                    for (var i = 0; i < tris.Length; i += 3)
+                    {
+                        if (v[tris[i]].y <= floor && v[tris[i + 1]].y <= floor && v[tris[i + 2]].y <= floor) continue;
+                        kept.Add(tris[i]);
+                        kept.Add(tris[i + 1]);
+                        kept.Add(tris[i + 2]);
+                    }
+                    mesh.SetTriangles(kept, s);
+                }
+                var meshPath = $"{folder}/TdHallMesh{n++}.asset";
+                DeleteIfExists(meshPath);
+                AssetDatabase.CreateAsset(mesh, meshPath);
+                f.sharedMesh = mesh;
+            }
+            var path = $"{folder}/TdHall.prefab";
+            DeleteIfExists(path);
+            var prefab = PrefabUtility.SaveAsPrefabAsset(go, path);
+            Object.DestroyImmediate(go);
+            return prefab;
+        }
+
         private static Sprite MiniSprite(string path)
         {
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
@@ -129,12 +193,24 @@ namespace CityBuilder.EditorTools
             for (var k = 0; k < 4; k++)
                 for (var l = 1; l <= 3; l++) towers[k * 3 + l - 1] = $"{MiniGameModels}/Td{kinds[k]}-lvl{l}.fbx";
             Models("towerModels", towers);
+            // the cannon's and the ballista's turning tops (td_export.py), the other kinds have none
+            var tops = so.FindProperty("towerTops");
+            tops.arraySize = 12;
+            var topYaw = so.FindProperty("towerTopYaw");
+            topYaw.arraySize = 12;
+            for (var k = 0; k < 4; k++)
+                for (var l = 1; l <= 3; l++)
+                {
+                    var top = k == 1 || k == 3 ? MiniModel($"{MiniGameModels}/Td{kinds[k]}Top-lvl{l}.fbx") : null;
+                    tops.GetArrayElementAtIndex(k * 3 + l - 1).objectReferenceValue = top;
+                    topYaw.GetArrayElementAtIndex(k * 3 + l - 1).floatValue = top != null ? ForwardYaw(top) : 0f;
+                }
             Models("mountainModels", new[] { $"{MiniGameModels}/TdMountain-1.fbx", $"{MiniGameModels}/TdMountain-2.fbx", $"{MiniGameModels}/TdMountain-3.fbx" });
             so.FindProperty("firModel").objectReferenceValue = MiniModel($"{MiniGameModels}/TdFir.fbx");
             so.FindProperty("leafyModel").objectReferenceValue = MiniModel($"{MiniGameModels}/TdLeafy.fbx");
             so.FindProperty("bushModel").objectReferenceValue = MiniModel($"{MiniGameModels}/TdBush.fbx");
             so.FindProperty("portalModel").objectReferenceValue = MiniModel("Assets/_Project/Models/Orcs/OrcPortal1-lvl1.fbx");
-            so.FindProperty("hallModel").objectReferenceValue = MiniModel("Assets/_Project/Models/Buildings/Castle1-lvl1.fbx");
+            so.FindProperty("hallModel").objectReferenceValue = HallWithoutLawn(MiniModel("Assets/_Project/Models/Buildings/Castle1-lvl1.fbx"));
             Models("orcModels", new[]
             {
                 "Assets/_Project/Models/Orcs/OrcGrunt.fbx", "Assets/_Project/Models/Orcs/OrcThrower.fbx",

@@ -11,13 +11,15 @@ import math
 import os
 import random
 
-CTRL = [(-13.5, 4.0), (-11, 4.0), (-7.5, 4.6), (-5.2, 1.0), (-6.4, -3.4), (-2.4, -5.0), (1.4, -2.2), (0.4, 2.6),
-        (4.2, 5.0), (8.0, 2.4), (7.6, -2.2), (9.8, -3.6), (10.8, -3.6)]
-RUINS = [(-8.8, 7.0), (-2.6, 2.0), (-9.0, -1.2), (-4.0, -7.6), (4.0, 1.4), (-2.0, -1.6), (3.6, 7.6), (11.0, 2.2),
-         (4.8, -2.6), (10.0, -7.2)]
+# scheme B «Спираль к ратуше» (the user picked it 2026-12-10, Design/concepts/minigame-td/TD_Map_B_Spiral.png): the
+# road comes in at the top-left corner and winds almost twice round the Town Hall in the middle (114 cells, x2.4)
+CTRL = [(-14.0, 8.0), (-8, 8.4), (0, 8.6), (8, 8.0), (12.0, 4.5), (12.0, -2.5), (9, -7.0), (2, -7.6), (-6, -7.4),
+        (-11.6, -4.5), (-11.8, 1.5), (-8.5, 4.4), (-2, 4.6), (4.6, 4.0), (7.4, 0.6), (6.0, -3.0), (1.5, -3.8),
+        (-3.5, -3.2), (-6.0, -0.6), (-4.2, 0.6), (-2.2, 0.2)]
+RUIN_COUNT = 13
 HALF = 0.9
-PORTAL = (-14.2, 4.0)
-HALL = (12.6, -3.6)
+PORTAL = (-14.8, 8.0)
+HALL = (0.6, 0.0)
 
 
 def spline(pts, steps=24):
@@ -46,14 +48,35 @@ def road_dist(x, y):
     return min(dist((x, y), p) for p in ROAD)
 
 
-for i, (x, y) in enumerate(RUINS):
-    for _ in range(40):
-        if road_dist(x, y) >= 2.1:
+def auto_ruins(count, gap=2.2):
+    """Ruins beside the road, spread along it; the ones in reach of two stretches of road first."""
+    total = sum(dist(ROAD[i - 1], ROAD[i]) for i in range(1, len(ROAD)))
+    cand, acc, side = [], 0.0, 1
+    for i in range(1, len(ROAD)):
+        acc += dist(ROAD[i - 1], ROAD[i])
+        if acc < total / (count * 6):
+            continue
+        acc = 0.0
+        (x0, y0), (x1, y1) = ROAD[i - 1], ROAD[i]
+        d = dist((x0, y0), (x1, y1)) or 1
+        nx, ny = -(y1 - y0) / d, (x1 - x0) / d
+        for s in (side, -side):
+            x, y = x1 + nx * gap * s, y1 + ny * gap * s
+            if road_dist(x, y) < 2.05 or not (-12.3 < x < 12.3 and -8.4 < y < 9.2) or dist((x, y), HALL) < 3.4:
+                continue
+            cand.append((sum(1 for p in ROAD[::6] if dist((x, y), p) < 3.6), x, y))
+        side = -side
+    cand.sort(key=lambda c: -c[0])
+    out = []
+    for _, x, y in cand:
+        if all(dist((x, y), r) > 3.0 for r in out):
+            out.append((x, y))
+        if len(out) == count:
             break
-        p = min(ROAD, key=lambda r: dist((x, y), r))
-        d = dist((x, y), p) or 1.0
-        x, y = p[0] + (x - p[0]) / d * 2.15, p[1] + (y - p[1]) / d * 2.15
-    RUINS[i] = (x, y)
+    return out
+
+
+RUINS = auto_ruins(RUIN_COUNT)
 
 
 def in_field(x, y):
@@ -70,7 +93,7 @@ for _ in range(20000):
     x, y = random.uniform(-24, 24), random.uniform(-14, 14)
     if in_field(x, y):
         continue
-    if x < -12 and abs(y - 4.0) < 2.6 or x > 10 and abs(y + 3.6) < 4.2:
+    if x < -12 and abs(y - PORTAL[1]) < 2.6:
         continue
     if any(dist((x, y), (t[1], t[2])) < 1.05 for t in trees):
         continue

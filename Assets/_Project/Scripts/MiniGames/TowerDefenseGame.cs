@@ -22,6 +22,10 @@ namespace CityBuilder.MiniGames
         [SerializeField] private GameObject firModel, leafyModel, bushModel;
         [SerializeField] private GameObject[] mountainModels = new GameObject[3];
         [SerializeField] private GameObject portalModel, hallModel;
+        /// <summary>The turning tops of the cannon and the ballista (kind*3+level-1, the rest empty).</summary>
+        [SerializeField] private GameObject[] towerTops;
+        /// <summary>Which way each top's weapon points in its model, degrees (measured by setup: meshes are not readable here).</summary>
+        [SerializeField] private float[] towerTopYaw;
         [Tooltip("Raider, thrower, brute, chief -- the order of TdOrc.")]
         [SerializeField] private GameObject[] orcModels = new GameObject[4];
         [SerializeField] private Material groundMaterial, roadMaterial, roadEdgeMaterial, rangeMaterial;
@@ -58,6 +62,9 @@ namespace CityBuilder.MiniGames
             public int Id;
             public Vector3 Position;
             public GameObject Ruin, Tower;
+            /// <summary>The cannon's / ballista's top, turned to its target; its own forward is <see cref="TopYaw"/> off the model's.</summary>
+            public Transform Top;
+            public float TopYaw;
             public bool Built;
             public TdTower Kind;
             public int Level;
@@ -148,7 +155,7 @@ namespace CityBuilder.MiniGames
                 var at = text.IndexOf($"\"{key}\":[[", StringComparison.Ordinal);
                 if (at >= 0)
                 {
-                    var i = at + key.Length + 4;
+                    var i = at + key.Length + 5;  // past `"key":[[`
                     var end = text.IndexOf("]]", i, StringComparison.Ordinal);
                     foreach (var row in text.Substring(i, end - i).Split(new[] { "],[" }, StringSplitOptions.None))
                     {
@@ -376,8 +383,20 @@ namespace CityBuilder.MiniGames
         private void Swap(Slot slot)
         {
             if (slot.Tower != null) Destroy(slot.Tower);
-            var model = towerModels[(int)slot.Kind * TdRules.MaxLevel + slot.Level - 1];
+            var index = (int)slot.Kind * TdRules.MaxLevel + slot.Level - 1;
+            var model = towerModels[index];
+            var yaw = slot.Top != null ? slot.Top.eulerAngles.y : 0f;
             slot.Tower = Place(model, slot.Position, 0f, _board.tower_scale, $"Tower{slot.Id}");
+            slot.Top = null;
+            var topModel = towerTops != null && index < towerTops.Length ? towerTops[index] : null;
+            if (slot.Tower != null && topModel != null)
+            {
+                var top = Instantiate(topModel, slot.Tower.transform, false);
+                top.name = "Top";
+                slot.Top = top.transform;
+                slot.TopYaw = towerTopYaw != null && index < towerTopYaw.Length ? towerTopYaw[index] : 0f;
+                slot.Top.rotation = Quaternion.Euler(0f, yaw, 0f);
+            }
             if (slot.Tower != null) StartCoroutine(Pop(slot.Tower.transform));
         }
 
@@ -575,7 +594,7 @@ namespace CityBuilder.MiniGames
             {
                 if (!s.Built) continue;
                 s.Cooldown -= dt;
-                if (s.Cooldown > 0f) continue;
+                if (s.Cooldown > 0f && s.Top == null) continue;
                 var range = TdRules.Range(s.Kind, s.Level);
                 Orc best = null;
                 foreach (var o in _orcs)
@@ -588,6 +607,14 @@ namespace CityBuilder.MiniGames
                     if (best == null || o.Distance > best.Distance) best = o;
                 }
                 if (best == null) continue;
+                if (s.Top != null)
+                {
+                    // the gun turns to its target first (all round: the user, 2026-12-10)
+                    var to = best.Root.position - s.Position;
+                    var want = Quaternion.Euler(0f, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg - s.TopYaw, 0f);
+                    s.Top.rotation = Quaternion.RotateTowards(s.Top.rotation, want, 360f * dt);
+                    if (s.Cooldown > 0f) continue;
+                }
                 s.Cooldown = TdRules.Reload(s.Kind, s.Level);
                 Fire(s, best);
             }

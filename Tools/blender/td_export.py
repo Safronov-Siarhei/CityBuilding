@@ -24,9 +24,17 @@ detail.build_material_nodes(mat, img, detail.ensure_atlas(os.path.join(folder, d
 sc = bpy.context.scene
 
 jobs = [(f'TdRuin-{n}', lambda n=n: T.build_ruin(n)) for n in (1, 2, 3)]
-for kind, build in (('Archer', T.build_archer), ('Cannon', T.build_cannon), ('Mage', T.build_mage), ('Ballista', T.build_ballista)):
+for kind, build in (('Archer', T.build_archer), ('Mage', T.build_mage)):
     for n in (1, 2, 3):
         jobs.append((f'Td{kind}-lvl{n}', lambda build=build, n=n: build(n)))
+# the cannon and the ballista come in two parts: the base, and the top that turns to its target in the game
+for kind, build in (('Cannon', T.build_cannon), ('Ballista', T.build_ballista)):
+    for n in (1, 2, 3):
+        jobs.append((f'Td{kind}-lvl{n}', lambda build=build, n=n: build(n, 'base')))
+        jobs.append((f'Td{kind}Top-lvl{n}', lambda build=build, n=n: build(n, 'top')))
+
+
+
 from kit import Builder  # noqa: E402
 
 
