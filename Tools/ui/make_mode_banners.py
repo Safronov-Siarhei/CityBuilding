@@ -45,6 +45,8 @@ MODES = {
     # the two modes still to come (the user, 2026-11-16, modes screen v2): locked «Скоро», a gold lock on the medallion
     "Online": ((206, 128, 38, 255), (126, 70, 18, 255), GOLD_HI, (WOOD, WOOD_DARK, WOOD_HI), (GOLD, GOLD_HI), False),
     "Workshop": ((122, 74, 168, 255), (68, 38, 102, 255), GOLD_HI, (WOOD, WOOD_DARK, WOOD_HI), (GOLD, GOLD_HI), False),
+    # the mini-games (the user, 2026-12-10: a mode of its own; emblem А, the dice): rose cloth
+    "MiniGames": ((176, 52, 96, 255), (98, 24, 52, 255), GOLD_HI, (WOOD, WOOD_DARK, WOOD_HI), (GOLD, GOLD_HI), False),
 }
 LOCKED = {"Online", "Workshop"}
 
@@ -561,6 +563,28 @@ def workshop(d, cx, cy, ink):
     d.polygon([p(x, y) for x, y in [at(Ln - 6, -24), at(Ln - 2, -24), at(Ln - 2, 6), at(Ln - 6, 6)]], fill=STEEL_HI)
 
 
+def dice(d, cx, cy, ink):
+    """«Мини-игры» (variant А, the user 2026-12-10): two dice, one tilted behind the other."""
+    ivory, red = (250, 242, 222, 255), (196, 52, 44, 255)
+
+    def die(x, y, s, angle, pips):
+        c, s_ = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+
+        def rp(dx, dy):
+            return (x + dx * c - dy * s_, y + dx * s_ + dy * c)
+        sq = [rp(-s, -s), rp(s, -s), rp(s, s), rp(-s, s)]
+        d.polygon([p(a + 4, b + 6) for a, b in sq], fill=SHADOW)
+        d.polygon([p(*q) for q in sq], fill=ink)
+        inner = [rp(-s + 5, -s + 5), rp(s - 5, -s + 5), rp(s - 5, s - 5), rp(-s + 5, s - 5)]
+        d.polygon([p(*q) for q in inner], fill=ivory)
+        for px, py in pips:
+            qx, qy = rp(px * s * 0.5, py * s * 0.5)
+            r = s * 0.17
+            d.ellipse([p(qx - r, qy - r), p(qx + r, qy + r)], fill=red if len(pips) == 1 else ink)
+    die(cx - 22, cy - 14, 30, -16, [(-1, -1), (0, 0), (1, 1)])
+    die(cx + 24, cy + 18, 30, 12, [(-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1)])
+
+
 def gold_lock(d, cx, cy):
     """The «Скоро» lock on a mode's medallion: a gold disc with a wood-ink padlock."""
     d.ellipse([p(cx - 34, cy - 34 + 4), p(cx + 34, cy + 34 + 4)], fill=SHADOW)
@@ -660,6 +684,8 @@ def banner(name, spec):
         workshop(d, cx, cy + 2, WOOD_DARK)
     elif name == "Online":
         online(d, cx, cy + 2, WOOD_DARK)
+    elif name == "MiniGames":
+        dice(d, cx, cy + 2, WOOD_DARK)
     else:
         shield_crest(d, cx, cy + 2, WOOD_DARK)
     if name in LOCKED:

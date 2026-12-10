@@ -20,3 +20,4 @@ Card: Design/features/daily-minigames.md (the decided rules).
 2026-12-10 round 3 (code only, setup not run on the user's request): orc facing really fixed (Walk overwrote it), mage slow cap 3/4/5 per tower.
 2026-12-10: FIVE boards built (spiral/serpentine/eight+lakes/two portals desert/river+fords), random each run, own season each; setup green, not seen by the user.
 2026-12-10: land = terrain palette colour zones, sunk lakes/river with MoatWater living water (sandbox look); not seen by the user.
+2026-12-10: «Мини-игры» is a MODE: 7th banner (dice) after Нашествие, «Играть» goes straight to loading + game (user's rule: no windows between); main-screen card kept. Not seen.

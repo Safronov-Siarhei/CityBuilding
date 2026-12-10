@@ -97,7 +97,7 @@ Glass only; Classic menu inks in `HudSkinApplier.MenuInk` (dark on parchment pla
     (parchment plan of a house rolled top+bottom, brass compasses, oak-and-leather hammer) -- concepts
     `Design/ui/ModeEmblems_Concepts.png` (round 1) / `ModeEmblems_Round2.png` (chosen), drawn by
     `Tools/ui/mode_emblem_concepts.py`, final code in make_mode_banners.py `online()` / `workshop()`. ORDER (the user 2026-11-16): Обучение, Песочница, Кампания, Нашествие,
-    Онлайн, Мастерская. CENTRED ON ENTRY (the user): Обучение the first time, afterwards the LAST PLAYED mode.
+    Онлайн, Мастерская; since 2026-12-10 «Мини-игры» (MiniGames = 6, dice) after Нашествие (card daily-minigames). CENTRED ON ENTRY (the user): Обучение the first time, afterwards the LAST PLAYED mode.
     Open: the piggy button top right nearly touches the right outer banner.
 - (before 2026-11-10) modes: back TL, settings TR, Discord BL, YouTube BR; «Песочница» / «Нашествие» pills, a round «!»
   under each → info dialog (`#mode_info_*`).

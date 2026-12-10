@@ -41,6 +41,7 @@ namespace CityBuilder.MiniGames
             var b = root.gameObject.AddComponent<Button>();
             var menu = root.gameObject.AddComponent<DailyGameMenu>();
             menu._screen = screen;
+            _live = menu;
             b.onClick.AddListener(() =>
             {
                 MainMenuController.LogTap("daily_game");
@@ -114,6 +115,18 @@ namespace CityBuilder.MiniGames
             TdUi.Pill(panel, new Vector2(0f, -205f), new Vector2(380f, 48f));
             TdUi.Pic(panel, art != null ? art.bolt : null, new Vector2(-160f, -205f), new Vector2(36f, 36f));
             _windowEnergy = TdUi.Label(panel, "", 21, TdUi.Cream, new Vector2(15f, -205f), new Vector2(330f, 40f), TextAnchor.MiddleCenter, true, TdUi.Ink);
+        }
+
+        private static DailyGameMenu _live;
+
+        /// <summary>
+        /// The modes screen's «Мини-игры» banner, «Играть» (the user, 2026-12-10: straight to the loading screen and the game,
+        /// no windows between): the run's energy, then the loading screen; without energy the «Нет энергии» window.
+        /// </summary>
+        public static void PlayFromModes()
+        {
+            if (_live != null) _live.Play();
+            else if (TdEnergy.Spend()) LoadingScreen.Load(SceneName, true, TdRules.LoadingSeconds);
         }
 
         private void Play()

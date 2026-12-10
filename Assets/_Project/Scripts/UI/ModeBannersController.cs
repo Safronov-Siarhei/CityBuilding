@@ -18,10 +18,11 @@ namespace CityBuilder.UI
     /// </summary>
     public class ModeBannersController : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
-        public const int Tutorial = 0, Sandbox = 1, Invasion = 2, Campaign = 3, Online = 4, Workshop = 5;
+        public const int Tutorial = 0, Sandbox = 1, Invasion = 2, Campaign = 3, Online = 4, Workshop = 5, MiniGames = 6;
 
         /// <summary>The row's order, left to right round the chain (the user, 2026-11-16).</summary>
-        private static readonly int[] Order = { Tutorial, Sandbox, Campaign, Invasion, Online, Workshop };
+        // «Мини-игры» right after «Нашествие» (the user, 2026-12-10: a mode of its own, emblem А, the dice)
+        private static readonly int[] Order = { Tutorial, Sandbox, Campaign, Invasion, MiniGames, Online, Workshop };
 
         private const string PlayedKey = "menu.mode.played";
         private const float Ease = 10f;
@@ -56,7 +57,7 @@ namespace CityBuilder.UI
         [SerializeField] private Image[] glows = new Image[0];
 
         private static readonly string[] MottoKeys =
-            { "#banner_motto_tutorial", "#banner_motto_sandbox", "#banner_motto_invasion", "#banner_motto_campaign", "#banner_motto_online", "#banner_motto_workshop" };
+            { "#banner_motto_tutorial", "#banner_motto_sandbox", "#banner_motto_invasion", "#banner_motto_campaign", "#banner_motto_online", "#banner_motto_workshop", "#banner_motto_minigames" };
         private const string CampaignScene = "CampaignMap";
 
         private float _pos, _target;
@@ -72,7 +73,7 @@ namespace CityBuilder.UI
         private Color[][] _colours;
         private float[] _light;
         private int[] _ring;
-        private readonly int[] _drawOrder = new int[6];
+        private readonly int[] _drawOrder = new int[7];
         private Canvas _canvas;
 
         public static bool Locked(int mode) => mode == Online || mode == Workshop;
@@ -87,6 +88,7 @@ namespace CityBuilder.UI
                 case Invasion: return "invasion";
                 case Campaign: return "campaign";
                 case Online: return "online";
+                case MiniGames: return "minigames";
                 default: return "workshop";
             }
         }
@@ -339,6 +341,8 @@ namespace CityBuilder.UI
                 case Invasion: menu.ChooseMode((int)GameMode.Invasion); break;
                 // the campaign (the user, 2026-11-12): the loading screen, then the campaign map (pick a level, «Играть»)
                 case Campaign: LoadingScreen.ToCampaignMap(CampaignScene); break;
+                // the mini-games: the loading screen and the game at once (today the one game, tower defence)
+                case MiniGames: CityBuilder.MiniGames.DailyGameMenu.PlayFromModes(); break;
             }
         }
 
@@ -374,6 +378,7 @@ namespace CityBuilder.UI
             SetLine(Campaign, Localization.Get("#banner_campaign_line"));
             SetLine(Online, Localization.Get("#banner_soon"));
             SetLine(Workshop, Localization.Get("#banner_soon"));
+            SetLine(MiniGames, Localization.Format("#banner_energy", CityBuilder.MiniGames.TdEnergy.Current, CityBuilder.MiniGames.TdEnergy.Max));
             // texts changed under a tint: take their colours again next frame
             for (var i = 0; i < _light.Length; i++) _light[i] = -1f;
         }

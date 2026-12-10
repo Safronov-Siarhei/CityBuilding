@@ -159,5 +159,13 @@ The user: «нормальные водоёмы как в песочнице, в
 - Concept: a 7th banner «Мини-игры» on the modes row after «Нашествие» (rose cloth), live line «Энергия: N», motto
   «Новая игра каждый день»; tap «Играть» -> the start window that the «Игра дня» card opens now (later a list of games).
   Emblem variants А dice / Б target / В tower piece on a board: `Tools/ui/minigames_mode_concepts.py` ->
-  `Design/ui/MiniGamesMode_Emblems.png`, `MiniGamesMode_Row_A|B|C.png`. Waiting: the emblem, and whether the
-  main-screen «Игра дня» card stays.
+  `Design/ui/MiniGamesMode_Emblems.png`, `MiniGamesMode_Row_A|B|C.png`. BUILT 2026-12-10 (below).
+
+## The «Мини-игры» mode (BUILT 2026-12-10, setup x2 green; NOT seen -- batchmode cannot photograph the menu UI)
+- The user picked emblem А (dice) and: «после нажатия Играть сразу загрузочный экран и дальше миниигра без лишних окон».
+- `ModeBannersController.MiniGames = 6`, in the row after «Нашествие»; live line `#banner_energy` («Энергия: 3/3»),
+  motto `#banner_motto_minigames`, name `#mode_minigames`; analytics `mode_minigames`.
+- «Играть» -> `DailyGameMenu.PlayFromModes()`: spends the energy and goes to the loading screen + tower defence at once;
+  only without energy the «Нет энергии» window. The «Игра дня» card on the main screen stays (my proposal, not refused).
+- Art: `Tools/ui/make_mode_banners.py` «MiniGames» (rose cloth, `dice()`) -> `UI/MenuArt/Banner_MiniGames.png`;
+  setup `BuildModeBanners` names/keys arrays got the 7th entry. When more games come: the banner opens a list then.

@@ -984,8 +984,8 @@ namespace CityBuilder.EditorTools
         private static void BuildModeBanners(RectTransform modes, MainMenuController menu)
         {
             // indices = ModeBannersController's mode constants; the row's order is the controller's (v2, the user 2026-11-16)
-            var names = new[] { "Tutorial", "Sandbox", "Invasion", "Campaign", "Online", "Workshop" };
-            var keys = new[] { "#mode_tutorial", "#mode_sandbox", "#mode_invasion", "#mode_campaign", "#mode_online", "#mode_workshop" };
+            var names = new[] { "Tutorial", "Sandbox", "Invasion", "Campaign", "Online", "Workshop", "MiniGames" };
+            var keys = new[] { "#mode_tutorial", "#mode_sandbox", "#mode_invasion", "#mode_campaign", "#mode_online", "#mode_workshop", "#mode_minigames" };
             // a swipe anywhere across the banners' band scrolls the row (behind the banners; the corners' buttons stay free)
             var swipe = CreateImage(modes, "SwipeArea", new Color(0f, 0f, 0f, 0f));
             var swipeRect = swipe.rectTransform;
