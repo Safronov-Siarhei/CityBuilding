@@ -154,3 +154,10 @@ The user: «нормальные водоёмы как в песочнице, в
   UV1.x = bank mask (lake 8, river 2|8). `LakeReach`/`RiverReach` put the foam lip on the shore line.
 - Roads follow the land height: a ford dips under the water, orcs wade in it.
 - Palette cell indices (terrain.py order) are in the C# as constants: append-only palette, so they stay valid.
+
+## A mode of its own (the user, 2026-12-10: «как отдельный режим, чтобы игрок легче находил его в логичном месте») -- PROPOSED
+- Concept: a 7th banner «Мини-игры» on the modes row after «Нашествие» (rose cloth), live line «Энергия: N», motto
+  «Новая игра каждый день»; tap «Играть» -> the start window that the «Игра дня» card opens now (later a list of games).
+  Emblem variants А dice / Б target / В tower piece on a board: `Tools/ui/minigames_mode_concepts.py` ->
+  `Design/ui/MiniGamesMode_Emblems.png`, `MiniGamesMode_Row_A|B|C.png`. Waiting: the emblem, and whether the
+  main-screen «Игра дня» card stays.
