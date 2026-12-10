@@ -19,7 +19,10 @@
 - Coins: a small start, coins per kill, a bonus for calling the next wave early.
 - Orcs: raider, runner, brute, shield-bearer, chief (a boss every 5th wave). **Chiefs drop crystals** -- the reward.
 - **No hero.**
-- Open: crystals per chief and a daily cap; free tries per day (+ ad); the concept screen.
+- **Every chief = 1 crystal** (a sheet value). **No daily cap** -- long runs are encouraged (the user, 2026-12-10).
+- **After the defeat** the player may **double the run's crystals by watching an ad**.
+- **The whole mode lives on its own sheet tab** (all its numbers: towers, orcs, waves, coins, crystals).
+- Open: limited tries per day or unlimited; the concept screen.
 
 ## The other six (proposed, not decided)
 Tower stacking, woodcutter (dodge branches), sea runner, ore match-3, jousting timing, + spares (shell game, harvest

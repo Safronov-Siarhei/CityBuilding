@@ -6,8 +6,8 @@ metadata:
 ---
 The user's idea (2026-12-10): 7 main-menu mini-games, a new one each weekday, to earn free crystals and raise play
 time; later a battle pass. No stars -- crystals drop in-game (TD: chiefs drop them). Game 1 = tower defence: endless
-waves on one road, towers only on pads, 4 tower kinds, no hero, runs up to 5 min. DISCUSSION only, nothing built.
+waves on one road, towers only on pads, 4 tower kinds, no hero, runs up to 5 min; 1 crystal per chief (sheet), no daily cap, ad doubles the run's crystals after defeat, whole mode on its own sheet tab. DISCUSSION only, nothing built.
 Card: Design/features/daily-minigames.md (the decided rules).
 
 **Why:** too few free-crystal sources; daily reason to come back.
-**How to apply:** don't re-ask the card's rules; next = crystal amounts/cap, tries per day, then a concept screen.
+**How to apply:** don't re-ask the card's rules; next = tries per day?, then a concept screen.
