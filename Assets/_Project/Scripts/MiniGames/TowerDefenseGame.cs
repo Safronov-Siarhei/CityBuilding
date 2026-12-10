@@ -26,6 +26,10 @@ namespace CityBuilder.MiniGames
         [SerializeField] private GameObject[] towerTops;
         /// <summary>Which way each top's weapon points in its model, degrees (measured by setup: meshes are not readable here).</summary>
         [SerializeField] private float[] towerTopYaw;
+        /// <summary>Where each top's muzzle / bolt tip is in its model (measured by setup).</summary>
+        [SerializeField] private Vector3[] towerMuzzle;
+        /// <summary>The mage's chain lightning.</summary>
+        [SerializeField] private Material lightningMaterial;
         [Tooltip("Raider, thrower, brute, chief -- the order of TdOrc.")]
         [SerializeField] private GameObject[] orcModels = new GameObject[4];
         [SerializeField] private Material groundMaterial, roadMaterial, roadEdgeMaterial, rangeMaterial;
@@ -65,6 +69,7 @@ namespace CityBuilder.MiniGames
             /// <summary>The cannon's / ballista's top, turned to its target; its own forward is <see cref="TopYaw"/> off the model's.</summary>
             public Transform Top;
             public float TopYaw;
+            public Vector3 Muzzle;
             public bool Built;
             public TdTower Kind;
             public int Level;
@@ -395,6 +400,7 @@ namespace CityBuilder.MiniGames
                 top.name = "Top";
                 slot.Top = top.transform;
                 slot.TopYaw = towerTopYaw != null && index < towerTopYaw.Length ? towerTopYaw[index] : 0f;
+                slot.Muzzle = towerMuzzle != null && index < towerMuzzle.Length ? towerMuzzle[index] : Vector3.zero;
                 slot.Top.rotation = Quaternion.Euler(0f, yaw, 0f);
             }
             if (slot.Tower != null) StartCoroutine(Pop(slot.Tower.transform));
@@ -477,6 +483,7 @@ namespace CityBuilder.MiniGames
                 Towers(dt);
             }
             Shots(dt);
+            Bolts();
             Walk(dt);
         }
 
@@ -513,6 +520,7 @@ namespace CityBuilder.MiniGames
             {
                 body = Instantiate(model, root).transform;
                 body.localPosition = Vector3.zero;
+                body.localRotation = Quaternion.Euler(0f, 180f, 0f);
                 body.localScale = Vector3.one * _board.orc_scale * (kind == TdOrc.Chief ? 1.25f : 1f);
             }
             var hp = TdRules.Hp(kind, wave);
@@ -622,12 +630,137 @@ namespace CityBuilder.MiniGames
 
         private void Fire(Slot s, Orc target)
         {
+            if (s.Kind == TdTower.Mage)
+            {
+                Lightning(s, target);
+                return;
+            }
             var t = TakeShot(s.Kind);
-            var from = s.Position + Vector3.up * (1.2f + 0.25f * s.Level) * _board.tower_scale;
+            // from the muzzle of a turning gun, else from the top of the tower
+            var from = s.Top != null ? s.Top.TransformPoint(s.Muzzle) : s.Position + Vector3.up * (1.2f + 0.25f * s.Level) * _board.tower_scale;
             var aim = target.Root.position + Vector3.up * 0.6f;
-            var speed = s.Kind == TdTower.Cannon ? 9f : s.Kind == TdTower.Ballista ? 22f : 16f;
+            var speed = s.Kind == TdTower.Cannon ? 14f : s.Kind == TdTower.Ballista ? 22f : 16f;
             _shots.Add(new Shot { T = t, Kind = s.Kind, Level = s.Level, Target = target, From = from, Aim = aim, Duration = Vector3.Distance(from, aim) / speed });
             t.position = from;
+        }
+
+        // ------------------------------------------------------------------ the mage: chain lightning (the user, 2026-12-10)
+
+        private class Bolt
+        {
+            public LineRenderer Line;
+            public Vector3[] Points;
+            public Orc[] Hits;
+            public float Until;
+        }
+
+        private readonly List<Bolt> _bolts = new List<Bolt>();
+        private readonly Stack<LineRenderer> _boltPool = new Stack<LineRenderer>();
+        private readonly List<Orc> _chain = new List<Orc>();
+
+        /// <summary>
+        /// The mage's strike: the lightning hits its target at once, then jumps to the nearest orc not yet hit within
+        /// td_mage_chain_range, td_mage_chain_N times; each jump does td_mage_chain_falloff of the one before, every
+        /// orc it touches is slowed.
+        /// </summary>
+        private void Lightning(Slot s, Orc target)
+        {
+            _chain.Clear();
+            _chain.Add(target);
+            var jumps = TdRules.ChainJumps(s.Level);
+            var reach = TdRules.ChainRange;
+            for (var j = 0; j < jumps; j++)
+            {
+                var last = _chain[_chain.Count - 1];
+                Orc next = null;
+                var best = reach * reach;
+                foreach (var o in _orcs)
+                {
+                    if (o.Dead || _chain.Contains(o)) continue;
+                    var d = o.Root.position - last.Root.position;
+                    d.y = 0f;
+                    if (d.sqrMagnitude <= best) { best = d.sqrMagnitude; next = o; }
+                }
+                if (next == null) break;
+                _chain.Add(next);
+            }
+            var from = s.Position + Vector3.up * (1.2f + 0.25f * s.Level) * _board.tower_scale;
+            var bolt = new Bolt { Line = TakeBolt(), Hits = _chain.ToArray(), Until = Time.time + 0.22f };
+            bolt.Points = new Vector3[1 + bolt.Hits.Length];
+            bolt.Points[0] = from;
+            var damage = TdRules.Damage(TdTower.Mage, s.Level);
+            for (var i = 0; i < bolt.Hits.Length; i++)
+            {
+                var o = bolt.Hits[i];
+                bolt.Points[i + 1] = o.Root.position + Vector3.up * 0.7f;
+                o.SlowUntil = Time.time + TdRules.SlowSeconds;
+                o.SlowFactor = TdRules.Slow(s.Level);
+                Hurt(o, damage);
+                damage *= TdRules.ChainFalloff;
+            }
+            _bolts.Add(bolt);
+            Zigzag(bolt);
+        }
+
+        private LineRenderer TakeBolt()
+        {
+            if (_boltPool.Count > 0)
+            {
+                var l = _boltPool.Pop();
+                l.gameObject.SetActive(true);
+                return l;
+            }
+            var line = new GameObject("Lightning").AddComponent<LineRenderer>();
+            line.transform.SetParent(transform, false);
+            line.sharedMaterial = lightningMaterial;
+            line.useWorldSpace = true;
+            line.numCapVertices = 2;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+            return line;
+        }
+
+        /// <summary>A fresh jagged line through the bolt's points: 6 kinks between each two.</summary>
+        private static void Zigzag(Bolt b)
+        {
+            const int kinks = 6;
+            var n = (b.Points.Length - 1) * kinks + 1;
+            b.Line.positionCount = n;
+            for (var i = 0; i < b.Points.Length - 1; i++)
+            {
+                var a = b.Points[i];
+                var c = b.Points[i + 1];
+                for (var k = 0; k < kinks; k++)
+                {
+                    var t = (float)k / kinks;
+                    var p = Vector3.Lerp(a, c, t);
+                    if (k > 0) p += UnityEngine.Random.insideUnitSphere * 0.28f;
+                    b.Line.SetPosition(i * kinks + k, p);
+                }
+            }
+            b.Line.SetPosition(n - 1, b.Points[b.Points.Length - 1]);
+        }
+
+        private void Bolts()
+        {
+            for (var i = _bolts.Count - 1; i >= 0; i--)
+            {
+                var b = _bolts[i];
+                var left = b.Until - Time.time;
+                if (left <= 0f)
+                {
+                    b.Line.gameObject.SetActive(false);
+                    _boltPool.Push(b.Line);
+                    _bolts.RemoveAt(i);
+                    continue;
+                }
+                // the line follows the orcs it hit, flickers and thins out
+                for (var h = 0; h < b.Hits.Length; h++)
+                    if (b.Hits[h].Root != null) b.Points[h + 1] = b.Hits[h].Root.position + Vector3.up * 0.7f;
+                Zigzag(b);
+                var w = 0.34f * Mathf.Clamp01(left / 0.22f);
+                b.Line.widthMultiplier = w;
+            }
         }
 
         private Transform TakeShot(TdTower kind)
@@ -664,7 +797,8 @@ namespace CityBuilder.MiniGames
                 s.Time += dt;
                 var k = Mathf.Clamp01(s.Time / Mathf.Max(0.05f, s.Duration));
                 var pos = Vector3.Lerp(s.From, s.Aim, k);
-                if (s.Kind == TdTower.Cannon) pos += Vector3.up * Mathf.Sin(k * Mathf.PI) * 1.6f;
+                // a cannon fires straight, the ball only dips a little (not a mortar: the user, 2026-12-10)
+                if (s.Kind == TdTower.Cannon) pos += Vector3.up * Mathf.Sin(k * Mathf.PI) * 0.06f * Vector3.Distance(s.From, s.Aim);
                 var dir = pos - s.T.position;
                 s.T.position = pos;
                 if (dir.sqrMagnitude > 1e-6f) s.T.rotation = Quaternion.LookRotation(dir);
@@ -692,11 +826,6 @@ namespace CityBuilder.MiniGames
                 return;
             }
             if (s.Target == null || s.Target.Dead) return;
-            if (s.Kind == TdTower.Mage)
-            {
-                s.Target.SlowUntil = Time.time + TdRules.SlowSeconds;
-                s.Target.SlowFactor = TdRules.Slow(s.Level);
-            }
             Hurt(s.Target, damage);
         }
 

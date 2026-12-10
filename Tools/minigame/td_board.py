@@ -116,7 +116,7 @@ board = {
     'road_half': HALF,
     'ruins': [[round(x, 3), round(y, 3)] for x, y in RUINS],
     'portal': [PORTAL[0], PORTAL[1], 90],
-    'hall': [HALL[0], HALL[1], -90, 0.9],
+    'hall': [HALL[0], HALL[1], 90, 0.9],  # its gate to the left, where the road ends (the user, 2026-12-10)
     'trees': trees, 'bushes': bushes, 'mountains': mountains,
     'ground': [-45, -30, 45, 45],
     'camera': {'look': [0.0, 1.0], 'pitch': 50, 'distance': 31, 'hfov': 57.2},

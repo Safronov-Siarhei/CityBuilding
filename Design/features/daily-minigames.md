@@ -106,3 +106,13 @@ catch, sea battle).
 - Trap: meshes are not readable in the game (Read/Write off) -- any vertex work goes in setup.
 - Open: with a road 2.4x longer an orc walks ~70 s to the hall at td_raider_speed 1.6; waves overlap -- tune
   with the user's playtest.
+
+## Playtest fixes 2026-12-10 (round 2, not seen)
+- Orcs walked backwards: the model is turned 180 under its root (`Spawn`).
+- The cannon fired like a mortar: now a flat shot from the muzzle (setup measures each top's muzzle, `towerMuzzle`),
+  the ball dips only 6% of the distance; ball speed 14.
+- The Town Hall's gate faced right: hall yaw 90 in `td_board.py` (gate to the left, where the road ends).
+- **Mage = chain lightning that slows** (the user's request): instant strike from the orb, then jumps to the nearest
+  unhit orc within `td_mage_chain_range` (2,2 cells) `td_mage_chain_1..3` times (2/3/4); each jump does
+  `td_mage_chain_falloff` (0,75) of the previous hit; every orc hit is slowed as before. Drawn as a flickering jagged
+  LineRenderer (material `TdLightning`) for 0.22 s. New sheet rows on the mini-game tab.

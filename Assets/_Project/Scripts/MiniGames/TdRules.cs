@@ -79,6 +79,10 @@ namespace CityBuilder.MiniGames
         public static float Range(TdTower t, int level) => Td($"td_{Id(t)}_range_{level}");
         public static float Splash(int level) => Td($"td_cannon_splash_{level}");
         public static float Slow(int level) => Td($"td_mage_slow_{level}");
+        /// <summary>How many more orcs the mage's chain lightning jumps to after its target.</summary>
+        public static int ChainJumps(int level) => Mathf.RoundToInt(Td($"td_mage_chain_{level}"));
+        public static float ChainRange => Td("td_mage_chain_range");
+        public static float ChainFalloff => Td("td_mage_chain_falloff");
 
         /// <summary>Everything spent on a tower up to `level` (for the sale).</summary>
         public static int Spent(TdTower t, int level)

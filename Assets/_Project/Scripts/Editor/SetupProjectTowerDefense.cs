@@ -28,9 +28,12 @@ namespace CityBuilder.EditorTools
         }
 
         /// <summary>Which way a top's weapon points in its model: towards its farthest vertex (the muzzle, the bolt's tip).</summary>
-        private static float ForwardYaw(GameObject model)
+        /// <summary>The top's farthest vertex from its axis (the muzzle, the bolt's tip), in the model's space.</summary>
+        private static Vector3 Muzzle(GameObject model, out float yaw)
         {
+            var tip = Vector3.zero;
             var best = Vector3.zero;
+            yaw = 0f;
             foreach (var f in model.GetComponentsInChildren<MeshFilter>())
             {
                 if (f.sharedMesh == null) continue;
@@ -38,11 +41,12 @@ namespace CityBuilder.EditorTools
                 foreach (var v in f.sharedMesh.vertices)
                 {
                     var p = m.MultiplyPoint3x4(v);
-                    p.y = 0f;
-                    if (p.sqrMagnitude > best.sqrMagnitude) best = p;
+                    var flat = new Vector3(p.x, 0f, p.z);
+                    if (flat.sqrMagnitude > best.sqrMagnitude) { best = flat; tip = p; }
                 }
             }
-            return best.sqrMagnitude > 1e-6f ? Mathf.Atan2(best.x, best.z) * Mathf.Rad2Deg : 0f;
+            yaw = best.sqrMagnitude > 1e-6f ? Mathf.Atan2(best.x, best.z) * Mathf.Rad2Deg : 0f;
+            return tip;
         }
 
         /// <summary>
@@ -198,12 +202,17 @@ namespace CityBuilder.EditorTools
             tops.arraySize = 12;
             var topYaw = so.FindProperty("towerTopYaw");
             topYaw.arraySize = 12;
+            var muzzle = so.FindProperty("towerMuzzle");
+            muzzle.arraySize = 12;
             for (var k = 0; k < 4; k++)
                 for (var l = 1; l <= 3; l++)
                 {
                     var top = k == 1 || k == 3 ? MiniModel($"{MiniGameModels}/Td{kinds[k]}Top-lvl{l}.fbx") : null;
                     tops.GetArrayElementAtIndex(k * 3 + l - 1).objectReferenceValue = top;
-                    topYaw.GetArrayElementAtIndex(k * 3 + l - 1).floatValue = top != null ? ForwardYaw(top) : 0f;
+                    var yaw = 0f;
+                    var tip = top != null ? Muzzle(top, out yaw) : Vector3.zero;
+                    topYaw.GetArrayElementAtIndex(k * 3 + l - 1).floatValue = top != null ? yaw : 0f;
+                    muzzle.GetArrayElementAtIndex(k * 3 + l - 1).vector3Value = tip;
                 }
             Models("mountainModels", new[] { $"{MiniGameModels}/TdMountain-1.fbx", $"{MiniGameModels}/TdMountain-2.fbx", $"{MiniGameModels}/TdMountain-3.fbx" });
             so.FindProperty("firModel").objectReferenceValue = MiniModel($"{MiniGameModels}/TdFir.fbx");
@@ -219,6 +228,7 @@ namespace CityBuilder.EditorTools
             so.FindProperty("groundMaterial").objectReferenceValue = CreateLitMaterial("TdGround", new Color(0.36f, 0.6f, 0.2f));
             so.FindProperty("roadMaterial").objectReferenceValue = CreateLitMaterial("TdRoad", new Color(0.8f, 0.66f, 0.44f));
             so.FindProperty("roadEdgeMaterial").objectReferenceValue = CreateLitMaterial("TdRoadEdge", new Color(0.58f, 0.44f, 0.27f));
+            so.FindProperty("lightningMaterial").objectReferenceValue = TransparentMaterial("TdLightning", new Color(0.45f, 0.85f, 1f, 1f));
             so.FindProperty("rangeMaterial").objectReferenceValue = TransparentMaterial("TdRange", new Color(1f, 1f, 1f, 0.22f));
             var shots = so.FindProperty("shotMaterials");
             shots.arraySize = 4;
