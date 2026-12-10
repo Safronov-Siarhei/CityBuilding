@@ -13,4 +13,4 @@ Card: Design/features/daily-minigames.md (the decided rules).
 **How to apply:** don't re-ask the card's rules; energy: 1 per run, +1 per hour (max 5 proposed); next = concept screen.
 
 2026-12-10: TD concept screens APPROVED; tower models round 2 (chunky mobile-strategy look, archer/cannon/mage/ballista x3, Tools/blender/td_towers.py) APPROVED. Next: build game 1 when the user says, or discuss games 2-7.
-2026-12-10: TD core revised + APPROVED: smooth road portal->Town Hall (hall hp; dmg raider1/thrower1/brute3/chief10), ruins = build places (any tower, one price, sold -> ruin), forest+mountains; board v2 + ruin model approved; 8 concept screens in Design/concepts/minigame-td. Open: energy max 5?, energy for ad?, the other 6 games.
+2026-12-10: TD core revised + APPROVED: smooth road portal->Town Hall (hall hp; dmg raider1/thrower1/brute3/chief10), ruins = build places (any tower, one price, sold -> ruin), forest+mountains; board v2 + ruin model approved; 8 concept screens in Design/concepts/minigame-td. Energy: max 3, +1/h, +1 for an ad (decided). Next: the other 6 games.
