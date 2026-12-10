@@ -81,6 +81,8 @@ namespace CityBuilder.MiniGames
         public static float Slow(int level) => Td($"td_mage_slow_{level}");
         /// <summary>How many more orcs the mage's chain lightning jumps to after its target.</summary>
         public static int ChainJumps(int level) => Mathf.RoundToInt(Td($"td_mage_chain_{level}"));
+        /// <summary>How many orcs one mage tower keeps slowed at once.</summary>
+        public static int SlowMax(int level) => Mathf.RoundToInt(Td($"td_mage_slow_max_{level}"));
         public static float ChainRange => Td("td_mage_chain_range");
         public static float ChainFalloff => Td("td_mage_chain_falloff");
 

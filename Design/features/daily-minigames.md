@@ -116,3 +116,9 @@ catch, sea battle).
   unhit orc within `td_mage_chain_range` (2,2 cells) `td_mage_chain_1..3` times (2/3/4); each jump does
   `td_mage_chain_falloff` (0,75) of the previous hit; every orc hit is slowed as before. Drawn as a flickering jagged
   LineRenderer (material `TdLightning`) for 0.22 s. New sheet rows on the mini-game tab.
+
+## Playtest fixes 2026-12-10 (round 3, in the code, setup NOT run -- the user asked)
+- Orcs still walked backwards: `Walk` sets the body's localRotation every frame (bob, death fall) and wiped the
+  180 from `Spawn` -- the 180 is now in those rotations too.
+- Mage: one tower keeps at most `td_mage_slow_max_1..3` (3/4/5, the user's numbers) orcs slowed at once
+  (`Orc.SlowedBy`); the lightning still damages every orc in the chain, only the slow is capped.

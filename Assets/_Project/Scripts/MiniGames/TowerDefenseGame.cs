@@ -57,6 +57,8 @@ namespace CityBuilder.MiniGames
             public TdOrc Kind;
             public Transform Root, Model;
             public float Hp, MaxHp, Speed, Distance, SlowUntil, SlowFactor = 1f, Phase, DeadFor;
+            /// <summary>The mage tower whose lightning slows this orc now (each holds at most td_mage_slow_max_N at once).</summary>
+            public Slot SlowedBy;
             public int Index;
             public bool Dead, Arrived;
         }
@@ -541,7 +543,7 @@ namespace CityBuilder.MiniGames
                     o.DeadFor += dt;
                     if (o.Model != null)
                     {
-                        o.Model.localRotation = Quaternion.Euler(Mathf.Min(90f, o.DeadFor * 300f), 0f, 0f);
+                        o.Model.localRotation = Quaternion.Euler(Mathf.Min(90f, o.DeadFor * 300f), 180f, 0f);
                         o.Model.localPosition = Vector3.down * Mathf.Max(0f, o.DeadFor - 0.5f) * 0.8f;
                     }
                     if (o.DeadFor > 1.2f)
@@ -572,7 +574,7 @@ namespace CityBuilder.MiniGames
                 {
                     var t = Time.time * (6f + o.Speed * 2f) + o.Phase;
                     o.Model.localPosition = Vector3.up * Mathf.Abs(Mathf.Sin(t)) * 0.08f;
-                    o.Model.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t) * 6f);
+                    o.Model.localRotation = Quaternion.Euler(0f, 180f, Mathf.Sin(t) * 6f);  // 180: the models look down -Z
                 }
             }
         }
@@ -693,13 +695,27 @@ namespace CityBuilder.MiniGames
             {
                 var o = bolt.Hits[i];
                 bolt.Points[i + 1] = o.Root.position + Vector3.up * 0.7f;
-                o.SlowUntil = Time.time + TdRules.SlowSeconds;
-                o.SlowFactor = TdRules.Slow(s.Level);
+                // a tower slows at most td_mage_slow_max_N orcs at once (the user, 2026-12-10): the ones it already
+                // holds are refreshed, a new one only while there is room
+                if (o.SlowedBy == s && Time.time < o.SlowUntil || SlowedBy(s) < TdRules.SlowMax(s.Level))
+                {
+                    o.SlowUntil = Time.time + TdRules.SlowSeconds;
+                    o.SlowFactor = TdRules.Slow(s.Level);
+                    o.SlowedBy = s;
+                }
                 Hurt(o, damage);
                 damage *= TdRules.ChainFalloff;
             }
             _bolts.Add(bolt);
             Zigzag(bolt);
+        }
+
+        private int SlowedBy(Slot s)
+        {
+            var n = 0;
+            foreach (var o in _orcs)
+                if (!o.Dead && o.SlowedBy == s && Time.time < o.SlowUntil) n++;
+            return n;
         }
 
         private LineRenderer TakeBolt()

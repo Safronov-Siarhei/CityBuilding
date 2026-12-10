@@ -17,3 +17,4 @@ Card: Design/features/daily-minigames.md (the decided rules).
 2026-12-10: TD BUILT («Да, начинай»): scene TowerDefense, Scripts/MiniGames, menu card «Игра дня», sheet tab gid 2000093, 38 #td_ texts; setup green, probe run plays to defeat; NOT seen by the user, balance untuned (dumb bot fell at wave 5). Next: the user's playtest.
 2026-12-10: board v3 = SPIRAL (the user picked scheme Б): hall in the centre, road 114 cells, 13 ruins; fixed parser bug (stray road piece), turning cannon/ballista tops, hall lawn cut. Not seen by the user.
 2026-12-10 round 2: orcs face forward, flat cannon shot from the muzzle, hall gate left, mage = chain lightning (2/3/4 jumps, slows). Not seen.
+2026-12-10 round 3 (code only, setup not run on the user's request): orc facing really fixed (Walk overwrote it), mage slow cap 3/4/5 per tower.
