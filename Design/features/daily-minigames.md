@@ -51,6 +51,7 @@ catch, sea battle).
   the hearts; any ruin takes any of the 4 towers; restoring = buying the tower, ONE price; a sold tower turns back
   into a ruin. The road is SMOOTH (curves, no sharp corners).
 - Board v2 rendered (2026-12-10, waiting for the user): smooth spline road portal -> Town Hall (Castle1), 10 ruins
-  (`td_towers.build_ruin`, 3 looks; a NEW model, needs approval), the approved towers on 6 of them, fir/leafy forest
+  (`td_towers.build_ruin`, 3 looks), the approved towers on 6 of them, fir/leafy forest
   and crag mountains (kit-built) round the field; HUD hall hp bar replaces hearts; tower wheel icons from the new
-  tower renders (`src/icons/`). All 8 screens regenerated.
+  tower renders (`src/icons/`). All 8 screens regenerated. Board + ruin APPROVED by the user 2026-12-10. Open: mountains look flat/grey, polish
+  them when the board is built for real.
