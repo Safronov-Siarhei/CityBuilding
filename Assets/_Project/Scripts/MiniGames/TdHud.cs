@@ -50,17 +50,18 @@ namespace CityBuilder.MiniGames
         private static string L(string key) => Localization.Get(key);
 
         // ---------------------------------------------------------------- the first-run tutorial (the user, 2026-12-11)
-        // 1 tap a ruin (the waves wait), 2 pick a tower in the wheel, 3 the hall's lives (tap: the waves start),
-        // 4 once the coins pay for it: tap the tower, then «Улучшить» (the game stops for it). Done after step 3.
+        // 1 tap the shown ruin (only it answers; the waves wait), 2 the archer in the wheel (only it answers) -- then the
+        // waves start and the tutorial is done; 3 later, once the coins pay for it: the game stops, tap the tower, then
+        // «Улучшить» (only those answer). No «шаг N из M», no lives step (the user). The «?» runs steps 1-2 again (time
+        // stopped) when an archer is affordable, else shows the ruin.
 
         private MiniTutorial _tutorial;
+        /// <summary>0 none, 1 ruin, 2 wheel, 3 waiting for the upgrade's coins, 4 tap the tower, 5 «Улучшить».</summary>
         private int _tutorialStep;
         private RectTransform _livesChip;
         private TowerDefenseGame.Slot _tutorialSlot, _tutorialFocus;
         private Vector2 _tutorialOffset;
         private bool _replay;
-
-        private string StepMark(int i) => string.Format(L("#mtut_step"), i, 4);
 
         private Vector2 TutorialPoint(Vector3 world) => _tutorial.FromScreen(_game.Cam.WorldToScreenPoint(world));
 
@@ -86,12 +87,51 @@ namespace CityBuilder.MiniGames
             return best;
         }
 
+        /// <summary>Whether a tap on the board may act now (the tutorial lets only its own target answer).</summary>
+        private bool TutorialLets(TowerDefenseGame.Slot tapped)
+        {
+            switch (_tutorialStep)
+            {
+                case 1: return tapped != null && tapped == _tutorialFocus;
+                case 2: case 5: return false;   // the wheel / the tower's buttons stay open
+                case 4: return tapped != null && tapped == _tutorialSlot;
+                default: return true;
+            }
+        }
+
+        /// <summary>The wheel's tower the tutorial wants (others greyed while it runs).</summary>
+        private bool TutorialTowerOk(TdTower kind) => !(_tutorialStep == 1 || _tutorialStep == 2) || kind == TdTower.Archer;
+
+        private void FocusOn(TowerDefenseGame.Slot slot, Vector2 offset, string key, Vector2 size)
+        {
+            _tutorialFocus = slot;
+            _tutorialOffset = offset;
+            _tutorial.Step(L(key), null, TutorialPoint(slot.Position + Vector3.up * 0.6f) + offset, size, MiniTutorial.Gesture.Tap);
+        }
+
+        private void EndTutorialPart(bool done)
+        {
+            _tutorial.Hide();
+            _tutorialFocus = null;
+            _game.HoldWaves = false;
+            if (_replay)
+            {
+                _replay = false;
+                Time.timeScale = _game.Fast ? 2f : 1f;
+                _tutorialStep = 0;
+                return;
+            }
+            if (done) MiniTutorial.MarkDone(TowerDefenseGame.GameId);
+        }
+
         private void TickTutorial()
         {
-            if (_tutorial == null || _tutorialStep == 0 || _replay || _game.Over || _game.Paused) return;
+            if (_tutorial == null || _tutorialStep == 0 || _game.Over || _game.Paused) return;
             // the hole follows its ruin / tower / wheel button as the camera refits to the screen
             if (_tutorial.Showing && _tutorialFocus != null)
                 _tutorial.Move(TutorialPoint(_tutorialFocus.Position + Vector3.up * 0.6f) + _tutorialOffset);
+            // the stopped steps stay stopped after the menu (its close restores the speed)
+            if (_tutorialStep >= 4 || (_replay && _tutorialStep <= 2)) Time.timeScale = 0f;
             switch (_tutorialStep)
             {
                 case 1:
@@ -99,57 +139,38 @@ namespace CityBuilder.MiniGames
                     {
                         _tutorialSlot = _open;
                         _tutorialStep = 2;
-                        _tutorialFocus = _open;
-                        _tutorialOffset = new Vector2(-120f, 0f);
-                        var at = TutorialPoint(_open.Position + Vector3.up * 0.6f);
-                        _tutorial.Step(L("#mtut_td_2"), StepMark(2), at + new Vector2(-120f, 0f), new Vector2(150f, 150f), MiniTutorial.Gesture.Tap);
+                        FocusOn(_open, new Vector2(-120f, 0f), "#mtut_td_2", new Vector2(150f, 150f));
                         return;
                     }
                     if (!_tutorial.Showing)
                     {
                         var ruin = TutorialRuin();
-                        if (ruin == null) { _tutorialStep = 3; return; }
-                        _tutorialFocus = ruin;
-                        _tutorialOffset = Vector2.zero;
-                        _tutorial.Step(L("#mtut_td_1"), StepMark(1), TutorialPoint(ruin.Position + Vector3.up * 0.6f), new Vector2(170f, 170f), MiniTutorial.Gesture.Tap);
+                        if (ruin == null) { _tutorialStep = 0; EndTutorialPart(true); return; }
+                        FocusOn(ruin, Vector2.zero, "#mtut_td_1", new Vector2(170f, 170f));
                     }
                     return;
                 case 2:
                     if (_tutorialSlot != null && _tutorialSlot.Built)
                     {
-                        _tutorialStep = 3;
-                        _tutorialFocus = null;
-                        _tutorial.Step(L("#mtut_td_3"), StepMark(3), _tutorial.FromRect(_livesChip), new Vector2(120f, 120f), MiniTutorial.Gesture.None, default, () =>
-                        {
-                            _tutorial.Hide();
-                            _game.HoldWaves = false;
-                            MiniTutorial.MarkDone(TowerDefenseGame.GameId);
-                            _tutorialStep = 4;
-                        });
-                        return;
+                        var replay = _replay;
+                        EndTutorialPart(true);
+                        _tutorialStep = replay ? 0 : 3;
                     }
-                    if (_open == null)
+                    return;
+                case 3:
+                    if (_tutorialSlot == null || !_tutorialSlot.Built || _tutorialSlot.Level >= TdRules.MaxLevel) { _tutorialStep = 0; return; }
+                    if (_open == null && _game.CanAfford(TdRules.Cost(_tutorialSlot.Kind, _tutorialSlot.Level + 1)))
                     {
-                        // the wheel was shut: back to the ruin
-                        _tutorialStep = 1;
-                        _tutorial.Hide();
+                        Time.timeScale = 0f;
+                        _tutorialStep = 4;
+                        FocusOn(_tutorialSlot, Vector2.zero, "#mtut_td_4", new Vector2(170f, 170f));
                     }
                     return;
                 case 4:
-                    if (_tutorialSlot == null || !_tutorialSlot.Built || _tutorialSlot.Level >= TdRules.MaxLevel) { _tutorialStep = 0; return; }
-                    if (!_tutorial.Showing && _open == null && _game.CanAfford(TdRules.Cost(_tutorialSlot.Kind, _tutorialSlot.Level + 1)))
-                    {
-                        Time.timeScale = 0f;
-                        _tutorialFocus = _tutorialSlot;
-                        _tutorialOffset = Vector2.zero;
-                        _tutorial.Step(L("#mtut_td_4"), StepMark(4), TutorialPoint(_tutorialSlot.Position + Vector3.up * 0.6f), new Vector2(170f, 170f), MiniTutorial.Gesture.Tap);
-                    }
-                    else if (_tutorial.Showing && _open == _tutorialSlot)
+                    if (_open == _tutorialSlot)
                     {
                         _tutorialStep = 5;
-                        _tutorialOffset = new Vector2(-100f, 10f);
-                        var at = TutorialPoint(_tutorialSlot.Position + Vector3.up * 0.6f);
-                        _tutorial.Step(L("#mtut_td_5"), StepMark(4), at + new Vector2(-100f, 10f), new Vector2(140f, 140f), MiniTutorial.Gesture.Tap);
+                        FocusOn(_tutorialSlot, new Vector2(-100f, 10f), "#mtut_td_5", new Vector2(140f, 140f));
                     }
                     return;
                 case 5:
@@ -157,29 +178,35 @@ namespace CityBuilder.MiniGames
                     {
                         _tutorialStep = 0;
                         _tutorial.Hide();
+                        _tutorialFocus = null;
                         Time.timeScale = _game.Fast ? 2f : 1f;
                     }
                     return;
             }
         }
 
-        /// <summary>The «?» in the menu: the steps over the paused game, a tap each (ruin, hall's lives).</summary>
+        /// <summary>The «?» in the menu: steps 1-2 again with the time stopped when an archer is affordable and a ruin is
+        /// free; otherwise the ruin shown, one tap closes it.</summary>
         private void ReplayTutorial()
         {
-            if (_tutorialStep != 0) return;
-            _replay = true;
-            _game.SetPaused(true);
-            void End()
+            if (_tutorialStep != 0 && _tutorialStep != 3) return;
+            Close();
+            var ruin = TutorialRuin();
+            if (ruin == null) return;
+            if (_game.CanAfford(TdRules.Cost(TdTower.Archer, 1)))
+            {
+                _replay = true;
+                _tutorialStep = 1;
+                Time.timeScale = 0f;
+                FocusOn(ruin, Vector2.zero, "#mtut_td_1", new Vector2(170f, 170f));
+                return;
+            }
+            Time.timeScale = 0f;
+            _tutorial.Step(L("#mtut_td_1"), null, TutorialPoint(ruin.Position + Vector3.up * 0.6f), new Vector2(170f, 170f), MiniTutorial.Gesture.Tap, default, () =>
             {
                 _tutorial.Hide();
-                _replay = false;
-                _game.SetPaused(false);
-            }
-            void Lives() => _tutorial.Step(L("#mtut_td_3"), StepMark(3), _tutorial.FromRect(_livesChip), new Vector2(120f, 120f), MiniTutorial.Gesture.None, default, End);
-            TowerDefenseGame.Slot any = TutorialRuin();
-            if (any == null) foreach (var s in _game.Slots) { any = s; break; }
-            if (any == null) { Lives(); return; }
-            _tutorial.Step(L("#mtut_td_1"), StepMark(1), TutorialPoint(any.Position + Vector3.up * 0.6f), new Vector2(170f, 170f), MiniTutorial.Gesture.Tap, default, Lives);
+                Time.timeScale = _game.Fast ? 2f : 1f;
+            });
         }
 
         private void Build()
@@ -402,7 +429,8 @@ namespace CityBuilder.MiniGames
             {
                 _shownCoins = _game.Coins;
                 _coins.text = TdUi.Number(_game.Coins);
-                foreach (var (b, price) in _priced) Grey(b, _game.Coins < price);
+                if (_tutorialStep != 1 && _tutorialStep != 2)   // the tutorial's wheel keeps only the archer lit
+                    foreach (var (b, price) in _priced) Grey(b, _game.Coins < price);
             }
             _crystals.text = _game.RunCrystals.ToString();
             _call.gameObject.SetActive(_hidden.Count == 0 && !_game.Over && _game.NextWaveIn >= 0f);
@@ -462,7 +490,9 @@ namespace CityBuilder.MiniGames
                 var d = Vector2.Distance(screen, p) / scale;
                 if (d < bestD) { bestD = d; best = s; }
             }
-            if (best == null || bestD > 70f || best == _open)
+            if (best != null && bestD > 70f) best = null;
+            if (!TutorialLets(best)) return;
+            if (best == null || best == _open)
             {
                 Close();
                 return;
@@ -505,13 +535,14 @@ namespace CityBuilder.MiniGames
                     var price = TdRules.Cost(kind, 1);
                     var b = TdUi.Round(_popup, new Vector2(0.5f, 0.5f), offsets[i], 92f, new Color(0.96f, 0.9f, 0.76f), () =>
                     {
+                        if (!TutorialTowerOk(kind)) return;
                         if (_game.Build(slot, kind)) Close();
                     });
                     TdUi.Pic(b.transform, art != null ? art.Tower(kind) : null, new Vector2(0f, 6f), new Vector2(78f, 78f));
                     TdUi.Label(b.transform, L("#td_tower_" + TdRules.Id(kind)), 17, TdUi.Cream, new Vector2(0f, 58f), new Vector2(140f, 24f), TextAnchor.MiddleCenter, true, TdUi.Ink);
                     PriceTag(b.transform, price, new Vector2(0f, -50f), false);
                     _priced.Add((b, price));
-                    Grey(b, !_game.CanAfford(price));
+                    Grey(b, !_game.CanAfford(price) || !TutorialTowerOk(kind));
                 }
                 return;
             }
@@ -541,6 +572,7 @@ namespace CityBuilder.MiniGames
             }
             var sell = TdUi.Round(_popup, new Vector2(0.5f, 0.5f), new Vector2(100f, 10f), 88f, new Color(0.96f, 0.9f, 0.76f), () =>
             {
+                if (_tutorialStep >= 4) return;   // the tutorial's upgrade step: only «Улучшить»
                 _game.Sell(slot);
                 Close();
             });

@@ -156,22 +156,24 @@ namespace CityBuilder.MiniGames
         {
             var cam = Camera.main;
             if (cam == null || _ship == null) return;
-            var ship = _tutorial.FromScreen(cam.WorldToScreenPoint(_ship.position + Vector3.up * 0.6f));
+            // the ring round the ship's middle: its renderers' bounds, not its pivot (that sits at the stern; the user)
+            var bounds = new Bounds(_ship.position, Vector3.zero);
+            var first = true;
+            foreach (var r in _shipRenderers)
+            {
+                if (first) { bounds = r.bounds; first = false; }
+                else bounds.Encapsulate(r.bounds);
+            }
+            var ship = _tutorial.FromScreen(cam.WorldToScreenPoint(bounds.center));
             var side = _tutorial.FromScreen(cam.WorldToScreenPoint(new Vector3(LaneX(_lane == 2 ? 1 : _lane + 1), WaterY, _ship.position.z)));
             _tutorial.Step(L("#mtut_sea_1"), null, ship, new Vector2(260f, 260f), MiniTutorial.Gesture.Swipe, side, onTap);
         }
 
-        /// <summary>The «?» in the menu: the step again over the paused run, one tap closes it.</summary>
+        /// <summary>The «?» in the menu: the step again -- the run waits for a lane change, as in the first run.</summary>
         private void ReplayTutorial()
         {
-            _paused = true;
-            Time.timeScale = 0f;
-            ShowSwipeStep(() =>
-            {
-                _tutorial.Hide();
-                _paused = false;
-                Time.timeScale = 1f;
-            });
+            _tutorialWaiting = true;
+            ShowSwipeStep(null);
         }
 
         private static float LaneX(int lane) => (lane - 1) * SeaRunRules.LaneWidth;

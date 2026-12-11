@@ -40,3 +40,19 @@ glow = ring.filter(ImageFilter.GaussianBlur(5))
 out = Image.alpha_composite(glow, ring)
 out.save(os.path.join(OUT, 'Tut_Ring.png'))
 print('ok')
+
+# rectangular variants (the user, 2026-12-11: a rectangle round the two match-3 pieces, not an oval), 9-sliced:
+# the hole's dim edge and the gold frame, rounded corners, border 40 px
+S2, B = 128, 40
+K = 4
+m = Image.new('L', (S2 * K, S2 * K), 255)
+ImageDraw.Draw(m).rounded_rectangle((14 * K, 14 * K, (S2 - 14) * K, (S2 - 14) * K), 18 * K, fill=0)
+m = m.resize((S2, S2), Image.LANCZOS).filter(ImageFilter.GaussianBlur(3))
+img = Image.new('RGBA', (S2, S2), (255, 255, 255, 0))
+img.putalpha(m)
+img.save(os.path.join(OUT, 'Tut_HoleRect.png'))
+fr = Image.new('RGBA', (S2 * K, S2 * K), (0, 0, 0, 0))
+ImageDraw.Draw(fr).rounded_rectangle((12 * K, 12 * K, (S2 - 12) * K, (S2 - 12) * K), 20 * K, outline=(255, 214, 90, 255), width=8 * K)
+fr = fr.resize((S2, S2), Image.LANCZOS)
+Image.alpha_composite(fr.filter(ImageFilter.GaussianBlur(4)), fr).save(os.path.join(OUT, 'Tut_RingRect.png'))
+print('rect ok')

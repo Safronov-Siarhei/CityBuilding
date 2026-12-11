@@ -402,3 +402,13 @@ darkened screen with a gold-rimmed hole, a cartoon pointing hand with tap rings 
   the photo only (TD refits its FOV each frame). A sprite-less Image dim looked absent on probe photos: it was the probe's
   "off" frame reading the same RT; the dims draw.
 - Editor: toolbar «Аккаунт» -> «Мини-игры: показать обучение заново» deletes minigame_tut_done_* only.
+
+### Tutorial round 2 (the user's playtest, 2026-12-11)
+- No «шаг N из M» marks; TD lives step dropped; match-3 = ONE step (only the shown swap is taken, rounded-RECT frame
+  Tut_HoleRect/Tut_RingRect, 9-sliced border 40); sea run ring centred on the ship's renderer bounds.
+- TD blocks everything else: step 1 only the shown ruin answers, step 2 only the archer (others greyed), upgrade step
+  only the tower then «Улучшить» (sell blocked). TD now: ruin -> archer (waves start, done) -> later the upgrade.
+- «?» now works: TD reruns ruin+archer with the time stopped (if an archer is affordable and a ruin is free, else the
+  ruin shown, a tap closes); match-3 reruns the swap step; sea run waits for a lane change again.
+- TD board: the flat «Bridge» quad at the road's self-crossing removed (it drew a brown square on the winter map).
+- Unused now: #mtut_td_3, #mtut_m3_2/3, #mtut_step (kept in the sheet).

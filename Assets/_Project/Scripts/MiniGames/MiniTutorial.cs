@@ -52,7 +52,7 @@ namespace CityBuilder.MiniGames
         private Action _onTap;
         private Gesture _gesture;
         private Vector2 _focus, _swipeTo, _swipeFrom, _size;
-        private bool _hasFrom;
+        private bool _hasFrom, _rect;
         private float _clock;
         private readonly List<Image> _dots = new List<Image>();
 
@@ -135,8 +135,19 @@ namespace CityBuilder.MiniGames
         /// the step mark. With `onTap` the whole screen takes one tap and calls it; without, the game below gets the taps and
         /// the game ends the step itself (<see cref="Hide"/> or the next Step).
         /// </summary>
-        public void Step(string text, string step, Vector2 focus, Vector2 size, Gesture gesture, Vector2 swipeTo = default, Action onTap = null)
+        public void Step(string text, string step, Vector2 focus, Vector2 size, Gesture gesture, Vector2 swipeTo = default, Action onTap = null, bool rect = false)
         {
+            // a rounded rectangle (the match-3 pair) or the round hole; 9-sliced when rectangular
+            var art = TdArt.Instance;
+            var holeImg = _hole.GetComponent<Image>();
+            var ringImg = _ring.GetComponent<Image>();
+            if (art != null)
+            {
+                holeImg.sprite = rect ? art.tutHoleRect : art.tutHole;
+                ringImg.sprite = rect ? art.tutRingRect : art.tutRing;
+            }
+            holeImg.type = ringImg.type = rect ? Image.Type.Sliced : Image.Type.Simple;
+            _rect = rect;
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
             _focus = focus;
@@ -148,7 +159,7 @@ namespace CityBuilder.MiniGames
             _onTap = onTap;
             _catcher.gameObject.SetActive(onTap != null);
             _text.text = onTap != null ? text + "\n<size=20>" + Localization.Get("#mtut_tap") + "</size>" : text;
-            _step.text = step ?? "";
+            _step.text = "";   // no «шаг N из M»: the glove says enough (the user, 2026-12-11)
             // the plaque fits its line
             _plaque.sizeDelta = new Vector2(Mathf.Clamp(_text.preferredWidth + 90f, 420f, 1100f), onTap != null ? 122f : 96f);
             _text.rectTransform.sizeDelta = new Vector2(_plaque.sizeDelta.x - 40f, _plaque.sizeDelta.y - 10f);
@@ -232,7 +243,7 @@ namespace CityBuilder.MiniGames
         private void Tick()
         {
             var pulse = 1f + Mathf.Sin(_clock * 5f) * 0.03f;
-            _ring.sizeDelta = _size * 0.98f * pulse;
+            _ring.sizeDelta = _rect ? _size + Vector2.one * (Mathf.Sin(_clock * 5f) * 6f) : _size * 0.98f * pulse;
             foreach (var d in _dots) d.color = new Color(1f, 1f, 1f, 0f);
             if (_gesture == Gesture.Tap)
             {

@@ -37,3 +37,4 @@ Card: Design/features/daily-minigames.md (the decided rules).
 - 2026-12-11: sea run stage 2 BUILT (HUD, menu, hearts, end card, crystal glow/sparkles, reef shatter + splash + shake); not seen by the user.
 - 2026-12-11: sea run obstacles = reefs + current + kraken tentacle (approved, chance 0,15); cannonballs/serpent removed.
 - 2026-12-11: mini-tutorials BUILT (glove approved; first run free; «?» in game menus); sea run 1 step, m3 3, TD 4. Not played by the user.
+- 2026-12-11 round 2: tutorials block other taps, no step marks, m3 one step rect frame, «?» replays work, TD crossing square removed.

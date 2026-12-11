@@ -136,6 +136,8 @@ namespace CityBuilder.EditorTools
             art.tutHand = MiniSprite(mini + "/Tut_Hand.png");
             art.tutHole = MiniSprite(mini + "/Tut_Hole.png");
             art.tutRing = MiniSprite(mini + "/Tut_Ring.png");
+            art.tutHoleRect = MiniSprite(mini + "/Tut_HoleRect.png");
+            art.tutRingRect = MiniSprite(mini + "/Tut_RingRect.png");
             art.heart = MiniSprite(glyphs + "/Hud_Heart.png");
             art.towers = new[]
             {

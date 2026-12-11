@@ -85,6 +85,9 @@ namespace CityBuilder.EditorTools
             importer.filterMode = FilterMode.Bilinear;
             importer.textureCompression = isArt ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
             importer.spritePixelsPerUnit = isSkin ? 200f : 100f;
+            // the mini-game tutorial's rectangular hole and frame are 9-sliced (Tools/minigame/tutorial_sprites.py)
+            if (assetPath.EndsWith("/Tut_HoleRect.png") || assetPath.EndsWith("/Tut_RingRect.png"))
+                importer.spriteBorder = new Vector4(40f, 40f, 40f, 40f);
             // On Android the interface would be some 40 MB of raw RGBA and pushed the APK past
             // Telegram's 50 MB (60,3 MB on 2026-10-22). ASTC 4x4 is a quarter of that and keeps
             // the 9-slice edges and the icons' outlines clean; the editor and Windows keep the raw pictures.

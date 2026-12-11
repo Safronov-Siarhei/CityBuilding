@@ -247,15 +247,7 @@ namespace CityBuilder.MiniGames
             }
             _fords.AddRange(raw["fords"]);
 
-            // a bridge: a plank deck where the road crosses itself (x, y, yaw, length, width)
-            foreach (var b in raw["bridges"])
-            {
-                var rot = Quaternion.Euler(0f, b[2], 0f);
-                var c = P(b[0], b[1], 0.035f);
-                var u = rot * Vector3.forward * b[3] * 0.5f;
-                var v = rot * Vector3.right * b[4] * 0.5f;
-                Flat("Bridge", new[] { c - u - v, c + u - v, c + u + v, c - u + v }, roadEdgeMaterial);
-            }
+            // no bridge deck at a crossing: the user (2026-12-11) saw a brown square -- the road just crosses itself
 
             var rng = new System.Random(11);
             var ruins = raw["ruins"];
