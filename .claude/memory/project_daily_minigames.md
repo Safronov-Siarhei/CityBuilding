@@ -32,3 +32,5 @@ Card: Design/features/daily-minigames.md (the decided rules).
 2026-12-11: TEMP test switch on the modes screen over the banner («ТЕСТ: по дню/Оборона/Три в ряд»), !CB_RELEASE only.
 
 - 2026-12-11: match-3 crystal scale redone as the gold-framed glass tube «Колба» (crystal smaller, above the cup, no +1); background = the approved 3D mine render (Tools/blender/m3_mine_bg.py) in the game.
+
+- 2026-12-11: «Морской забег» stage 1 BUILT (scene SeaRun, SeaRunGame.cs, sheet tab gid 2000095): sandbox islands turned for straight shores, sandbox camera; look sent for approval; HUD/end card/menu still to do. Card daily-minigames.md.

@@ -23,6 +23,7 @@ namespace CityBuilder.MiniGames
         {
             (SceneName, "#td_name", "td"),
             (Match3Game.SceneName, "#match_name", "m3"),
+            (SeaRunGame.SceneName, "#searun_name", "sea"),
         };
 
         private static int TodayIndex

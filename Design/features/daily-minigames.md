@@ -315,3 +315,23 @@ building palette, faceted sea, cliff shores with cannon towers, reefs, a red lan
 gold chests, foam lane marks) -> `Design/concepts/minigame-searun/SeaRun_Render.png`; HUD over it by
 `Tools/ui/minigame_searun_concept.py` -> `SeaRun_A_Play.png` (menu TL, points + metres TC, 3 hearts + crystals TR,
 the game's «Колба» tube left). Sent for approval.
+Round 3 (the user, 2026-12-11): NO points scale and NO distance. Crystals simply turn up now and then on one of the three
+lanes; sailing through one = +1 crystal. Hearts stay top right. The sea looks like the sandbox's (same water), the reefs
+too; full islands with mountains and forests on both sides. Build a short stretch of the route and repeat it one after
+another for the whole way. (Gold chests have nothing to give now -- dropped.)
+
+### Sea run stage 1 BUILT (2026-12-11, look for approval; user not seen in the game)
+- Scene `SeaRun` (SetupProjectSeaRun.cs, in the build list), `Scripts/MiniGames/SeaRunGame.cs` (+ SeaRunRules, SeaRunStats);
+  in the «Игра дня» rotation as the 3rd game (`#searun_name`) and in the test switch.
+- The route = ONE stretch built at start from install library islands, laid end to end per shore with
+  `searun_island_overlap` (30): left Isl-start4 (turn 0) + Isl-bot1 (turn 2), right Isl-bot1 (0) + Isl-start4 (2) --
+  the pairs/quarter-turns with the straightest shores, found by a search over the library's land cells (islands are round
+  blobs: one island per shore left open sea). The stretch is cloned 3x and moved ahead. Sandbox Ground/Relief/Water prefabs
+  (water through LightenCoast), trees on Forest cells (TdFir/TdLeafy merged per material), island decor merged.
+- Camera = sandbox angle (pitch 50, FOV 60), `searun_camera_distance` 26, looks `searun_camera_ahead` 8 ahead.
+- Gameplay already in: 3 lanes (swipe / arrows), reefs (DecorRocks on a turquoise disc), shore cannonball (red ring, ball
+  falls in the last `searun_cannon_warn_sec`), serpent across 2 lanes (after 15 s), crystals (+1 at once), 3 hearts, denser
+  over time (`searun_gap_*`). HUD is a placeholder (♥ text + «+N»); end card, menu button, pause NOT yet.
+- Sheet: tab «Мини-игра: морской забег» (gid 2000095), 16 `searun_*` keys.
+- Known: crystal and red ring are too small on screen; channel narrow (shallows reach the lanes).
+- Probe photos: Design/concepts/minigame-searun/SeaRun_Unity_*.png (the probe test was deleted).
