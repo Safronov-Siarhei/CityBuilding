@@ -281,3 +281,6 @@ The user disliked the plain vertical crystal scale and asked for another backgro
 (`Tools/ui/minigame_match3_look_concepts.py` -> `Design/concepts/minigame-match3/Look_*.png`):
 scales А growing crystal cluster lit from the bottom, Б mine cart on switchback rails to the crystal, В round ring
 around the crystal + crystals won this run; backgrounds 1 crystal cave, 2 mine tunnel into the depth, 3 open quarry by day.
+Then the user asked for the SAME vertical scale, only prettier: `Tools/ui/minigame_match3_bar_concepts.py` ->
+`Bar_1..3.png` + `Bar_All.png`: 1 glass tube in a gold frame with a glowing potion and bubbles, 2 wooden gauge with iron
+bands and 10 gem sockets lighting up, 3 the bar is a long faceted crystal lit from inside. Waiting for the pick.
