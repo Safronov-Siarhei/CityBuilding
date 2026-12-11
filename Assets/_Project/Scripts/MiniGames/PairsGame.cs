@@ -27,7 +27,7 @@ namespace CityBuilder.MiniGames
         public static float NextRoundSeconds => Mathf.Max(0.1f, M("pairs_next_round_sec"));
 
         /// <summary>Round `round` (1-based): its columns and rows; past the last round in the sheet the last one repeats.
-        /// The card count is made even (a cell is dropped when cols x rows is odd).</summary>
+        /// The card count is made even: an odd field leaves its centre cell empty.</summary>
         public static (int cols, int rows) Size(int round)
         {
             var r = Mathf.Clamp(round, 1, Rounds);
@@ -157,10 +157,13 @@ namespace CityBuilder.MiniGames
             const float areaW = 760f, areaH = 560f, gap = 12f;
             var ch = Mathf.Min(170f, (areaH - gap * (rows - 1)) / rows, ((areaW - gap * (cols - 1)) / cols) / 0.89f);
             var cw = ch * 0.89f;
-            for (var i = 0; i < count; i++)
+            // an odd field (3x3, 5x5) leaves its centre cell empty (the user's sizes, 2026-12-11)
+            var skip = cols * rows % 2 == 1 ? rows / 2 * cols + cols / 2 : -1;
+            for (int i = 0, cell = 0; i < count; i++, cell++)
             {
-                var x = i % cols;
-                var y = i / cols;
+                if (cell == skip) cell++;
+                var x = cell % cols;
+                var y = cell / cols;
                 var at = new Vector2((x - (cols - 1) / 2f) * (cw + gap), ((rows - 1) / 2f - y) * (ch + gap));
                 _cards.Add(MakeCard(deal[i], at, new Vector2(cw, ch)));
             }
