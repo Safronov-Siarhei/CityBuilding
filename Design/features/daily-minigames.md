@@ -439,6 +439,7 @@ The user's decisions so far:
   crystals 1 a round (+1 from round 4), peek 2 s + 0,05 s a card, flip 0,22 s, miss shown 0,8 s, rounds 4x3, 4x4, 5x4,
   6x4, 6x5, 6x6 (the last repeats). Texts #pairs_name/_round_n/_over/_rounds_n, #mtut_pairs_1.
   - «Seen» = opened by the player's tap this round; the start peek does NOT count (else every miss after it would cost a heart).
+  - Opening a KNOWN wrong card second (seen before, not the pair) costs nothing: only the first card's twin is checked (the user, 2026-12-11: «оставить так»).
   - Tutorial (one step, no words): after the first peek the glove taps one card of a pair, then its twin; no other card
     is taken; «?» in the menu shows it again on a pair still face down. The first run is free (energy) like the others.
   - End card: «Сердца кончились» / record by rounds cleared, «Раундов: N», crystals, ×2 for an ad, «В меню», «Ещё раз».
