@@ -76,7 +76,8 @@ namespace CityBuilder.MiniGames
             TdUi.Label(panel, Localization.Get("#td_next_energy"), 24, TdUi.Ink, new Vector2(0f, 10f), new Vector2(500f, 34f), TextAnchor.MiddleCenter, true);
             _noEnergyTimer = TdUi.Label(panel, "", 42, TdUi.Ink, new Vector2(0f, -36f), new Vector2(300f, 50f), TextAnchor.MiddleCenter, true);
             Button ad = null;
-            ad = TdUi.Green(panel, string.Format(Localization.Get("#td_ad_energy"), TdEnergy.AdGift), new Vector2(0f, -135f), new Vector2(420f, 90f), 30, () =>
+            // «Смотреть и играть» (the user, 2026-12-11, format Б): after the ad the run starts at once, no going back to the modes
+            ad = TdUi.Green(panel, Localization.Get("#td_watch_and_play"), new Vector2(0f, -135f), new Vector2(420f, 90f), 30, () =>
             {
                 ad.interactable = false;
                 var shown = RewardedAds.Show("td_energy", ok =>
@@ -84,7 +85,7 @@ namespace CityBuilder.MiniGames
                     if (ok)
                     {
                         TdEnergy.Give(TdEnergy.AdGift);
-                        CloseWindow();  // back on the modes screen: «Играть» now has the energy
+                        Play();  // spends the energy just given and goes straight to the loading screen
                     }
                     else if (ad != null) ad.interactable = true;
                 });

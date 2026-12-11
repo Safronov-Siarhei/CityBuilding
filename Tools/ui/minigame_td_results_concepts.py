@@ -162,3 +162,95 @@ for name, f in [('TD_End_A', end_a), ('TD_End_Record', lambda: end_a(True)), ('T
                 ('TD_Energy_A', energy_a), ('TD_Energy_B', energy_b)]:
     f().convert('RGB').save(OUT + name + '.png')
 print('written to', OUT)
+
+
+# ---------------------------------------------------------------- round 2: the ×2 button on card Б (the user, 2026-12-11)
+
+def card_b(img, title_record=True):
+    d = ImageDraw.Draw(img)
+    box = (660, 230, 1260, 830)
+    parchment(img, box)
+    band(img, (960, 250), 700, 'Новый рекорд!', 56, True)
+    d.text((960, 380), 'Волна 12', font=font(72), fill=INK, anchor='mm')
+    d.text((960, 435), 'прошлый рекорд: 9', font=font(28, True), fill=(120, 80, 40), anchor='mm')
+    return d
+
+
+def ad_badge(img, c, r=26):
+    """The «реклама» mark: a small dark-red disc with the play triangle -- reads as «за видео»."""
+    dd = ImageDraw.Draw(img)
+    dd.ellipse((c[0] - r - 4, c[1] - r - 4, c[0] + r + 4, c[1] + r + 4), fill=(255, 246, 222))
+    dd.ellipse((c[0] - r, c[1] - r, c[0] + r, c[1] + r), fill=(176, 40, 32))
+    dd.polygon([(c[0] - r * 0.35, c[1] - r * 0.5), (c[0] - r * 0.35, c[1] + r * 0.5), (c[0] + r * 0.55, c[1])], fill=(255, 255, 255))
+
+
+def arrow(d, a, b, colour=(60, 140, 30), w=12):
+    d.line((a, b), fill=colour, width=w)
+    d.polygon([(b[0] + 6, b[1]), (b[0] - 22, b[1] - 20), (b[0] - 22, b[1] + 20)], fill=colour)
+
+
+def x2_a():
+    """1: two «take» buttons -- «Забрать 4» plain, «Забрать 8» green with the ad badge."""
+    img = game()
+    d = card_b(img)
+    put(img, pic(CRYSTAL, height=84), (890, 520))
+    d.text((950, 520), '+4', font=font(72), fill=INK, anchor='lm')
+    green_button(img, (720, 595, 1200, 700), '', 40)
+    stroked(d, (930, 643), 'Забрать 8', 44, fill=(255, 255, 255), stroke=(40, 90, 20))
+    put(img, pic(CRYSTAL, height=54), (1100, 643))
+    ad_badge(img, (1192, 600))
+    wood_button(img, (790, 720, 1130, 795), 'Забрать 4', 34)
+    caption(img, ['1. Две кнопки «Забрать»: зелёная большая -- «Забрать 8» со значком рекламы,',
+                  'деревянная поменьше -- «Забрать 4». Игрок выбирает, сколько взять.'])
+    return img
+
+
+def x2_b():
+    """2: the numbers show the doubling -- 4 -> 8 -- and one button «Удвоить» with the ad badge."""
+    img = game()
+    d = card_b(img)
+    put(img, pic(CRYSTAL, height=74), (790, 525))
+    d.text((840, 525), '4', font=font(68), fill=INK, anchor='lm')
+    arrow(d, (905, 525), (1000, 525))
+    put(img, pic(CRYSTAL, height=96), (1060, 525))
+    stroked(d, (1115, 525), '8', 84, fill=(255, 214, 90), stroke=(90, 50, 10), anchor='lm')
+    green_button(img, (740, 595, 1180, 695), 'Удвоить', 46)
+    ad_badge(img, (1172, 600))
+    stroked(d, (960, 750), 'Нет, спасибо', 30, fill=(120, 80, 40), stroke=(246, 232, 196))
+    caption(img, ['2. Сразу видно, во что превратится награда: 4 -> 8 (восьмёрка золотая, крупнее).',
+                  'Одна кнопка «Удвоить» со значком рекламы, отказ -- тихая надпись «Нет, спасибо».'])
+    return img
+
+
+def x2_c():
+    """3: a gold wax seal «×2» stamped next to the crystals -- tap the seal to watch; «Забрать» below."""
+    img = game()
+    d = card_b(img)
+    put(img, pic(CRYSTAL, height=100), (860, 560))
+    d.text((925, 560), '+4', font=font(80), fill=INK, anchor='lm')
+    # the seal
+    c, r = (1135, 555), 78
+    shadow_box(img, (c[0] - r, c[1] - r, c[0] + r, c[1] + r), r, 10, 140)
+    pts = []
+    import math
+    for i in range(32):
+        rr = r if i % 2 == 0 else r - 9
+        a = math.pi * 2 * i / 32
+        pts.append((c[0] + rr * math.cos(a), c[1] + rr * math.sin(a)))
+    d.polygon(pts, fill=(214, 156, 40))
+    d.ellipse((c[0] - r + 18, c[1] - r + 18, c[0] + r - 18, c[1] + r - 18), fill=(240, 190, 70), outline=(160, 100, 20), width=4)
+    stroked(d, (c[0], c[1] - 10), '×2', 50, fill=(255, 250, 230), stroke=(120, 70, 10))
+    d.polygon([(c[0] - 10, c[1] + 22), (c[0] - 10, c[1] + 46), (c[0] + 12, c[1] + 34)], fill=(120, 70, 10))
+    wood_button(img, (790, 690, 1130, 775), 'Забрать', 36)
+    caption(img, ['3. Золотая печать «×2» рядом с кристаллами, она слегка покачивается.',
+                  'Тап по печати -- реклама, и «+4» на глазах становится «+8». Ниже одна кнопка «Забрать».'])
+    return img
+
+
+for name, f in [('TD_X2_1', x2_a), ('TD_X2_2', x2_b), ('TD_X2_3', x2_c)]:
+    f().convert('RGB').save(OUT + name + '.png')
+im = [Image.open(OUT + f'TD_X2_{i}.png').resize((960, 540)) for i in (1, 2, 3)]
+sheet = Image.new('RGB', (1920, 1080), (30, 22, 14))
+for i, a in enumerate(im):
+    sheet.paste(a, ((i % 2) * 960 if i < 2 else 480, (i // 2) * 540))
+sheet.save(OUT + 'TD_X2_All.png')

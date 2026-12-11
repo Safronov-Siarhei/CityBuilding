@@ -196,3 +196,12 @@ sandbox; simplest end windows (discuss); 0-energy ad format (propose).
   (А small card; Б the same gold «Новый рекорд!»; В no window, ribbon on the field; Г one line + round ×2) and
   TD_Energy_*.png (А the banner's «Играть» turns into «Играть за рекламу», one tap = ad -> game; Б a small window
   «Смотреть и играть»). Note: the game is endless, there is no victory -- the "victory" proposal is the record card.
+
+## The user's picks 2026-12-11
+- **0 energy -> format Б BUILT**: «Играть» with no energy opens the small «Нет энергии» window (bolt 0/N, timer, X);
+  its one green button «Смотреть и играть» (`#td_watch_and_play`) shows the ad, gives the energy and calls `Play()`
+  at once -> loading screen -> game (DailyGameMenu.OpenNoEnergy). Not seen.
+- **End window = card Б** (the parchment card, gold ribbon «Новый рекорд!» on a record; assumed: the red «Поражение»
+  ribbon otherwise), but the ×2-for-an-ad button needs ANOTHER concept: three sent (TD_X2_1..3 / TD_X2_All.png):
+  1 two «Забрать» buttons (green «Забрать 8» + ad badge, wood «Забрать 4»); 2 «4 -> 8» shown + «Удвоить» + quiet
+  «Нет, спасибо»; 3 a gold wax seal «×2» by the crystals, tap = ad, then one «Забрать». WAITING for the pick.
