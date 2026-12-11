@@ -38,6 +38,7 @@ namespace CityBuilder.MiniGames
         public static float CamDistance => Mathf.Max(5f, M("searun_camera_distance"));
         public static float CamAhead => M("searun_camera_ahead");
         public static float IslandOverlap => M("searun_island_overlap");
+        public static float StartClear => Mathf.Max(20f, M("searun_start_clear"));
     }
 
     /// <summary>
@@ -138,7 +139,7 @@ namespace CityBuilder.MiniGames
             _shipX = LaneX(_lane);
             _ship.position = new Vector3(_shipX, WaterY, 0f);
             _cam = Camera.main != null ? Camera.main.transform : null;
-            _nextSpawnZ = 30f;
+            _nextSpawnZ = SeaRunRules.StartClear;   // open water first: no obstacle right at the start (the user)
             BuildHud();
             PlaceCamera();
         }
