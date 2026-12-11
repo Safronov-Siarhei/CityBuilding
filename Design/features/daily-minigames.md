@@ -1,6 +1,6 @@
 # Daily mini-games in the main menu (+ a link to a battle pass later)
 
-> **Status (2026-12-11): round 2026-12-11 BUILT (tower spots clear, portal life, range keys, sandbox-style HUD); end windows + 0-energy format = CONCEPTS waiting for the user. Before: (2026-12-10) game 1 «Оборона башнями» BUILT (setup green, one PlayMode probe run: board, waves, towers, defeat work), not seen by the user.** The other six are not made for now.
+> **Status (2026-12-11): game 2 «Три в ряд» BUILT (setup x2 green, one PlayMode probe: 25 moves, 3315 points, 3 crystals, end card) + the banner's «Игра дня» rotation (the two games alternate by day); NOT seen by the user. TD playtest round BUILT, not seen.** Games 3-7 not made for now.
 
 ## The user's rules (do not re-ask)
 - Purpose: a way to EARN FREE CRYSTALS and spend time; they should raise play time -> simple but engaging mechanics.
@@ -244,4 +244,30 @@ The user's decisions so far:
 - Game picker on the «Мини-игры» banner, concepts sent 2026-12-11 (`Tools/ui/minigames_picker_concepts.py` ->
   Design/concepts/minigame-match3/Picker_*.png): А «Игра дня» (the banner plays today's game, they alternate by day);
   Б a small window with two game cards after «Играть»; В two round game icons over «Играть», the picked one lit, no
-  window (recommended). Waiting for the pick.
+  window (recommended). **The user picked А «Игра дня»** (2026-12-11).
+
+### Game 2 BUILT (2026-12-11), not seen by the user
+- **Rotation:** `DailyGameMenu.Games` (TD «td», match-3 «m3»); `TodayIndex` = local date's day number % count, so the
+  games alternate by day; the banner motto shows «Сегодня: <name>» (`#banner_today`, ModeBannersController), «Играть»
+  (and «Ещё раз» on any end card) loads today's game. One energy pool for all games (TdEnergy).
+- **Scene** `Scenes/Match3.unity` (SetupProjectMatch3.BuildMatch3Scene, registered in EditorBuildSettings): camera,
+  EventSystem, settings card, `Match3Game` -- the whole game is UI built at run time (canvas 1280x720 reference).
+- **Art** `UI/MiniGame/M3_<Stone|Coal|Copper|Iron|Gold|Crystal>.png` (128 px) + `M3_Mine.jpg` (1280x720 wall), ~90 KB,
+  in the install; made by `python Tools/minigame/m3_assets.py` (re-run after changing m3_pieces.py or mine()).
+- **Rules (code: Match3Game.cs, numbers MatchRules):** 8x8 board, cell 58; swap by swipe or tap-tap; a swap with no
+  row goes back; every run of 3+ clears; points = Σ piece points × row mult (4 = row4, 5+ = row5) × cascade mult
+  (1 + step × (chain-1)); each cleared piece adds `match_time_per_piece` s (bar capped at time_max); the bar drains
+  `drain_start + drain_growth × elapsed` per second; kinds grow by one every `kinds_every_sec` up to kinds_max (order
+  stone, coal, copper, iron, gold, crystal); a full scale credits `scale_crystals` at once (Wallet + MatchStats), next
+  scale × `scale_growth`; no move left -> «Перемешиваем» reshuffle; time 0 -> end card.
+- **HUD:** menu TL (pauses, hides the rest: settings / main menu, as TD), points TC, time bar over the board, crystal
+  scale left («N / M очков», +1 crystal on top, pulses on a crystal), ore column right (locked greyed, «скоро» under
+  the next), crystals chip TR, popups «+N», «Цепочка ×N!», «Новая руда!».
+- **End card** is now shared: `MiniGameEndCard.Show` (TD and match-3): title («Время вышло» / gold «Новый рекорд!»),
+  «Очки: N», previous record, +N crystals, green «Забрать 2N» (ad place `match_double` / `td_double`), «В меню» +
+  «Ещё раз». Record per game: `MatchStats` (PlayerPrefs minigame.match.record / .crystals).
+- **Sheet:** tab «Мини-игра: три в ряд» (gid 2000094) merged into minigametd.csv (sheet_tabs.csv), 22 `match_*`
+  keys; 11 texts `#banner_today`, `#match_*` on «Тексты: интерфейс и меню» (prefix `#m3_` is the CAMPAIGN's -- do not
+  use it); «Оглавление» row 40.
+- **Open:** balance untuned (the probe bot, picking the first move it found, made 3 crystals in 25 moves with the time
+  held full); the user's playtest; special pieces maybe later.

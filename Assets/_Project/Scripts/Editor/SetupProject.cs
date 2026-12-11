@@ -102,6 +102,8 @@ namespace CityBuilder.EditorTools
             BuildSplashScene();
             // the daily mini-game «Оборона башнями» (SetupProjectTowerDefense; the user, 2026-12-10)
             BuildTowerDefenseScene();
+            // mini-game 2 «Три в ряд» (SetupProjectMatch3; the user, 2026-12-11), the banner's game every other day
+            BuildMatch3Scene();
 
             EditorBuildSettings.scenes = new[]
             {
@@ -111,6 +113,7 @@ namespace CityBuilder.EditorTools
                 new EditorBuildSettingsScene(CampaignOpeningScenePath, true),
                 new EditorBuildSettingsScene(CampaignMapScenePath, true),
                 new EditorBuildSettingsScene(TowerDefenseScenePath, true),
+                new EditorBuildSettingsScene(Match3ScenePath, true),
             };
 
             CleanupTemplateAssets();

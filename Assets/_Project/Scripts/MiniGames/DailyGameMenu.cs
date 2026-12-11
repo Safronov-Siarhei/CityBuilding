@@ -16,6 +16,20 @@ namespace CityBuilder.MiniGames
     {
         public const string SceneName = "TowerDefense";
 
+        // ---------------------------------------------------------------- the game of the day (the user, 2026-12-11, picker А)
+
+        /// <summary>The mini-games in turn order; the banner plays today's one, they change at local midnight.</summary>
+        private static readonly (string scene, string nameKey, string id)[] Games =
+        {
+            (SceneName, "#td_name", "td"),
+            (Match3Game.SceneName, "#match_name", "m3"),
+        };
+
+        private static int TodayIndex => (int)(System.DateTime.Now.Date.Ticks / System.TimeSpan.TicksPerDay % Games.Length);
+
+        /// <summary>Today's game's name, for the banner's «Сегодня: …».</summary>
+        public static string TodayName => Localization.Get(Games[TodayIndex].nameKey);
+
         private GameObject _window;
         private Text _noEnergyTimer;
 
@@ -57,9 +71,10 @@ namespace CityBuilder.MiniGames
                 OpenNoEnergy();
                 return;
             }
-            GameAnalytics.Log("minigame_start", "game", "td");
+            var game = Games[TodayIndex];
+            GameAnalytics.Log("minigame_start", "game", game.id);
             CloseWindow();
-            LoadingScreen.Load(SceneName, true, TdRules.LoadingSeconds);
+            LoadingScreen.Load(game.scene, true, TdRules.LoadingSeconds);
         }
 
         private void OpenNoEnergy()

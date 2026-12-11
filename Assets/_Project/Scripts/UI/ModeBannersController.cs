@@ -352,7 +352,11 @@ namespace CityBuilder.UI
             _shownPicked = Picked;
             // which mode card the player looked at (instead of counting the chevrons, the user 2026-12-06)
             GameAnalytics.Log("mode_card_view", "mode", ModeName(_shownPicked));
-            if (motto != null) motto.text = Localization.Get(MottoKeys[Mathf.Clamp(_shownPicked, 0, MottoKeys.Length - 1)]);
+            if (motto != null)
+                motto.text = _shownPicked == MiniGames
+                    // the game of the day (the user, 2026-12-11): «Сегодня: Три в ряд»
+                    ? Localization.Format("#banner_today", CityBuilder.MiniGames.DailyGameMenu.TodayName)
+                    : Localization.Get(MottoKeys[Mathf.Clamp(_shownPicked, 0, MottoKeys.Length - 1)]);
             if (playButton != null)
             {
                 var locked = Locked(_shownPicked);

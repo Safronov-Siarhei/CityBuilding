@@ -1,6 +1,6 @@
 ---
 name: project_daily_minigames
-description: Daily mini-games (2026-12-10) -- tower defence «Оборона башнями» BUILT (own scene, sheet tab, menu card), not seen; other 6 not for now; card daily-minigames.md
+description: Daily mini-games -- TD «Оборона башнями» + ore match-3 «Три в ряд» BUILT (own scenes/sheet tabs), banner plays «Игра дня» alternating by day; not seen; card daily-minigames.md
 metadata:
   type: project
 ---
@@ -27,3 +27,5 @@ Card: Design/features/daily-minigames.md (the decided rules).
 2026-12-11: ×2 format 1 picked and BUILT: end card «Поражение»/gold «Новый рекорд!», wave, +N, green «Забрать 2N»+ad badge, wood «Забрать N». Not seen.
 2026-12-11 Editor playtest fixes BUILT (not seen): round yellow ×1/×2, menu hides HUD, wave text shaded, chips centred, lives round heart, end card В меню + Ещё раз (energy or the no-energy window), small no-energy window with «Подождать».
 2026-12-11 game 2 = ore match-3 (discussion): 2D, draining time bar refilled by matches, points fill a scale (full = +1 crystal, next longer), more ore kinds over time, points for long rows/cascades/costly ore, no special pieces for now. Concept M3_A_Play.png sent, waiting.
+
+2026-12-11: pieces approved, picker А «Игра дня» picked; match-3 BUILT (Match3Game.cs, scene Match3, tab gid 2000094, shared MiniGameEndCard), rotation by day on the banner; setup x2 green, probe plays; NOT seen, balance untuned.
