@@ -104,7 +104,8 @@ namespace CityBuilder.MiniGames
         private readonly List<GameObject> _hidden = new List<GameObject>();
         private readonly List<Debris> _debris = new List<Debris>();
         private readonly List<Renderer> _shipRenderers = new List<Renderer>();
-        private ParticleSystem _sparks, _splash, _dust;
+        private ParticleSystem _sparks, _splash, _dust, _wake;
+        private float _wakeClock;
         private float _shakeLeft, _jolt, _sinkTime, _chipPunch, _heartPunch;
         private Mesh _crystalMesh, _shallowMesh, _glowMesh, _streakMesh, _tentacleMesh, _rippleMesh;
         private MaterialPropertyBlock _rippleBlock;
@@ -205,7 +206,12 @@ namespace CityBuilder.MiniGames
             {
                 if (prefab == null) continue;
                 var go = Instantiate(prefab, root);
-                go.transform.localPosition = at + (prefab == island.Water ? new Vector3(0f, side * 0.004f + startZ * 0.00002f, 0f) : Vector3.zero);
+                // islands of one shore overlap: each lies on its own height so no two surfaces share a plane (flicker,
+                // the user 2026-12-11); the waters sit a little low so a neighbour's beach never fights them
+                var layer = startZ > 0f ? 1 : 0;
+                go.transform.localPosition = at + (prefab == island.Water
+                    ? new Vector3(0f, -0.03f - layer * 0.012f + side * 0.003f, 0f)
+                    : new Vector3(0f, layer * 0.025f, 0f));
                 go.transform.localRotation = q * prefab.transform.rotation;
                 if (island.Palette != null)
                     foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = island.Palette;
@@ -320,6 +326,7 @@ namespace CityBuilder.MiniGames
             foreach (var seg in _segments)
                 if (seg.position.z + _segmentLength < _shipZ - 30f) seg.position += new Vector3(0f, 0f, _segmentLength * _segments.Count);
             _sea.position = new Vector3(0f, _sea.position.y, _shipZ);
+            Wake(dt);
             Spawn();
             TickThings(dt);
             PlaceCamera();
@@ -686,10 +693,10 @@ namespace CityBuilder.MiniGames
         private IEnumerator EndLater()
         {
             yield return new WaitForSecondsRealtime(1.4f);
-            var previous = SeaRunStats.PreviousRecord > 0 ? string.Format(L("#td_prev_record"), SeaRunStats.PreviousRecord) : null;
             if (_menu != null) CloseMenu();
+            // only the crystal row: «Кристаллов: N» and the previous record said nothing the «+N» does not (the user)
             _window = MiniGameEndCard.Show(_safe, L("#searun_wrecked"), SeaRunStats.LastWasRecord,
-                string.Format(L("#searun_crystals_n"), _crystals), previous, _crystals, "searun_double", Double, BackToMenu);
+                null, null, _crystals, "searun_double", Double, BackToMenu);
             HideHud(_window.transform);
         }
 
@@ -723,6 +730,7 @@ namespace CityBuilder.MiniGames
             _sparks = Fx("Sparks", sparkMaterial, 0f);
             _splash = Fx("Splash", splashMaterial, 9f);
             _dust = Fx("Dust", dustMaterial, -0.4f);
+            _wake = Fx("Wake", splashMaterial, 0f);
         }
 
         private ParticleSystem Fx(string name, Material material, float gravity)
@@ -760,6 +768,28 @@ namespace CityBuilder.MiniGames
                 applyShapeToPosition = false,
             };
             ps.Emit(e, 1);
+        }
+
+        /// <summary>
+        /// The ship cutting the water (the user, 2026-12-11): foam left at the bow spreading out sideways (the ship sails on,
+        /// so it opens into a V behind it), a foam trail off the stern, and a little spray thrown up at the bow.
+        /// </summary>
+        private void Wake(float dt)
+        {
+            _wakeClock -= dt;
+            if (_wakeClock > 0f) return;
+            _wakeClock = 0.025f;
+            var p = _ship.position;
+            var y = WaterY + 0.04f;
+            var foam = new Color(1f, 1f, 1f, 0.75f);
+            for (var side = -1; side <= 1; side += 2)
+                EmitOne(_wake, new Vector3(p.x + side * 0.45f, y, p.z + 2.2f), new Vector3(side * Random.Range(1.6f, 2.4f), 0f, Random.Range(-0.6f, 0f)),
+                    Random.Range(0.35f, 0.6f), Random.Range(1.3f, 1.8f), foam);
+            EmitOne(_wake, new Vector3(p.x + Random.Range(-0.35f, 0.35f), y, p.z - 2.3f), new Vector3(Random.Range(-0.3f, 0.3f), 0f, -0.4f),
+                Random.Range(0.45f, 0.75f), Random.Range(1f, 1.4f), foam);
+            if (Random.value < 0.35f)
+                EmitOne(_splash, new Vector3(p.x + Random.Range(-0.4f, 0.4f), y, p.z + 2.5f),
+                    new Vector3(Random.Range(-1.5f, 1.5f), Random.Range(1.5f, 2.6f), Random.Range(0.5f, 1.5f)), Random.Range(0.15f, 0.28f), 0.45f, foam);
         }
 
         private void Splash(Vector3 at, int count, float power)

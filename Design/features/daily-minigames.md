@@ -364,3 +364,12 @@ another for the whole way. (Gold chests have nothing to give now -- dropped.)
   alpha per ring by MaterialPropertyBlock) spread 0.6 -> 2.6 and fade over 1.5 s while the arm is up; small quick rings
   (0.3 -> 1.1, 0.6 s) while the water boils before it rises. Photo Tentacle_Ripples.png. Tentacle still chance 0.
 - 2026-12-11: the user APPROVED the tentacle -> `searun_tentacle_chance` 0,15 (CSV + sheet; rides with the next setup).
+
+### Sea run fixes 2026-12-11 (the user's playtest; code only, NO setup -- rides with the next one)
+- Ship wake: foam particles left at the bow spreading sideways (a V behind the ship), a stern trail, bow spray
+  (4th shared system `_wake`, gravity 0, SeaRunSplash material).
+- Ground flicker / «double texture»: overlapping islands of one shore were coplanar. The second island of each shore now
+  lies +0.025 higher; all island waters sit 0.03 low (+0.012 more for the second) so a neighbour's beach never z-fights.
+  Not verified on screen.
+- End card: MiniGameEndCard with mainLine null shows only the crystal row, bigger (gem 84, «+N» 50) and centred higher;
+  the sea run passes null (no «Кристаллов: N», no previous record). #searun_crystals_n is unused now (kept in the sheet).

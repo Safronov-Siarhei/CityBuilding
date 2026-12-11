@@ -20,12 +20,20 @@ namespace CityBuilder.MiniGames
             var art = TdArt.Instance;
             var panel = TdUi.Window(safe, record ? Localization.Get("#td_new_record") : title, new Vector2(420f, 420f), out var window,
                 record ? new Color(1f, 0.84f, 0.35f) : (Color?)null);
-            TdUi.Label(panel, mainLine, 46, TdUi.Ink, new Vector2(0f, 100f), new Vector2(380f, 56f), TextAnchor.MiddleCenter, true);
-            if (record && !string.IsNullOrEmpty(previousLine))
-                TdUi.Label(panel, previousLine, 18, new Color(0.47f, 0.31f, 0.16f), new Vector2(0f, 62f), new Vector2(380f, 26f), TextAnchor.MiddleCenter, false);
+            // no main line (the sea run: its score IS the crystals, the user 2026-12-11) -> the crystal row alone, bigger,
+            // centred in the space above the buttons
+            var plain = string.IsNullOrEmpty(mainLine);
+            if (!plain)
+            {
+                TdUi.Label(panel, mainLine, 46, TdUi.Ink, new Vector2(0f, 100f), new Vector2(380f, 56f), TextAnchor.MiddleCenter, true);
+                if (record && !string.IsNullOrEmpty(previousLine))
+                    TdUi.Label(panel, previousLine, 18, new Color(0.47f, 0.31f, 0.16f), new Vector2(0f, 62f), new Vector2(380f, 26f), TextAnchor.MiddleCenter, false);
+            }
             // the crystal as big as its number (the user: «+0» was too big next to it)
-            var gem = TdUi.Pic(panel, art != null ? art.crystal : null, new Vector2(-34f, 14f), new Vector2(64f, 64f));
-            var gain = TdUi.Label(panel, "+" + crystals, 36, TdUi.Ink, new Vector2(10f, 14f), new Vector2(120f, 48f), TextAnchor.MiddleLeft, true);
+            var rowY = plain ? 62f : 14f;
+            var gemSize = plain ? 84f : 64f;
+            var gem = TdUi.Pic(panel, art != null ? art.crystal : null, new Vector2(-34f, rowY), new Vector2(gemSize, gemSize));
+            var gain = TdUi.Label(panel, "+" + crystals, plain ? 50 : 36, TdUi.Ink, new Vector2(10f, rowY), new Vector2(160f, 60f), TextAnchor.MiddleLeft, true);
             panel.gameObject.AddComponent<TdChipCentre>().Bind(gem.rectTransform, gain);
             if (crystals > 0)
             {
