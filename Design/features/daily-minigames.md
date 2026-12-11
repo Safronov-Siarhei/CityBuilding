@@ -378,4 +378,7 @@ another for the whole way. (Gold chests have nothing to give now -- dropped.)
 ## Mini-tutorials (discussion 2026-12-11)
 The user's decisions: the game WAITS for the action (a hand shows the gesture + a short line; the game goes on only after the
 player did it), 2-4 steps per game; shown in each game's first run (that run costs no energy) and again via a «?» button in
-the game's menu. Step scripts proposed (not yet confirmed), concepts as screens to follow.
+the game's menu. Sea run: ONE step only (the user: no current/tentacle steps) -- swipe to change lanes.
+Proposed steps: TD 4 (tap a ruin / pick a tower / upgrade / don't let orcs reach the hall), match-3 3 (swap two pieces /
+time bar / flask). Concepts: Design/concepts/minigame-tutorials/Tut_*.png (Tools/ui/minigame_tutorial_concepts.py):
+darkened screen with a gold-rimmed hole, a cartoon pointing hand with tap rings or a dotted swipe trail, a parchment plaque.
