@@ -429,4 +429,5 @@ The user's decisions so far:
 - Start peek: every card face up for 2-3 s at each round start (a bit longer on big rounds), then flips down in a wave.
 - A heart is lost only for a FORGETFUL miss: the first card's twin had already been seen and the player opened another card. A miss on unseen cards is free.
 - Concept screens Design/concepts/minigame-pairs/Pairs_*.png (Tools/ui/minigame_pairs_concept.py): oak table with a map scroll, 4x4 round, colour per building kind, parchment back with a red tower crest, faded found pair with a green check, peek bar under «Раунд N», 5 red hearts top right.
-- Still open: the user's verdict on the concept; tutorial (one tap step).
+- Card back CHOSEN «Корона» (2026-12-11, after the red tower crest and 4 backs were rejected): deep red velvet, gold corner fittings, a gold wax seal with a crown (Tools/ui/minigame_pairs_seals.py seal_crown). Homes' face colour moved red -> rose so no face reads as a back. Screens: Pairs_C_Crown.png.
+- Still open: the user's verdict on the whole screen; tutorial (one tap step).
