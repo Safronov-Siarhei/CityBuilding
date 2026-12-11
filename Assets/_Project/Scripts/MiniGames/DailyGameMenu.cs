@@ -25,7 +25,37 @@ namespace CityBuilder.MiniGames
             (Match3Game.SceneName, "#match_name", "m3"),
         };
 
-        private static int TodayIndex => (int)(System.DateTime.Now.Date.Ticks / System.TimeSpan.TicksPerDay % Games.Length);
+        private static int TodayIndex
+        {
+            get
+            {
+#if !CB_RELEASE
+                var forced = TestPick;
+                if (forced >= 0 && forced < Games.Length) return forced;
+#endif
+                return DayIndex;
+            }
+        }
+
+        private static int DayIndex => (int)(System.DateTime.Now.Date.Ticks / System.TimeSpan.TicksPerDay % Games.Length);
+
+#if !CB_RELEASE
+        // TEMPORARY test switch (the user, 2026-12-11): the modes screen's «ТЕСТ» button forces a game over the day's
+        // rotation; -1 = by the day. Compiled out of a release (-release defines CB_RELEASE).
+        private const string TestPickKey = "minigame.test_pick";
+        public static int TestPick
+        {
+            get => PlayerPrefs.GetInt(TestPickKey, -1);
+            set { PlayerPrefs.SetInt(TestPickKey, value); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>The test switch's next state: by the day, then each game in turn.</summary>
+        public static void CycleTestPick() => TestPick = TestPick + 1 >= Games.Length ? -1 : TestPick + 1;
+
+        public static string TestPickLabel => TestPick < 0
+            ? "ТЕСТ: по дню (" + Localization.Get(Games[DayIndex].nameKey) + ")"
+            : "ТЕСТ: " + Localization.Get(Games[TestPick].nameKey);
+#endif
 
         /// <summary>Today's game's name, for the banner's «Сегодня: …».</summary>
         public static string TodayName => Localization.Get(Games[TodayIndex].nameKey);

@@ -29,3 +29,4 @@ Card: Design/features/daily-minigames.md (the decided rules).
 2026-12-11 game 2 = ore match-3 (discussion): 2D, draining time bar refilled by matches, points fill a scale (full = +1 crystal, next longer), more ore kinds over time, points for long rows/cascades/costly ore, no special pieces for now. Concept M3_A_Play.png sent, waiting.
 
 2026-12-11: pieces approved, picker А «Игра дня» picked; match-3 BUILT (Match3Game.cs, scene Match3, tab gid 2000094, shared MiniGameEndCard), rotation by day on the banner; setup x2 green, probe plays; NOT seen, balance untuned.
+2026-12-11: TEMP test switch on the modes screen over the banner («ТЕСТ: по дню/Оборона/Три в ряд»), !CB_RELEASE only.

@@ -366,6 +366,28 @@ namespace CityBuilder.UI
             }
         }
 
+#if !CB_RELEASE
+        private GUIStyle _testStyle;
+
+        /// <summary>
+        /// TEMPORARY test switch (the user, 2026-12-11): over the «Мини-игры» banner, a button that cycles which mini-game
+        /// «Играть» starts -- by the day, then each game. Not in a release build.
+        /// </summary>
+        private void OnGUI()
+        {
+            if (_shownPicked != MiniGames) return;
+            if (_testStyle == null)
+                _testStyle = new GUIStyle(GUI.skin.button) { fontSize = Mathf.Max(14, Screen.height / 40) };
+            var w = Screen.width * 0.36f;
+            var h = Screen.height * 0.065f;
+            if (GUI.Button(new Rect((Screen.width - w) / 2f, Screen.height * 0.015f, w, h), CityBuilder.MiniGames.DailyGameMenu.TestPickLabel, _testStyle))
+            {
+                CityBuilder.MiniGames.DailyGameMenu.CycleTestPick();
+                ShowPicked();
+            }
+        }
+#endif
+
         /// <summary>The banners' live lines.</summary>
         private void Refresh()
         {

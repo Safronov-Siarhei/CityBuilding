@@ -269,5 +269,9 @@ The user's decisions so far:
 - **Sheet:** tab «Мини-игра: три в ряд» (gid 2000094) merged into minigametd.csv (sheet_tabs.csv), 22 `match_*`
   keys; 11 texts `#banner_today`, `#match_*` on «Тексты: интерфейс и меню» (prefix `#m3_` is the CAMPAIGN's -- do not
   use it); «Оглавление» row 40.
+- **TEMPORARY test switch** (the user, 2026-12-11: «временную заглушку для тестов»): on the modes screen, while the
+  «Мини-игры» banner is centred, an IMGUI button at the top «ТЕСТ: по дню (…)» cycles by the day -> Оборона башнями ->
+  Три в ряд; «Играть» then starts the picked game (`DailyGameMenu.TestPick`, PlayerPrefs `minigame.test_pick`, -1 = by
+  the day). Under `#if !CB_RELEASE` -- not in a release build. Remove it before release with the rest of the stubs.
 - **Open:** balance untuned (the probe bot, picking the first move it found, made 3 crystals in 25 moves with the time
   held full); the user's playtest; special pieces maybe later.
