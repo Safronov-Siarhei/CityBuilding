@@ -288,9 +288,9 @@ bands and 10 gem sockets lighting up, 3 the bar is a long faceted crystal lit fr
 the gold cup, no «+1» label. Layers from `Tools/minigame/m3_tube.py` (M3_TubeBack/Liquid/Front/Surface + M3_Bubble,
 ~11 KB, install): the potion is a vertical Filled image mapped onto the glass (LiqBottom..LiqTop of the 176x760 canvas),
 the bright surface rides the level, 5 bubbles rise and restart at the bottom (stop on pause). Points labels moved 20 lower.
-Background: no pick yet -- the mine wall stays.
+Background: replaced by the 3D mine render (below).
 
-### 3D mine background (2026-12-11, render sent for approval, NOT in the game)
+### 3D mine background (2026-12-11, APPROVED and IN THE GAME as M3_Mine.jpg, ~85 KB install)
 The user: «сделай красивую 3д шахту, отрендерим и поставим на фон». `Tools/blender/m3_mine_bg.py` builds it procedurally
 (faceted rock tunnel into the depth, timber frames, rails, warm lanterns, violet/blue crystal clusters with lights, a cart
 of ore left, crates + barrel + pickaxe right, a warm glow at the far end, Eevee + compositor bloom) and saves
