@@ -301,3 +301,8 @@ Render: `blender --background --python Tools/blender/m3_mine_bg.py -- <out.png> 
 2026-12-11 fixes (code only, NO setup yet): the tube's gold cup removed (with the crystal floating above it, it read as a
 stray ring; crystal lowered 10 to sit just over the tube); «Нет энергии» window 340 tall with more room under
 «Подождать» (like the rate-us banner), «0/3» moved left of the bolt (they overlapped).
+
+## Game 3: sea run «Морской забег» (discussion started 2026-12-11)
+The user's decisions: 3D, camera behind the ship (our sandbox ship); three lanes, swipe left/right; 3 hull holes (3 hearts,
+a hit on a reef/ship takes one; a chest of planks sometimes mends one); crystals by a scale like the match-3 (miles +
+chests give points, full scale = +1 crystal, the next longer). Open: obstacles, bonuses, how it gets harder.
