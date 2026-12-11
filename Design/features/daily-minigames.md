@@ -374,3 +374,8 @@ another for the whole way. (Gold chests have nothing to give now -- dropped.)
 - End card: MiniGameEndCard with mainLine null shows only the crystal row, bigger (gem 84, «+N» 50) and centred higher;
   the sea run passes null (no «Кристаллов: N», no previous record). #searun_crystals_n is unused now (kept in the sheet).
 - 2026-12-11: open water first: `searun_start_clear` 70 cells (~8 s) before the first obstacle (the user: no instant hits at the start). Code only, no setup.
+
+## Mini-tutorials (discussion 2026-12-11)
+The user's decisions: the game WAITS for the action (a hand shows the gesture + a short line; the game goes on only after the
+player did it), 2-4 steps per game; shown in each game's first run (that run costs no energy) and again via a «?» button in
+the game's menu. Step scripts proposed (not yet confirmed), concepts as screens to follow.
