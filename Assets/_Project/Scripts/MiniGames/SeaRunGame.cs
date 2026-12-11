@@ -27,9 +27,13 @@ namespace CityBuilder.MiniGames
         public static float GapMin => Mathf.Max(3f, M("searun_gap_min"));
         public static float GapShrink => M("searun_gap_shrink_per_sec");
         public static float CrystalChance => Mathf.Clamp01(M("searun_crystal_chance"));
-        public static float CannonChance => Mathf.Clamp01(M("searun_cannon_chance"));
-        public static float SerpentChance => Mathf.Clamp01(M("searun_serpent_chance"));
-        public static float CannonWarnSec => Mathf.Max(0.3f, M("searun_cannon_warn_sec"));
+        public static float CurrentChance => Mathf.Clamp01(M("searun_current_chance"));
+        public static float CurrentLength => Mathf.Max(6f, M("searun_current_length"));
+        public static float CurrentPushSec => Mathf.Max(0.3f, M("searun_current_push_sec"));
+        public static float TentacleChance => Mathf.Clamp01(M("searun_tentacle_chance"));
+        public static float TentacleUpSec => Mathf.Max(0.3f, M("searun_tentacle_up_sec"));
+        public static float TentacleDownSec => Mathf.Max(0.3f, M("searun_tentacle_down_sec"));
+        public static float TentacleWarnSec => Mathf.Max(0.1f, M("searun_tentacle_warn_sec"));
         public static float HitSafeSec => Mathf.Max(0f, M("searun_hit_safe_sec"));
         public static float CamDistance => Mathf.Max(5f, M("searun_camera_distance"));
         public static float CamAhead => M("searun_camera_ahead");
@@ -39,8 +43,9 @@ namespace CityBuilder.MiniGames
     /// <summary>
     /// Mini-game 3 «Морской забег» (the user, 2026-12-11; card daily-minigames.md). Our war ship sails up a channel
     /// between two sandbox islands seen from the sandbox's camera (pitch 50, FOV 60); three lanes, a swipe moves it one
-    /// lane. Reefs, shore cannonballs (a red circle first) and the sea serpent across two lanes take a heart each (3, no
-    /// mending); crystals turn up on a lane now and then, sailing through one = +1 crystal on the account at once. The
+    /// lane. Reefs and the kraken's tentacles (rising and sinking in a rhythm: pass when it is down) take a heart each (3, no
+    /// mending); a current drifts the ship a lane sideways every so often (row against it, or hit the reef/shore it
+    /// carries you to); crystals turn up on a lane now and then, sailing through one = +1 crystal on the account at once. The
     /// obstacles come denser as the run goes. The route is ONE stretch built at start from two library islands (the
     /// install's: no new download), copied three times and moved ahead as the ship passes.
     /// </summary>
@@ -52,24 +57,27 @@ namespace CityBuilder.MiniGames
         [SerializeField] private IslandAsset[] leftIslands, rightIslands;
         [SerializeField] private int[] leftTurns, rightTurns;   // quarter turns per island (picked for the straightest shore)
         [SerializeField] private Material terrain;
-        [SerializeField] private GameObject shipModel, serpentModel, rockModel, firModel, leafyModel;
-        [SerializeField] private Material crystalMaterial, dangerMaterial, ballMaterial, glowMaterial;
+        [SerializeField] private GameObject shipModel, rockModel, firModel, leafyModel;
+        [SerializeField] private Material crystalMaterial, glowMaterial, foamMaterial, tentacleMaterial, suckerMaterial;
         [SerializeField] private Material sparkMaterial, splashMaterial, dustMaterial;
         [SerializeField] private SettingsPanelController settingsPanel;
         [SerializeField] private string menuScene = "MainMenu";
 
-        private enum Kind { Reef, Cannon, Serpent, Crystal }
+        private enum Kind { Reef, Current, Tentacle, Crystal }
 
         private class Thing
         {
             public Kind kind;
-            public int lane;          // the serpent covers lane and lane + 1
+            public int lane;          // a current: its direction (-1 left, +1 right)
             public float z;
             public GameObject go;
-            public Transform ball;
+            public float length, pushClock, rise;
+            public bool inside;
+            public Transform arm;
+            public readonly List<Transform> streaks = new List<Transform>();
             public float bornAt, phase, sparkClock;
-            public bool done, landed;
-            public Transform gem, ring;
+            public bool done;
+            public Transform gem;
         }
 
         private struct Debris
@@ -97,7 +105,7 @@ namespace CityBuilder.MiniGames
         private readonly List<Renderer> _shipRenderers = new List<Renderer>();
         private ParticleSystem _sparks, _splash, _dust;
         private float _shakeLeft, _jolt, _sinkTime, _chipPunch, _heartPunch;
-        private Mesh _crystalMesh, _ringMesh, _shallowMesh, _glowMesh;
+        private Mesh _crystalMesh, _shallowMesh, _glowMesh, _streakMesh, _tentacleMesh;
 
         public bool Over => _over;
 
@@ -106,7 +114,8 @@ namespace CityBuilder.MiniGames
             Time.timeScale = 1f;
             _hearts = SeaRunRules.Hearts;
             _crystalMesh = CrystalMesh();
-            _ringMesh = RingMesh(1.5f, 0.26f, 36);
+            _streakMesh = StreakMesh();
+            _tentacleMesh = TentacleMesh();
             _glowMesh = GlowMesh(1.6f, 24);
             _shallowMesh = DiscMesh(2.2f, 24, ArchipelagoMeshes.PaletteUvOf(21));
             var template = BuildStretch();
@@ -355,9 +364,17 @@ namespace CityBuilder.MiniGames
             {
                 var z = _nextSpawnZ;
                 var r = Random.value;
+                var cur = SeaRunRules.CrystalChance + SeaRunRules.CurrentChance;
                 if (r < SeaRunRules.CrystalChance) Add(Kind.Crystal, Random.Range(0, 3), z);
-                else if (r < SeaRunRules.CrystalChance + SeaRunRules.SerpentChance && _elapsed > 15f) Add(Kind.Serpent, Random.Range(0, 2), z);
-                else if (r < SeaRunRules.CrystalChance + SeaRunRules.SerpentChance + SeaRunRules.CannonChance) Add(Kind.Cannon, Random.Range(0, 3), z);
+                else if (r < cur && _elapsed > 8f)
+                {
+                    // a current across all three lanes; a reef waits on the lane it drifts you to
+                    var dir = Random.value < 0.5f ? -1 : 1;
+                    Add(Kind.Current, dir, z);
+                    Add(Kind.Reef, dir < 0 ? 0 : 2, z + SeaRunRules.CurrentLength * 0.7f);
+                    _nextSpawnZ += SeaRunRules.CurrentLength;
+                }
+                else if (r < cur + SeaRunRules.TentacleChance && _elapsed > 15f) Add(Kind.Tentacle, Random.Range(0, 3), z);
                 else
                 {
                     var free = Random.Range(0, 3);
@@ -387,24 +404,32 @@ namespace CityBuilder.MiniGames
                         rock.transform.localScale = Vector3.one * Random.Range(0.6f, 1.1f);
                     }
                     break;
-                case Kind.Cannon:
-                    // the red circle now (pulsing), the ball lands when the ship gets near (it was fired from the shore)
-                    t.go = new GameObject("Cannon");
-                    t.go.transform.position = at;
-                    t.ring = Piece("Ring", _ringMesh, dangerMaterial, t.go.transform, new Vector3(0f, 0.03f, 0f), Vector3.one).transform;
-                    Piece("Inner", _ringMesh, dangerMaterial, t.go.transform, new Vector3(0f, 0.03f, 0f), Vector3.one * 0.45f);
-                    var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                    Destroy(ball.GetComponent<Collider>());
-                    ball.GetComponent<Renderer>().sharedMaterial = ballMaterial;
-                    ball.transform.SetParent(t.go.transform, false);
-                    ball.transform.localScale = Vector3.one * 0.8f;
-                    ball.SetActive(false);
-                    t.ball = ball.transform;
+                case Kind.Current:
+                    // white streaks drifting sideways over a darker band of water, all three lanes, CurrentLength long
+                    t.length = SeaRunRules.CurrentLength;
+                    t.go = new GameObject("Current");
+                    t.go.transform.position = new Vector3(0f, WaterY, z);
+                    for (var k = 0; k < 14; k++)
+                    {
+                        var st = Piece("Streak", _streakMesh, foamMaterial, t.go.transform,
+                            new Vector3(Random.Range(-1f, 1f) * SeaRunRules.LaneWidth * 1.7f, 0.03f, Random.Range(0.5f, t.length - 0.5f)),
+                            Vector3.one * Random.Range(0.8f, 1.3f)).transform;
+                        st.localRotation = Quaternion.Euler(0f, lane < 0 ? 180f : 0f, 0f);   // turned, not mirrored (culling)
+                        t.streaks.Add(st);
+                    }
                     break;
-                case Kind.Serpent:
-                    t.go = Instantiate(serpentModel);
-                    t.go.transform.position = new Vector3((LaneX(lane) + LaneX(lane + 1)) / 2f, WaterY - 0.2f, z);
-                    t.go.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+                case Kind.Tentacle:
+                    // the kraken's arm: down under the water, bubbles, up for a while, down again (each one its own phase)
+                    t.go = new GameObject("Tentacle");
+                    t.go.transform.position = at;
+                    var arm = new GameObject("Arm", typeof(MeshFilter), typeof(MeshRenderer));
+                    arm.transform.SetParent(t.go.transform, false);
+                    arm.GetComponent<MeshFilter>().sharedMesh = _tentacleMesh;
+                    arm.GetComponent<MeshRenderer>().sharedMaterials = new[] { tentacleMaterial, suckerMaterial };
+                    t.length = Random.value < 0.5f ? 0f : 180f;   // a tentacle's yaw
+                    arm.transform.localRotation = Quaternion.Euler(0f, t.length, 0f);
+                    t.arm = arm.transform;
+                    t.phase = Random.value * (SeaRunRules.TentacleUpSec + SeaRunRules.TentacleDownSec);
                     break;
                 case Kind.Crystal:
                     // a big glowing gem hovering over the water, a soft violet glow on the water under it
@@ -453,27 +478,18 @@ namespace CityBuilder.MiniGames
                             Random.Range(0.18f, 0.32f), 0.9f, Spark);
                     }
                 }
-                if (t.kind == Kind.Cannon && t.ball != null)
+                if (t.kind == Kind.Current)
                 {
-                    // the ring pulses; the ball falls from high up during the warning time, a splash where it lands
-                    if (t.ring != null) t.ring.localScale = Vector3.one * (1f + Mathf.Sin(_elapsed * 9f) * 0.08f);
-                    var reachIn = dz / SeaRunRules.Speed;
-                    var k = 1f - reachIn / SeaRunRules.CannonWarnSec;
-                    t.ball.gameObject.SetActive(k > 0f && k < 1.05f && !t.done);
-                    if (k > 0f) t.ball.localPosition = new Vector3(0f, Mathf.Lerp(14f, 0.1f, Mathf.Clamp01(k)), 0f);
-                    if (k >= 1f && !t.landed)
-                    {
-                        t.landed = true;
-                        Splash(t.go.transform.position, 30, 1f);
-                    }
+                    TickCurrent(t, dt);
+                    if (dz < -t.length - 12f) { Destroy(t.go); _things.RemoveAt(i); }
+                    continue;
                 }
-                if (t.kind == Kind.Serpent && t.go != null)
-                    t.go.transform.position = new Vector3(t.go.transform.position.x, WaterY - 0.25f + Mathf.Sin(_elapsed * 2f) * 0.2f, t.z);
+                if (t.kind == Kind.Tentacle) TickTentacle(t, dt);
                 if (!t.done && Mathf.Abs(dz) < 1.4f)
                 {
-                    var onLane = Mathf.Abs(_shipX - LaneX(t.lane)) < SeaRunRules.LaneWidth * 0.5f
-                                 || (t.kind == Kind.Serpent && Mathf.Abs(_shipX - LaneX(t.lane + 1)) < SeaRunRules.LaneWidth * 0.5f);
-                    if (onLane)
+                    var onLane = Mathf.Abs(_shipX - LaneX(t.lane)) < SeaRunRules.LaneWidth * 0.5f;
+                    // a tentacle hits only while it is up
+                    if (onLane && (t.kind != Kind.Tentacle || t.rise > 0.45f))
                     {
                         t.done = true;
                         if (t.kind == Kind.Crystal) TakeCrystal(t);
@@ -486,6 +502,59 @@ namespace CityBuilder.MiniGames
                     _things.RemoveAt(i);
                 }
             }
+        }
+
+        /// <summary>
+        /// The current: while the ship is in its band, every CurrentPushSec it drifts one lane the current's way; past the
+        /// outer lane it scrapes the shore (a heart). The streaks slide sideways and wrap.
+        /// </summary>
+        private void TickCurrent(Thing t, float dt)
+        {
+            var w = SeaRunRules.LaneWidth * 1.7f;
+            foreach (var st in t.streaks)
+            {
+                var p = st.localPosition;
+                p.x += t.lane * 3.2f * dt;
+                if (p.x > w) p.x -= 2f * w;
+                if (p.x < -w) p.x += 2f * w;
+                st.localPosition = p;
+            }
+            var inside = _shipZ >= t.z && _shipZ <= t.z + t.length;
+            if (inside && !t.inside) t.pushClock = SeaRunRules.CurrentPushSec * 0.6f;
+            t.inside = inside;
+            if (!inside || _over) return;
+            if (Random.value < dt * 20f)
+                EmitOne(_splash, _ship.position + new Vector3(Random.Range(-1f, 1f), 0.1f, Random.Range(-2f, 2f)),
+                    new Vector3(t.lane * 3f, Random.Range(0.5f, 1.5f), 0f), Random.Range(0.15f, 0.3f), 0.6f, new Color(1f, 1f, 1f, 0.8f));
+            t.pushClock -= dt;
+            if (t.pushClock > 0f) return;
+            t.pushClock = SeaRunRules.CurrentPushSec;
+            var next = _lane + t.lane;
+            if (next < 0 || next > 2) Hit(t);
+            else _lane = next;
+        }
+
+        /// <summary>A tentacle's rhythm: down, bubbles in the last TentacleWarnSec, rising, up, sinking.</summary>
+        private void TickTentacle(Thing t, float dt)
+        {
+            float up = SeaRunRules.TentacleUpSec, down = SeaRunRules.TentacleDownSec, warn = SeaRunRules.TentacleWarnSec;
+            var c = (_elapsed + t.phase) % (up + down);
+            float target;
+            if (c < down)
+            {
+                target = 0f;
+                if (c > down - warn && Random.value < dt * 30f)
+                    EmitOne(_splash, t.go.transform.position + new Vector3(Random.Range(-0.6f, 0.6f), 0.05f, Random.Range(-0.6f, 0.6f)),
+                        new Vector3(0f, Random.Range(1.5f, 3f), 0f), Random.Range(0.15f, 0.3f), 0.5f, new Color(0.9f, 0.97f, 1f, 0.9f));
+            }
+            else target = 1f;
+            var was = t.rise;
+            t.rise = Mathf.MoveTowards(t.rise, target, dt * 4f);
+            if (was < 0.05f && t.rise >= 0.05f) Splash(t.go.transform.position, 16, 0.8f);
+            var a = _elapsed + t.phase;
+            t.arm.localScale = new Vector3(1f, Mathf.Max(0.01f, t.rise), 1f);
+            t.arm.localPosition = new Vector3(0f, -0.4f + t.rise * 0.2f, 0f);
+            t.arm.localRotation = Quaternion.Euler(Mathf.Sin(a * 2.3f) * 8f * t.rise, t.length, Mathf.Sin(a * 1.7f) * 10f * t.rise);
         }
 
         private void TakeCrystal(Thing t)
@@ -515,11 +584,11 @@ namespace CityBuilder.MiniGames
                 }
                 Dust(t.go.transform.position + Vector3.up * 0.5f, 26);
             }
-            if (t.kind == Kind.Cannon)
+            if (t.kind == Kind.Tentacle) t.rise = Mathf.Min(t.rise, 0.5f);   // it recoils
+            if (t.kind == Kind.Current)
             {
-                if (t.ball != null) t.ball.gameObject.SetActive(false);
-                Dust(at + Vector3.up * 1f, 22);
-                t.landed = true;
+                // scraped along the shore
+                Dust(at + Vector3.up * 0.6f, 18);
             }
             Splash(at, 40, 1.4f);
             _shakeLeft = 0.35f;
@@ -844,24 +913,81 @@ namespace CityBuilder.MiniGames
             return mesh;
         }
 
-        private static Mesh RingMesh(float radius, float width, int seg)
+        /// <summary>A white current streak: a flat chevron pointing +x (scaled by -1 for a current to the left).</summary>
+        private static Mesh StreakMesh()
         {
-            var v = new List<Vector3>();
-            var tris = new List<int>();
-            for (var i = 0; i <= seg; i++)
+            var v = new List<Vector3>
             {
-                var a = i * Mathf.PI * 2f / seg;
-                var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                v.Add(d * (radius - width));
-                v.Add(d * radius);
-                if (i == seg) continue;
-                var s = i * 2;
-                tris.AddRange(new[] { s, s + 1, s + 3, s, s + 3, s + 2 });
-            }
-            var mesh = new Mesh { name = "SeaRunRing" };
+                new Vector3(-0.7f, 0f, 0.35f), new Vector3(-0.45f, 0f, 0.35f), new Vector3(0.25f, 0f, 0f),
+                new Vector3(0f, 0f, 0f), new Vector3(-0.7f, 0f, -0.35f), new Vector3(-0.45f, 0f, -0.35f),
+            };
+            var tris = new List<int> { 0, 1, 2, 0, 2, 3, 3, 2, 5, 3, 5, 4 };
+            var mesh = new Mesh { name = "SeaRunStreak" };
             mesh.SetVertices(v);
             mesh.SetTriangles(tris, 0);
             mesh.RecalculateNormals();
+            return mesh;
+        }
+
+        /// <summary>
+        /// The kraken's arm (procedural, low poly): a tapering tube 3.4 high rising from the water and curling over at the
+        /// top, faceted (unshared vertices); pale suckers in a row on its inner side (submesh 1).
+        /// </summary>
+        private static Mesh TentacleMesh()
+        {
+            const int rings = 12, sides = 7;
+            const float height = 3.4f, r0 = 0.55f, r1 = 0.07f;
+            var centres = new Vector3[rings + 1];
+            var radii = new float[rings + 1];
+            for (var i = 0; i <= rings; i++)
+            {
+                var u = i / (float)rings;
+                // up, leaning forward (+z) more and more, the tip curling back over
+                var bend = u * u * 1.6f;
+                centres[i] = new Vector3(0f, Mathf.Sin(Mathf.Min(1f, u * 1.15f) * Mathf.PI * 0.5f) * height, bend - Mathf.Max(0f, u - 0.75f) * 2.4f);
+                radii[i] = Mathf.Lerp(r0, r1, u);
+            }
+            var v = new List<Vector3>();
+            var skin = new List<int>();
+            var suck = new List<int>();
+            Vector3 Ring(int i, int k)
+            {
+                var a = k * Mathf.PI * 2f / sides;
+                return centres[i] + new Vector3(Mathf.Cos(a) * radii[i], 0f, Mathf.Sin(a) * radii[i]);
+            }
+            for (var i = 0; i < rings; i++)
+            for (var k = 0; k < sides; k++)
+            {
+                var s0 = v.Count;
+                v.Add(Ring(i, k)); v.Add(Ring(i, (k + 1) % sides)); v.Add(Ring(i + 1, (k + 1) % sides)); v.Add(Ring(i + 1, k));
+                skin.AddRange(new[] { s0, s0 + 2, s0 + 1, s0, s0 + 3, s0 + 2 });
+            }
+            // suckers: small flat discs on the +z face (the inside of the forward curl), every ring up to near the tip
+            for (var i = 1; i < rings - 1; i++)
+            {
+                var c = centres[i] + new Vector3(0f, 0f, radii[i] * 0.98f);
+                var rr = radii[i] * 0.45f;
+                var s0 = v.Count;
+                v.Add(c + new Vector3(0f, 0f, 0.01f));
+                for (var k = 0; k < 6; k++)
+                {
+                    var a = k * Mathf.PI * 2f / 6;
+                    v.Add(c + new Vector3(Mathf.Cos(a) * rr, Mathf.Sin(a) * rr, 0.01f));
+                }
+                for (var k = 0; k < 6; k++) suck.AddRange(new[] { s0, s0 + 1 + k, s0 + 1 + (k + 1) % 6 });
+            }
+            // unshare for the faceted look
+            var fv = new List<Vector3>();
+            var fs = new List<int>();
+            var fk = new List<int>();
+            foreach (var idx in skin) { fs.Add(fv.Count); fv.Add(v[idx]); }
+            foreach (var idx in suck) { fk.Add(fv.Count); fv.Add(v[idx]); }
+            var mesh = new Mesh { name = "SeaRunTentacle", subMeshCount = 2 };
+            mesh.SetVertices(fv);
+            mesh.SetTriangles(fs, 0);
+            mesh.SetTriangles(fk, 1);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
             return mesh;
         }
 

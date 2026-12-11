@@ -348,3 +348,15 @@ another for the whole way. (Gold chests have nothing to give now -- dropped.)
   Splash/Dust/Glow from ParticleMaterial + SoftDot. Red ring bigger (1.5) and pulsing. Channel half 8.
 - Texts #searun_wrecked, #searun_crystals_n. Photos: SeaRun_Unity_2.png, SeaRun_Unity_Hit.png.
 - Not seen by the user in the game; balance untuned.
+
+### Sea run obstacles rework (2026-12-11; the user: no cannonballs, no serpent; «что-то уникальное», picked current + kraken)
+- Cannonballs and the serpent REMOVED (code, keys searun_cannon_*/serpent_*, materials SeaRunBall/SeaRunDanger).
+- **Current** (`searun_current_chance/length/push_sec`): a band across all three lanes with white chevron streaks drifting
+  sideways; inside it the ship drifts one lane the current's way every push_sec; past the outer lane it scrapes the shore
+  (a heart, dust). A reef waits on the downstream lane at 0.7 of the band. From 8 s.
+- **Kraken's tentacle** (`searun_tentacle_*`): procedural low-poly arm (plum skin SeaRunTentacle, pale suckers
+  SeaRunSucker, curls forward at the top) on one lane, rhythm down `down_sec` (bubbles in the last `warn_sec`) / up
+  `up_sec`; hits only while up (rise > 0.45): pass when it is down. From 15 s.
+  NEW MODEL -> `searun_tentacle_chance` = 0 until the user approves its render.
+- NOT BUILT YET: the user's Unity was open (project locked) -- needs setup x2 and the probe photos
+  (Assets/_Project/Tests/PlayMode/ZzProbeSeaRun.cs, uncommitted, forces a current + 3 tentacles; delete after).

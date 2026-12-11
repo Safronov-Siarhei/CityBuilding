@@ -10,7 +10,7 @@ namespace CityBuilder.EditorTools
     /// <summary>
     /// Mini-game 3 «Морской забег» (the user, 2026-12-11; card daily-minigames.md): its scene -- the camera (placed by the
     /// game at the sandbox's angle), the sandbox's sun and ambient, the EventSystem and SeaRunGame with its models: our
-    /// ShipWar, the tide serpent, the decor rocks, the tower defence's two trees, the install's library islands (left
+    /// ShipWar, the decor rocks, the tower defence's two trees, the install's library islands (left
     /// Isl-start4 + Isl-bot1, right Isl-bot1 + Isl-start4, turned for straight shores) -- nothing new to download.
     /// </summary>
     public static partial class SetupProject
@@ -61,16 +61,18 @@ namespace CityBuilder.EditorTools
             SeaRunIslands(so.FindProperty("rightIslands"), so.FindProperty("rightTurns"), ("Isl-bot1", 0), ("Isl-start4", 2));
             so.FindProperty("terrain").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Material>(ModelImportDefaults.TerrainPaletteMaterialPath);
             so.FindProperty("shipModel").objectReferenceValue = SeaRunModel("Assets/_Project/Models/Ships/ShipWar.fbx");
-            so.FindProperty("serpentModel").objectReferenceValue = SeaRunModel("Assets/_Project/Models/Tide/TideSerpent.fbx");
             so.FindProperty("rockModel").objectReferenceValue = SeaRunModel("Assets/_Project/Models/Decor/DecorRocks.fbx");
             so.FindProperty("firModel").objectReferenceValue = MiniModel($"{MiniGameModels}/TdFir.fbx");
             so.FindProperty("leafyModel").objectReferenceValue = MiniModel($"{MiniGameModels}/TdLeafy.fbx");
             so.FindProperty("crystalMaterial").objectReferenceValue = SeaRunMaterial("SeaRunCrystal", "Universal Render Pipeline/Lit",
                 new Color(0.66f, 0.4f, 1f), new Color(0.6f, 0.3f, 1f) * 2.4f);
-            so.FindProperty("dangerMaterial").objectReferenceValue = SeaRunMaterial("SeaRunDanger", "Universal Render Pipeline/Unlit",
-                new Color(0.95f, 0.15f, 0.1f), null);
-            so.FindProperty("ballMaterial").objectReferenceValue = SeaRunMaterial("SeaRunBall", "Universal Render Pipeline/Lit",
-                new Color(0.16f, 0.16f, 0.18f), null);
+            so.FindProperty("foamMaterial").objectReferenceValue = SeaRunMaterial("SeaRunFoam", "Universal Render Pipeline/Unlit",
+                new Color(0.95f, 0.99f, 1f), null);
+            // the kraken's arm (procedural in SeaRunGame): a deep plum skin, pale pink suckers
+            so.FindProperty("tentacleMaterial").objectReferenceValue = SeaRunMaterial("SeaRunTentacle", "Universal Render Pipeline/Lit",
+                new Color(0.52f, 0.2f, 0.36f), null);
+            so.FindProperty("suckerMaterial").objectReferenceValue = SeaRunMaterial("SeaRunSucker", "Universal Render Pipeline/Lit",
+                new Color(0.96f, 0.76f, 0.72f), null);
             so.FindProperty("settingsPanel").objectReferenceValue = settingsPanel;
             // effects: crystal sparkles and the glow under a crystal (additive), splashes and rock dust (soft)
             var dot = SoftDot();
