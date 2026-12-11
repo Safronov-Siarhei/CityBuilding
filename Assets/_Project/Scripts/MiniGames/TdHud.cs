@@ -75,20 +75,26 @@ namespace CityBuilder.MiniGames
             _coins = Chip(_safe, art != null ? art.coin : null, top, new Vector2(-72f, rowY));
             _crystals = Chip(_safe, art != null ? art.crystal : null, top, new Vector2(72f, rowY));
             // under them the wave and the next chief, on the plaque the sandbox's day sits on
-            var plaque = MissionSkin.Image(_safe, "WavePlaque", "plaque", top, new Vector2(0.5f, 0.5f), new Vector2(0f, rowY - 46f), new Vector2(300f, 38f));
-            plaque.raycastTarget = false;
-            _wave = TdUi.Label(plaque.transform, "", 18, HudSkins.Ink(HudInk.OnPlaque), Vector2.zero, new Vector2(290f, 34f), TextAnchor.MiddleCenter, true);
-            _chief = TdUi.Label(_safe, "", 15, TdUi.Cream, new Vector2(0f, rowY - 74f), new Vector2(300f, 22f), TextAnchor.MiddleCenter, false, TdUi.Ink, top);
+            // the wave as bare text with a stroke and a shadow, no plaque (the user, 2026-12-11)
+            _wave = TdUi.Label(_safe, "", 24, TdUi.Cream, new Vector2(0f, rowY - 44f), new Vector2(300f, 32f), TextAnchor.MiddleCenter, true, TdUi.Ink, top);
+            Shade(_wave);
+            _chief = TdUi.Label(_safe, "", 15, TdUi.Cream, new Vector2(0f, rowY - 70f), new Vector2(300f, 22f), TextAnchor.MiddleCenter, false, TdUi.Ink, top);
+            Shade(_chief);
 
             // top right: the hall's lives, the number and a heart
-            _hp = Chip(_safe, art != null ? art.heart : null, tr, new Vector2(-margin - 60f, rowY), true);
-            _hpHeart = _hp.transform.parent.Find("Icon").GetComponent<Image>();
+            // a round button the menu's size: a red heart, the number on it (the user, 2026-12-11)
+            var lives = MissionSkin.Image(_safe, "Lives", "round_main", tr, new Vector2(0.5f, 0.5f), new Vector2(-margin - round / 2f, rowY), new Vector2(round, round));
+            lives.type = Image.Type.Simple;
+            lives.raycastTarget = false;
+            _hpHeart = TdUi.Pic(lives.transform, art != null ? art.heart : null, new Vector2(0f, 2f), new Vector2(round * 0.7f, round * 0.7f));
             _hpHeart.color = new Color(0.88f, 0.2f, 0.22f);
+            _hp = TdUi.Label(lives.transform, "", 24, Color.white, new Vector2(0f, 3f), new Vector2(round, 34f), TextAnchor.MiddleCenter, true, TdUi.RedInk);
 
             // bottom centre: x1 and x2, the one in use pressed (the sandbox's selected tab)
+            // round yellow buttons as the menu's (the user, 2026-12-11)
             var bc = new Vector2(0.5f, 0f);
-            _speed1 = Tab(_safe, "×1", bc, new Vector2(-52f, 40f), () => { _game.SetFast(false); RedrawFast(); });
-            _speed2 = Tab(_safe, "×2", bc, new Vector2(52f, 40f), () => { _game.SetFast(true); RedrawFast(); });
+            _speed1 = Tab(_safe, "×1", bc, new Vector2(-44f, 16f + round / 2f), round, () => { _game.SetFast(false); RedrawFast(); });
+            _speed2 = Tab(_safe, "×2", bc, new Vector2(44f, 16f + round / 2f), round, () => { _game.SetFast(true); RedrawFast(); });
 
             var br = new Vector2(1f, 0f);
             _call = TdUi.Green(_safe, "", new Vector2(-150f, 50f), new Vector2(270f, 70f), 24, () =>
@@ -144,33 +150,59 @@ namespace CityBuilder.MiniGames
         {
             var chip = MissionSkin.Image(parent, "Chip", "chip", anchor, new Vector2(0.5f, 0.5f), at, new Vector2(130f, 44f));
             chip.raycastTarget = false;
-            var pic = TdUi.Pic(chip.transform, icon, new Vector2(iconRight ? 38f : -40f, 0f), new Vector2(34f, 34f));
+            var pic = TdUi.Pic(chip.transform, icon, new Vector2(-22f, 0f), new Vector2(34f, 34f));
             pic.name = "Icon";
-            return TdUi.Label(chip.transform, "", 22, HudSkins.Ink(HudInk.OnChip), new Vector2(iconRight ? -14f : 18f, 0f), new Vector2(80f, 34f),
-                iconRight ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft, true);
+            var label = TdUi.Label(chip.transform, "", 22, HudSkins.Ink(HudInk.OnChip), new Vector2(14f, 0f), new Vector2(80f, 34f), TextAnchor.MiddleLeft, true);
+            chip.gameObject.AddComponent<TdChipCentre>().Bind(pic.rectTransform, label);
+            return label;
         }
 
-        private static Button Tab(Transform parent, string text, Vector2 anchor, Vector2 at, System.Action onClick)
+        private static Button Tab(Transform parent, string text, Vector2 anchor, Vector2 at, float size, System.Action onClick)
         {
-            var img = MissionSkin.Image(parent, "Speed" + text, "tab", anchor, new Vector2(0.5f, 0.5f), at, new Vector2(96f, 60f));
+            var img = MissionSkin.Image(parent, "Speed" + text, "round_main", anchor, new Vector2(0.5f, 0.5f), at, new Vector2(size, size));
+            img.type = Image.Type.Simple;
             img.raycastTarget = true;
-            TdUi.Label(img.transform, text, 28, HudSkins.Ink(HudInk.OnPlaque), new Vector2(0f, 2f), new Vector2(90f, 50f), TextAnchor.MiddleCenter, true);
+            TdUi.Label(img.transform, text, 26, HudSkins.Ink(HudInk.OnMain), new Vector2(0f, 3f), new Vector2(size, 40f), TextAnchor.MiddleCenter, true);
             var b = img.gameObject.AddComponent<Button>();
             b.onClick.AddListener(() => onClick());
             return b;
         }
 
-        /// <summary>The speed in use: the sandbox's selected tab, a little lower and bigger -- it reads as pressed.</summary>
+        /// <summary>The speed in use: the bright yellow button, a little bigger; the other one dimmed and smaller.</summary>
         private static void SetTab(Button b, bool on)
         {
             var img = b.GetComponent<Image>();
-            var sprite = MissionSkin.Sprite(on ? "tab_selected" : "tab");
-            if (sprite != null) img.sprite = sprite;
-            img.color = on ? Color.white : new Color(0.82f, 0.78f, 0.72f);
-            var r = (RectTransform)b.transform;
-            r.localScale = Vector3.one * (on ? 1.08f : 1f);
+            img.color = on ? Color.white : new Color(0.55f, 0.5f, 0.45f);
+            ((RectTransform)b.transform).localScale = Vector3.one * (on ? 1.08f : 0.9f);
             var label = b.GetComponentInChildren<Text>();
-            if (label != null) label.color = on ? HudSkins.Ink(HudInk.OnPlaque) : new Color(0.45f, 0.36f, 0.28f);
+            if (label != null) label.color = on ? HudSkins.Ink(HudInk.OnMain) : new Color(0.3f, 0.24f, 0.18f);
+        }
+
+        /// <summary>A soft drop shadow under a HUD text standing on the field.</summary>
+        private static void Shade(Text t)
+        {
+            var sh = t.gameObject.AddComponent<Shadow>();
+            sh.effectColor = new Color(0f, 0f, 0f, 0.55f);
+            sh.effectDistance = new Vector2(2f, -3f);
+        }
+
+        /// <summary>Everything on the HUD but the given layer off (the menu, the end card) or back on.</summary>
+        private readonly List<GameObject> _hidden = new List<GameObject>();
+        private void HideHud(Transform keep)
+        {
+            ShowHud();
+            foreach (Transform c in _safe)
+            {
+                if (c == keep || !c.gameObject.activeSelf || c.name == "Field") continue;
+                c.gameObject.SetActive(false);
+                _hidden.Add(c.gameObject);
+            }
+            Close();
+        }
+        private void ShowHud()
+        {
+            foreach (var g in _hidden) if (g != null) g.SetActive(true);
+            _hidden.Clear();
         }
 
         // ------------------------------------------------------------------ the menu (as the sandbox's: pauses the game)
@@ -186,6 +218,7 @@ namespace CityBuilder.MiniGames
             const float round = 108f * k, margin = 28f * k, rowY = -73.6f * k, entry = 96f * k;
             var layer = TdUi.Fill(_safe, "GameMenu");
             _menu = layer.gameObject;
+            HideHud(layer);
             var dim = TdUi.Fill(layer, "Backdrop");
             dim.offsetMin = new Vector2(-400f, -400f);
             dim.offsetMax = new Vector2(400f, 400f);
@@ -211,6 +244,7 @@ namespace CityBuilder.MiniGames
         {
             if (_menu != null) Destroy(_menu);
             _menu = null;
+            ShowHud();
             if (_game != null && !_game.Over) _game.SetPaused(false);
         }
 
@@ -218,7 +252,7 @@ namespace CityBuilder.MiniGames
         {
             if (_game == null) return;
             _wave.text = string.Format(L("#td_wave"), Mathf.Max(1, _game.Wave));
-            _menuButton.gameObject.SetActive(!_game.Over);
+            if (_game.Over && _menuButton.gameObject.activeSelf) _menuButton.gameObject.SetActive(false);
             var toChief = TdRules.WavesToChief(Mathf.Max(1, _game.Wave));
             _chief.text = toChief == 0 ? L("#td_chief_now") : string.Format(L("#td_chief_in"), toChief);
             _hp.text = _game.HallHp.ToString();
@@ -229,7 +263,7 @@ namespace CityBuilder.MiniGames
                 foreach (var (b, price) in _priced) Grey(b, _game.Coins < price);
             }
             _crystals.text = _game.RunCrystals.ToString();
-            _call.gameObject.SetActive(!_game.Over && _game.NextWaveIn >= 0f);
+            _call.gameObject.SetActive(_hidden.Count == 0 && !_game.Over && _game.NextWaveIn >= 0f);
             if (_bannerFor > 0f)
             {
                 _bannerFor -= Time.unscaledDeltaTime;
@@ -461,28 +495,34 @@ namespace CityBuilder.MiniGames
             // crystals, a green «Забрать N×2» for an ad and a wood «Забрать N»; a record turns the title gold
             var art = TdArt.Instance;
             var record = TdStats.LastWasRecord;
-            var panel = TdUi.Window(_safe, L(record ? "#td_new_record" : "#td_defeat"), new Vector2(420f, 410f), out _window,
+            var panel = TdUi.Window(_safe, L(record ? "#td_new_record" : "#td_defeat"), new Vector2(420f, 420f), out _window,
                 record ? new Color(1f, 0.84f, 0.35f) : (Color?)null);
             var reached = Mathf.Max(1, _game.Wave);
             TdUi.Label(panel, string.Format(L("#td_wave"), reached), 46, TdUi.Ink, new Vector2(0f, 100f), new Vector2(380f, 56f), TextAnchor.MiddleCenter, true);
             if (record && TdStats.PreviousRecord > 0)
                 TdUi.Label(panel, string.Format(L("#td_prev_record"), TdStats.PreviousRecord), 18, new Color(0.47f, 0.31f, 0.16f),
                     new Vector2(0f, 62f), new Vector2(380f, 26f), TextAnchor.MiddleCenter, false);
+            HideHud(_window.transform);
             var crystals = _game.RunCrystals;
-            TdUi.Pic(panel, art != null ? art.crystal : null, new Vector2(-40f, 12f), new Vector2(56f, 56f));
-            TdUi.Label(panel, "+" + crystals, 46, TdUi.Ink, new Vector2(30f, 12f), new Vector2(120f, 56f), TextAnchor.MiddleLeft, true);
+            // the crystal as big as its number (the user: «+0» was too big next to it)
+            var gem = TdUi.Pic(panel, art != null ? art.crystal : null, new Vector2(-34f, 14f), new Vector2(64f, 64f));
+            var gain = TdUi.Label(panel, "+" + crystals, 36, TdUi.Ink, new Vector2(10f, 14f), new Vector2(120f, 48f), TextAnchor.MiddleLeft, true);
+            var centre = panel.gameObject.AddComponent<TdChipCentre>();
+            centre.Bind(gem.rectTransform, gain);
             if (crystals > 0)
             {
                 Button dbl = null;
-                dbl = TdUi.Green(panel, string.Format(L("#td_take_n"), crystals * 2), new Vector2(0f, -62f), new Vector2(320f, 72f), 28, () =>
+                dbl = TdUi.Green(panel, string.Format(L("#td_take_n"), crystals * 2), new Vector2(0f, -56f), new Vector2(320f, 72f), 28, () =>
                 {
                     dbl.interactable = false;
                     var shown = RewardedAds.Show("td_double", ok =>
                     {
                         if (ok)
                         {
+                            // doubled: the card stays, «Ещё раз» and «В меню» are still the way out
                             _game.Double();
-                            _game.BackToMenu();
+                            gain.text = "+" + crystals * 2;
+                            dbl.gameObject.SetActive(false);
                         }
                         else dbl.interactable = true;
                     });
@@ -502,8 +542,37 @@ namespace CityBuilder.MiniGames
                 TdUi.Pic(badge, art != null ? art.play : null, Vector2.zero, new Vector2(28f, 28f));
                 dbl.interactable = RewardedAds.IsReady;
             }
-            TdUi.WoodButton(panel, crystals > 0 ? string.Format(L("#td_take_n"), crystals) : L("#td_to_menu"),
-                new Vector2(0f, crystals > 0 ? -142f : -80f), new Vector2(230f, 54f), 24, _game.BackToMenu);
+            // «В меню» and «Ещё раз» side by side, full size (the user, 2026-12-11); «Ещё раз» spends energy, without it
+            // the same «Нет энергии» window as on the modes screen («Смотреть и играть»)
+            var y = crystals > 0 ? -146f : -90f;
+            TdUi.WoodButton(panel, L("#td_to_menu"), new Vector2(-92f, y), new Vector2(170f, 70f), 26, _game.BackToMenu);
+            TdUi.Green(panel, L("#td_again"), new Vector2(92f, y), new Vector2(170f, 70f), 26, DailyGameMenu.PlayFromModes);
+        }
+    }
+
+    /// <summary>Keeps a chip's icon and number centred together on it as the number grows (the user, 2026-12-11).</summary>
+    public class TdChipCentre : MonoBehaviour
+    {
+        private RectTransform _icon;
+        private Text _label;
+        private string _shown;
+
+        public void Bind(RectTransform icon, Text label)
+        {
+            _icon = icon;
+            _label = label;
+            _label.rectTransform.pivot = new Vector2(0f, 0.5f);
+        }
+
+        private void LateUpdate()
+        {
+            if (_label == null || _label.text == _shown) return;
+            _shown = _label.text;
+            const float gap = 6f;
+            var iconW = _icon.sizeDelta.x;
+            var total = iconW + gap + _label.preferredWidth;
+            _icon.anchoredPosition = new Vector2(-total / 2f + iconW / 2f, _icon.anchoredPosition.y);
+            _label.rectTransform.anchoredPosition = new Vector2(-total / 2f + iconW + gap, _label.rectTransform.anchoredPosition.y);
         }
     }
 

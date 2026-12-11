@@ -206,3 +206,17 @@ sandbox; simplest end windows (discuss); 0-energy ad format (propose).
   1 two «Забрать» buttons (green «Забрать 8» + ad badge, wood «Забрать 4»); 2 «4 -> 8» shown + «Удвоить» + quiet
   «Нет, спасибо»; 3 a gold wax seal «×2» by the crystals, tap = ad, then one «Забрать». The user picked **1**.
 - **End card BUILT** (TdHud.DefeatLater, not seen): parchment card 420x410, title «Поражение» (`#td_defeat`, was «Деревня пала!») or gold «Новый рекорд!» + «прошлый рекорд: N» (`TdStats.PreviousRecord`); «Волна N»; crystal «+N»; green «Забрать 2N» with a red ad badge (ad -> Double -> menu); wood «Забрать N»; with 0 crystals only «В меню» (`#td_to_menu`). The waves/chiefs rows are gone.
+
+## Editor playtest 2026-12-11 (BUILT, setup green; the user not seen the fixes)
+- ×1/×2: round yellow buttons (round_main) the menu's size, bottom centre; the one in use bright and 1.08x, the other
+  dimmed and 0.9x.
+- The menu button hides the rest of the HUD (TdHud.HideHud/ShowHud; «Волну сейчас» stays off while hidden).
+- The wave: bare cream text with a stroke + drop shadow, no plaque; the chief line under it shaded too.
+- Coins/crystals chips: icon + number centred together (TdChipCentre, re-laid when the text changes).
+- Lives: a round_main button the menu's size, a red heart with the number on it.
+- End card: the HUD hides; crystal 64 + «+N» 36 centred; green «Забрать 2N» (ad) -- after the ad the card stays and
+  shows +2N; at the bottom «В меню» (wood) and «Ещё раз» (green, `#td_again`) 170x70 side by side. «Ещё раз» =
+  DailyGameMenu.PlayFromModes: energy -> loading -> a new run; without energy the same «Нет энергии» window.
+  (The wood «Забрать N» went: the crystals are already on the account; «В меню» does it.)
+- «Нет энергии» window 380x300: «0/3» + a bright bolt, the timer, «Смотреть и играть», an underlined «Подождать»
+  (`#td_wait`) under it instead of the close cross.

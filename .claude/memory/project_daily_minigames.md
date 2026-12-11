@@ -25,3 +25,4 @@ Card: Design/features/daily-minigames.md (the decided rules).
 2026-12-11: BUILT (not seen): tower spots clear of mountains/trees, portal whirlpool+flare per wave, orcs grow out, sandbox-style HUD (menu TL, coins/crystals TC, lives «N♥» TR, ×1/×2 tabs BC). Concepts sent, waiting: end windows А/Б(record)/В/Г, 0-energy А (Играть за рекламу) / Б (small window).
 2026-12-11 picks: 0-energy window Б BUILT («Смотреть и играть» -> ad -> game at once); end window = card Б, ×2 button concepts 1/2/3 sent (TD_X2_All.png), waiting for the pick.
 2026-12-11: ×2 format 1 picked and BUILT: end card «Поражение»/gold «Новый рекорд!», wave, +N, green «Забрать 2N»+ad badge, wood «Забрать N». Not seen.
+2026-12-11 Editor playtest fixes BUILT (not seen): round yellow ×1/×2, menu hides HUD, wave text shaded, chips centred, lives round heart, end card В меню + Ещё раз (energy or the no-energy window), small no-energy window with «Подождать».

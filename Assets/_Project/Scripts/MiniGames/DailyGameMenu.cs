@@ -64,20 +64,24 @@ namespace CityBuilder.MiniGames
 
         private void OpenNoEnergy()
         {
+            // small (the user, 2026-12-11): the energy as «0/3» + a bright bolt, the timer, one green «Смотреть и играть»,
+            // and an underlined «Подождать» under it instead of a close cross
             CloseWindow();
             var art = TdArt.Instance;
             var layer = Layer();
-            var panel = TdUi.Window(layer, Localization.Get("#td_no_energy"), new Vector2(560f, 480f), out _);
+            var panel = TdUi.Window(layer, Localization.Get("#td_no_energy"), new Vector2(380f, 300f), out _);
             _window = layer.root.gameObject;
-            TdUi.Close(panel, CloseWindow);
-            var bolt = TdUi.Pic(panel, art != null ? art.bolt : null, new Vector2(0f, 105f), new Vector2(120f, 120f));
-            bolt.color = new Color(0.75f, 0.72f, 0.66f);
-            TdUi.Label(panel, $"0/{TdEnergy.Max}", 34, TdUi.Cream, new Vector2(0f, 105f), new Vector2(160f, 50f), TextAnchor.MiddleCenter, true, TdUi.Ink);
-            TdUi.Label(panel, Localization.Get("#td_next_energy"), 24, TdUi.Ink, new Vector2(0f, 10f), new Vector2(500f, 34f), TextAnchor.MiddleCenter, true);
-            _noEnergyTimer = TdUi.Label(panel, "", 42, TdUi.Ink, new Vector2(0f, -36f), new Vector2(300f, 50f), TextAnchor.MiddleCenter, true);
+            TdUi.Label(panel, $"0/{TdEnergy.Max}", 40, TdUi.Ink, new Vector2(-24f, 66f), new Vector2(120f, 50f), TextAnchor.MiddleRight, true);
+            var bolt = TdUi.Pic(panel, art != null ? art.bolt : null, new Vector2(30f, 66f), new Vector2(56f, 56f));
+            bolt.color = Color.white;
+            var glow = bolt.gameObject.AddComponent<Outline>();
+            glow.effectColor = new Color(1f, 0.85f, 0.2f, 0.9f);
+            glow.effectDistance = new Vector2(2f, -2f);
+            TdUi.Label(panel, Localization.Get("#td_next_energy"), 18, TdUi.Ink, new Vector2(0f, 20f), new Vector2(340f, 26f), TextAnchor.MiddleCenter, false);
+            _noEnergyTimer = TdUi.Label(panel, "", 30, TdUi.Ink, new Vector2(0f, -10f), new Vector2(200f, 40f), TextAnchor.MiddleCenter, true);
             Button ad = null;
             // «Смотреть и играть» (the user, 2026-12-11, format Б): after the ad the run starts at once, no going back to the modes
-            ad = TdUi.Green(panel, Localization.Get("#td_watch_and_play"), new Vector2(0f, -135f), new Vector2(420f, 90f), 30, () =>
+            ad = TdUi.Green(panel, Localization.Get("#td_watch_and_play"), new Vector2(0f, -70f), new Vector2(320f, 70f), 24, () =>
             {
                 ad.interactable = false;
                 var shown = RewardedAds.Show("td_energy", ok =>
@@ -91,8 +95,17 @@ namespace CityBuilder.MiniGames
                 });
                 if (!shown) ad.interactable = true;
             });
-            TdUi.Pic(ad.transform, art != null ? art.play : null, new Vector2(-165f, 3f), new Vector2(46f, 46f));
+            var label = ad.transform.Find("Label").GetComponent<Text>();
+            label.rectTransform.anchoredPosition = new Vector2(20f, 3f);
+            TdUi.Pic(ad.transform, art != null ? art.play : null, new Vector2(-126f, 3f), new Vector2(40f, 40f));
             ad.interactable = RewardedAds.IsReady;
+            // «Подождать»: underlined text, closes the window
+            var wait = TdUi.Label(panel, Localization.Get("#td_wait"), 20, new Color(0.47f, 0.31f, 0.16f), new Vector2(0f, -124f), new Vector2(200f, 30f), TextAnchor.MiddleCenter, true);
+            wait.raycastTarget = true;
+            var line = TdUi.Box(wait.transform, "Underline", new Vector2(0.5f, 0.5f), new Vector2(0f, -13f), new Vector2(Mathf.Max(60f, wait.preferredWidth), 2f));
+            line.gameObject.AddComponent<Image>().color = wait.color;
+            line.GetComponent<Image>().raycastTarget = false;
+            wait.gameObject.AddComponent<Button>().onClick.AddListener(CloseWindow);
         }
 
         private void OnDestroy() => CloseWindow();
