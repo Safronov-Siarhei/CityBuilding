@@ -26,3 +26,4 @@ Card: Design/features/daily-minigames.md (the decided rules).
 2026-12-11 picks: 0-energy window Б BUILT («Смотреть и играть» -> ad -> game at once); end window = card Б, ×2 button concepts 1/2/3 sent (TD_X2_All.png), waiting for the pick.
 2026-12-11: ×2 format 1 picked and BUILT: end card «Поражение»/gold «Новый рекорд!», wave, +N, green «Забрать 2N»+ad badge, wood «Забрать N». Not seen.
 2026-12-11 Editor playtest fixes BUILT (not seen): round yellow ×1/×2, menu hides HUD, wave text shaded, chips centred, lives round heart, end card В меню + Ещё раз (energy or the no-energy window), small no-energy window with «Подождать».
+2026-12-11 game 2 = ore match-3 (discussion): 2D, draining time bar refilled by matches, points fill a scale (full = +1 crystal, next longer), more ore kinds over time, points for long rows/cascades/costly ore, no special pieces for now. Concept M3_A_Play.png sent, waiting.

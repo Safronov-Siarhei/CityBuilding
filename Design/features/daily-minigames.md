@@ -227,5 +227,11 @@ The user's decisions so far:
 - Points for matches fill a scale; **a full scale = +1 crystal**, the scale empties and the next one is longer.
 - Harder over time = **more ore kinds** on the board (start with fewer).
 - Most points for: **long rows**, **cascades** (multiplier), **costly ore** (gold/crystal worth more than stone/coal).
-- Open: what ends a run (the user did not get the question -- re-asked in plain words: a draining time bar refilled by
-  matches / a move count / a plain timer); whether special pieces (dynamite 4-in-a-row, pick T/L, powder keg 5) exist.
+- **A run ends when the TIME BAR runs out**: it drains by itself, every match adds a little time, it drains faster
+  as the run goes on (the user, 2026-12-11: «согласен»).
+- **No special pieces for now** (dynamite / pick / powder keg) -- maybe later.
+- Concept 1 sent 2026-12-11 (`Tools/ui/minigame_match3_concept.py` -> Design/concepts/minigame-match3/M3_A_Play.png):
+  mine wall with lanterns, 8x8 board, time bar over it (hourglass), the crystal scale left («840 / 1200», +1 on top),
+  points top centre, crystals chip top right, the ore column right (5 in play, crystal ore «скоро»). Pieces drawn with
+  the game's resource icons (stone, coal, copper ore, iron, gold, crystal) -- too flat/small and copper vs iron too
+  alike: real pieces need own chunky icons. Waiting for the user's word.
