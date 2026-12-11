@@ -240,3 +240,8 @@ The user's decisions so far:
   sheet M3_Pieces.png, board M3_B_Play_Pieces.png): faceted 2D gems, own colour AND shape each -- stone grey square,
   coal near-black octagon, copper orange triangle, iron steel-blue hexagon, gold yellow rhombus, crystal purple tall
   gem. Waiting for approval; after it: how the mode banner picks between the two games, then the build.
+- Pieces v1 APPROVED by the user (2026-12-11: «Подходят, дальше»).
+- Game picker on the «Мини-игры» banner, concepts sent 2026-12-11 (`Tools/ui/minigames_picker_concepts.py` ->
+  Design/concepts/minigame-match3/Picker_*.png): А «Игра дня» (the banner plays today's game, they alternate by day);
+  Б a small window with two game cards after «Играть»; В two round game icons over «Играть», the picked one lit, no
+  window (recommended). Waiting for the pick.
