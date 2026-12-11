@@ -305,4 +305,13 @@ stray ring; crystal lowered 10 to sit just over the tube); «Нет энерги
 ## Game 3: sea run «Морской забег» (discussion started 2026-12-11)
 The user's decisions: 3D, camera behind the ship (our sandbox ship); three lanes, swipe left/right; 3 hull holes (3 hearts,
 a hit on a reef/ship takes one; a chest of planks sometimes mends one); crystals by a scale like the match-3 (miles +
-chests give points, full scale = +1 crystal, the next longer). Open: obstacles, bonuses, how it gets harder.
+chests give points, full scale = +1 crystal, the next longer).
+Round 2: obstacles = reefs and rocks, cannonballs from the shore (a red circle on the water first, the ball lands a
+second later), a sea serpent across two lanes / a whirlpool (rare, big). On the water only gold chests (points) -- no
+planks, so the 3 hearts do NOT mend; no wind/magnet bonuses. Harder over time = obstacles come denser (speed stays).
+Camera (the user, 2026-12-11): NOT behind the ship but the sandbox's third-person view -- pitch 50, yaw 0, vertical FOV 60,
+the ship low on the screen sailing up. Concept: `Tools/blender/searun_concept.py` (scene: our ShipWar.fbx with the
+building palette, faceted sea, cliff shores with cannon towers, reefs, a red landing circle + falling ball, serpent humps,
+gold chests, foam lane marks) -> `Design/concepts/minigame-searun/SeaRun_Render.png`; HUD over it by
+`Tools/ui/minigame_searun_concept.py` -> `SeaRun_A_Play.png` (menu TL, points + metres TC, 3 hearts + crystals TR,
+the game's «Колба» tube left). Sent for approval.
