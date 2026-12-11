@@ -430,4 +430,16 @@ The user's decisions so far:
 - A heart is lost only for a FORGETFUL miss: the first card's twin had already been seen and the player opened another card. A miss on unseen cards is free.
 - Concept screens Design/concepts/minigame-pairs/Pairs_*.png (Tools/ui/minigame_pairs_concept.py): oak table with a map scroll, 4x4 round, colour per building kind, parchment back with a red tower crest, faded found pair with a green check, peek bar under «Раунд N», 5 red hearts top right.
 - Card back CHOSEN «Корона» (2026-12-11, after the red tower crest and 4 backs were rejected): deep red velvet, gold corner fittings, a gold wax seal with a crown (Tools/ui/minigame_pairs_seals.py seal_crown). Homes' face colour moved red -> rose so no face reads as a back. Screens: Pairs_C_Crown.png.
-- Still open: the user's verdict on the whole screen; tutorial (one tap step).
+- BUILT 2026-12-11 (setup x2 green, probe photos Design/concepts/minigame-pairs/Pairs_InGame.png; the user has not played it):
+  Scripts/MiniGames/PairsGame.cs (PairsRules, PairsStats, PairsGame), Editor/SetupProjectPairs.cs (scene Scenes/Pairs.unity,
+  in the build list; the 27 face buildings and their kind colours live HERE), pictures Tools/minigame/pairs_assets.py ->
+  UI/MiniGame/Pairs_Back.png, Pairs_Inner.png (tinted by kind), Pairs_Frame.png, Pairs_Table.jpg (~73 KB, INSTALL; the
+  faces are the sandbox's UI/Icons level-1 pictures, already in the install). Banner rotation id «pairs» (4th game).
+  Sheet tab «Мини-игра: найди пару» (gid 2000096, merged into minigametd.csv, keys pairs_*): hearts 5, +1 back a round,
+  crystals 1 a round (+1 from round 4), peek 2 s + 0,05 s a card, flip 0,22 s, miss shown 0,8 s, rounds 4x3, 4x4, 5x4,
+  6x4, 6x5, 6x6 (the last repeats). Texts #pairs_name/_round_n/_over/_rounds_n, #mtut_pairs_1.
+  - «Seen» = opened by the player's tap this round; the start peek does NOT count (else every miss after it would cost a heart).
+  - Tutorial (one step, no words): after the first peek the glove taps one card of a pair, then its twin; no other card
+    is taken; «?» in the menu shows it again on a pair still face down. The first run is free (energy) like the others.
+  - End card: «Сердца кончились» / record by rounds cleared, «Раундов: N», crystals, ×2 for an ad, «В меню», «Ещё раз».
+  - Open: balance (peek length, round sizes) after the user plays; a «found» check mark was in the concept, the game only fades the pair.

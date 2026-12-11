@@ -106,6 +106,8 @@ namespace CityBuilder.EditorTools
             BuildMatch3Scene();
             // mini-game 3 «Морской забег» (SetupProjectSeaRun; the user, 2026-12-11)
             BuildSeaRunScene();
+            // mini-game 4 «Найди пару» (SetupProjectPairs; the user, 2026-12-11)
+            BuildPairsScene();
 
             EditorBuildSettings.scenes = new[]
             {
@@ -117,6 +119,7 @@ namespace CityBuilder.EditorTools
                 new EditorBuildSettingsScene(TowerDefenseScenePath, true),
                 new EditorBuildSettingsScene(Match3ScenePath, true),
                 new EditorBuildSettingsScene(SeaRunScenePath, true),
+                new EditorBuildSettingsScene(PairsScenePath, true),
             };
 
             CleanupTemplateAssets();

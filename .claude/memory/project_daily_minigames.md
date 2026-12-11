@@ -1,6 +1,6 @@
 ---
 name: project_daily_minigames
-description: Daily mini-games -- TD «Оборона башнями» + ore match-3 «Три в ряд» BUILT (own scenes/sheet tabs), banner plays «Игра дня» alternating by day; not seen; card daily-minigames.md
+description: Daily mini-games -- TD, match-3, sea run, memory pairs «Найди пару» BUILT (own scenes/sheet tabs), banner plays «Игра дня» in turn by day, TEST switch on the modes screen; card daily-minigames.md
 metadata:
   type: project
 ---
@@ -38,3 +38,5 @@ Card: Design/features/daily-minigames.md (the decided rules).
 - 2026-12-11: sea run obstacles = reefs + current + kraken tentacle (approved, chance 0,15); cannonballs/serpent removed.
 - 2026-12-11: mini-tutorials BUILT (glove approved; first run free; «?» in game menus); sea run 1 step, m3 3, TD 4. Not played by the user.
 - 2026-12-11 round 2: tutorials block other taps, no step marks, m3 one step rect frame, «?» replays work, TD crossing square removed.
+
+- 2026-12-11: game 4 «Найди пару» BUILT (sandbox building icons, «Корона» back, rounds grow, 5 hearts, forgetful-miss rule, peek). Not played by the user. Next after it: the user picks another genre (list: башня из этажей, кузнец, слияние...).
