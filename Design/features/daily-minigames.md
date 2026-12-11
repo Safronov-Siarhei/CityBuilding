@@ -418,3 +418,11 @@ darkened screen with a gold-rimmed hole, a cartoon pointing hand with tap rings 
 - Sea run: tutorial ring from the ship's MeshRenderers only (the wake particles had pulled the centre behind the stern).
 - Kraken tentacle surfaces somewhere else every time: once under (0.3 s into its down time) it moves to another lane and
   up to 3 cells along the path (never closer than 8 cells to the ship), can hit again; boiling water is the warning.
+
+## Game 4: memory pairs «Найди пару» with sandbox buildings (discussion started 2026-12-11)
+The user's decisions so far:
+- Rounds that grow: 3x4 (6 pairs), then 4x4, 4x5, 5x6...; a cleared round starts the next, bigger one.
+- The run ends on HEARTS for mistakes (a wrong pair costs a heart), no time limit.
+- +1 crystal for every cleared round (more on late rounds), no scale.
+- Cards: a sandbox building (the ready level icons) on a coloured background per building kind; parchment back with a crest; 3D flip.
+- Still open: number of hearts, start peek, hearts back between rounds; concept screen; tutorial (one tap step).
