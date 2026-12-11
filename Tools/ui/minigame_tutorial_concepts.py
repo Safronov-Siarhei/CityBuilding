@@ -74,8 +74,21 @@ def hand(scale=1.0, angle=-18):
     return img, tip
 
 
+HAND_PNG = R + 'Design/concepts/minigame-tutorials/Hand_Glove.png'
+
+
 def put_hand(img, at, scale=1.0, angle=-18):
-    hd, tip = hand(scale, angle)
+    """The rendered 3D glove (Tools/blender/tutorial_hand.py), its fingertip on `at`."""
+    hd = Image.open(HAND_PNG).convert('RGBA')
+    hd = hd.resize((int(hd.width * 0.85 * scale), int(hd.height * 0.85 * scale)), Image.LANCZOS)
+    al = hd.split()[3]
+    bbox = al.getbbox()
+    top = bbox[1]
+    xs = [x for x in range(hd.width) if al.getpixel((x, top + 4)) > 40] or [hd.width // 2]
+    tip = (sum(xs) / len(xs) - hd.width / 2, top - hd.height / 2)
+    hd = hd.rotate(angle, resample=Image.BICUBIC, expand=True)
+    a = math.radians(-angle)
+    tip = (tip[0] * math.cos(a) - tip[1] * math.sin(a), tip[0] * math.sin(a) + tip[1] * math.cos(a))
     sh = Image.new('RGBA', hd.size, (0, 0, 0, 0))
     sh.putalpha(hd.split()[3].point(lambda v: v * 0.35))
     sh = sh.filter(ImageFilter.GaussianBlur(8))
@@ -126,7 +139,7 @@ def td():
     spotlight(img, [('c', ruin[0], ruin[1], 92)])
     plaque(img, 'Нажми на руину, чтобы построить башню', 'шаг 1 из 4')
     tap_rings(img, ruin)
-    put_hand(img, ruin, 0.9, -14)
+    put_hand(img, ruin, 0.9, 0)
     return img
 
 
@@ -137,7 +150,7 @@ def match3():
     # the row it makes: the two oranges at the left lit softly too
     plaque(img, 'Поменяй две фишки местами, чтобы собрать три в ряд', 'шаг 1 из 3')
     swipe_trail(img, (a[0] + 10, a[1] + 10), (b[0] - 6, b[1] + 10))
-    put_hand(img, (b[0] + 4, b[1] + 6), 0.8, 160)
+    put_hand(img, (b[0] + 4, b[1] + 6), 0.8, 165)
     return img
 
 
@@ -147,7 +160,7 @@ def searun():
     spotlight(img, [('c', ship[0], ship[1], 210)], dim=0.4)
     plaque(img, 'Свайпни влево или вправо, чтобы сменить полосу', 'обучение')
     swipe_trail(img, (780, 690), (1140, 690))
-    put_hand(img, (1140, 696), 0.9, 25)
+    put_hand(img, (1140, 696), 0.9, 0)
     return img
 
 
