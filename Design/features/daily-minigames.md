@@ -358,5 +358,5 @@ another for the whole way. (Gold chests have nothing to give now -- dropped.)
   SeaRunSucker, curls forward at the top) on one lane, rhythm down `down_sec` (bubbles in the last `warn_sec`) / up
   `up_sec`; hits only while up (rise > 0.45): pass when it is down. From 15 s.
   NEW MODEL -> `searun_tentacle_chance` = 0 until the user approves its render.
-- NOT BUILT YET: the user's Unity was open (project locked) -- needs setup x2 and the probe photos
-  (Assets/_Project/Tests/PlayMode/ZzProbeSeaRun.cs, uncommitted, forces a current + 3 tentacles; delete after).
+- BUILT (setup x2 green), probe photos Design/concepts/minigame-searun/Current_Tentacle_Top.png and
+  Tentacle_Approval.png (tentacle close-ups) sent for approval; probe deleted.
