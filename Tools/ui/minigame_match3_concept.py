@@ -21,7 +21,8 @@ OUT3 = R + 'Design/concepts/minigame-match3/'
 os.makedirs(OUT3, exist_ok=True)
 SKIN = R + 'Assets/_Project/Resources/HudSkins/Classic/'
 ICONS = UI + 'Icons/'
-ORES = ['Res_Stone', 'Res_Coal', 'Res_CopperOre', 'Res_Iron', 'Res_Gold', 'Res_UpgradeCrystal']
+ORES = ['M3_Stone', 'M3_Coal', 'M3_Copper', 'M3_Iron', 'M3_Gold', 'M3_Crystal']
+PIECES = R + 'Design/concepts/minigame-match3/pieces/'
 rnd = random.Random(7)
 
 
@@ -57,9 +58,9 @@ def skin(name, size):
 
 
 def fit(name, size):
-    p = pic(ICONS + name + '.png', height=int(size))
+    p = pic(PIECES + name + '.png', height=int(size))
     if p.width > size:
-        p = pic(ICONS + name + '.png', width=int(size))
+        p = pic(PIECES + name + '.png', width=int(size))
     return p
 
 
@@ -78,7 +79,7 @@ def board(img, x0, y0, cell, n, kinds, grid):
             k = grid[r][c]
             if k is None:
                 continue
-            put(img, fit(ORES[k], cell * 0.74), (x + cell / 2, y + cell / 2))
+            put(img, fit(ORES[k], cell * 0.84), (x + cell / 2, y + cell / 2))
 
 
 def play():
@@ -97,7 +98,7 @@ def play():
     ImageDraw.Draw(glow).rounded_rectangle((x0 + 2 * cell, y0 + 4 * cell, x0 + 5 * cell, y0 + 5 * cell), 20, fill=(255, 236, 150, 150))
     img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(14)))
     for c in (2, 3, 4):
-        put(img, fit('Res_CopperOre', cell * 0.82), (x0 + c * cell + cell / 2, y0 + 4 * cell + cell / 2))
+        put(img, fit('M3_Copper', cell * 0.9), (x0 + c * cell + cell / 2, y0 + 4 * cell + cell / 2))
     stroked(d, (x0 + 3.5 * cell, y0 + 4 * cell - 18), '+30', 46, fill=(255, 236, 150))
     stroked(d, (x0 + 6 * cell, y0 + 6.3 * cell), 'Цепочка ×2!', 44, fill=(255, 200, 80), stroke=(70, 30, 6))
 
@@ -155,5 +156,5 @@ def play():
     return img
 
 
-play().convert('RGB').save(OUT3 + 'M3_A_Play.png')
+play().convert('RGB').save(OUT3 + 'M3_B_Play_Pieces.png')
 print('written', OUT3)

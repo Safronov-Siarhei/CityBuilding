@@ -235,3 +235,8 @@ The user's decisions so far:
   points top centre, crystals chip top right, the ore column right (5 in play, crystal ore «скоро»). Pieces drawn with
   the game's resource icons (stone, coal, copper ore, iron, gold, crystal) -- too flat/small and copper vs iron too
   alike: real pieces need own chunky icons. Waiting for the user's word.
+- Screen concept 1: the user «Нравится, дальше» (2026-12-11).
+- Pieces v1 for approval (2026-12-11, `Tools/minigame/m3_pieces.py` -> Design/concepts/minigame-match3/pieces/M3_*.png,
+  sheet M3_Pieces.png, board M3_B_Play_Pieces.png): faceted 2D gems, own colour AND shape each -- stone grey square,
+  coal near-black octagon, copper orange triangle, iron steel-blue hexagon, gold yellow rhombus, crystal purple tall
+  gem. Waiting for approval; after it: how the mode banner picks between the two games, then the build.
