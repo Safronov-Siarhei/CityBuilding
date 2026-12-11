@@ -3,6 +3,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.UI;
 
 namespace CityBuilder.EditorTools
 {
@@ -29,6 +30,14 @@ namespace CityBuilder.EditorTools
             cam.farClipPlane = 400f;
             camGO.AddComponent<AudioListener>();
             new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem), typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
+
+            var settingsCanvas = new GameObject("SettingsCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            var settingsC = settingsCanvas.GetComponent<Canvas>();
+            settingsC.renderMode = RenderMode.ScreenSpaceOverlay;
+            settingsC.sortingOrder = 20;
+            ConfigureScaler(settingsCanvas.GetComponent<CanvasScaler>());
+            var settingsPanel = BuildSettingsPanel(settingsCanvas.transform, CreatePanelSprite(), null);
+            ApplyTheme(settingsCanvas.transform);
 
             var sunGO = new GameObject("Sun", typeof(Light));
             var sun = sunGO.GetComponent<Light>();
@@ -57,11 +66,21 @@ namespace CityBuilder.EditorTools
             so.FindProperty("firModel").objectReferenceValue = MiniModel($"{MiniGameModels}/TdFir.fbx");
             so.FindProperty("leafyModel").objectReferenceValue = MiniModel($"{MiniGameModels}/TdLeafy.fbx");
             so.FindProperty("crystalMaterial").objectReferenceValue = SeaRunMaterial("SeaRunCrystal", "Universal Render Pipeline/Lit",
-                new Color(0.62f, 0.36f, 1f), new Color(0.55f, 0.25f, 1f) * 1.6f);
+                new Color(0.66f, 0.4f, 1f), new Color(0.6f, 0.3f, 1f) * 2.4f);
             so.FindProperty("dangerMaterial").objectReferenceValue = SeaRunMaterial("SeaRunDanger", "Universal Render Pipeline/Unlit",
                 new Color(0.95f, 0.15f, 0.1f), null);
             so.FindProperty("ballMaterial").objectReferenceValue = SeaRunMaterial("SeaRunBall", "Universal Render Pipeline/Lit",
                 new Color(0.16f, 0.16f, 0.18f), null);
+            so.FindProperty("settingsPanel").objectReferenceValue = settingsPanel;
+            // effects: crystal sparkles and the glow under a crystal (additive), splashes and rock dust (soft)
+            var dot = SoftDot();
+            so.FindProperty("sparkMaterial").objectReferenceValue = ParticleMaterial("SeaRunSpark", dot, true);
+            so.FindProperty("splashMaterial").objectReferenceValue = ParticleMaterial("SeaRunSplash", dot, false);
+            so.FindProperty("dustMaterial").objectReferenceValue = ParticleMaterial("SeaRunDust", dot, false);
+            var glow = ParticleMaterial("SeaRunGlow", dot, true);
+            glow.SetColor("_BaseColor", new Color(0.65f, 0.35f, 1f, 0.9f));
+            EditorUtility.SetDirty(glow);
+            so.FindProperty("glowMaterial").objectReferenceValue = glow;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             DeleteIfExists(SeaRunScenePath);

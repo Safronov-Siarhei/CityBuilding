@@ -335,3 +335,16 @@ another for the whole way. (Gold chests have nothing to give now -- dropped.)
 - Sheet: tab «Мини-игра: морской забег» (gid 2000095), 16 `searun_*` keys.
 - Known: crystal and red ring are too small on screen; channel narrow (shallows reach the lanes).
 - Probe photos: Design/concepts/minigame-searun/SeaRun_Unity_*.png (the probe test was deleted).
+
+### Sea run stage 2 BUILT (2026-12-11; the user approved the look: «да, доделывай» + crystal effects, rock break)
+- HUD as the other mini-games: menu top left (pause, settings, main menu), the run's crystals in a chip top centre (pops
+  on a pick-up), three heart icons top right (a lost one greys out with a pop). End: the ship lists and sinks, then
+  MiniGameEndCard («Корабль разбит», «Кристаллов: N», record = crystals in one run, ad place `searun_double`).
+- Crystals: 2.6x gem 1.3 above the water, bobbing, swaying ±0.3 sideways, turning, pulsing; an additive violet glow
+  disc on the water (SeaRunGlow) and rising sparkles; a pick-up = a burst of sparkles.
+- A hit: the reef's rocks shatter into spinning pieces that fly up and drop into the sea with small splashes, rock dust,
+  a big splash, camera shake 0.35 s, the ship jolts and blinks while safe. Cannonball landing = a splash.
+- Effects are three shared runtime ParticleSystems (Emit, no per-object systems: mobile); materials SeaRunSpark/
+  Splash/Dust/Glow from ParticleMaterial + SoftDot. Red ring bigger (1.5) and pulsing. Channel half 8.
+- Texts #searun_wrecked, #searun_crystals_n. Photos: SeaRun_Unity_2.png, SeaRun_Unity_Hit.png.
+- Not seen by the user in the game; balance untuned.
