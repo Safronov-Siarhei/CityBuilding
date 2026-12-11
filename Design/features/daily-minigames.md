@@ -284,3 +284,17 @@ around the crystal + crystals won this run; backgrounds 1 crystal cave, 2 mine t
 Then the user asked for the SAME vertical scale, only prettier: `Tools/ui/minigame_match3_bar_concepts.py` ->
 `Bar_1..3.png` + `Bar_All.png`: 1 glass tube in a gold frame with a glowing potion and bubbles, 2 wooden gauge with iron
 bands and 10 gem sockets lighting up, 3 the bar is a long faceted crystal lit from inside. Waiting for the pick.
+**Picked + BUILT 2026-12-11: «Колба» (1)**, the user's tweaks: the crystal smaller (46 units) and floating a little above
+the gold cup, no «+1» label. Layers from `Tools/minigame/m3_tube.py` (M3_TubeBack/Liquid/Front/Surface + M3_Bubble,
+~11 KB, install): the potion is a vertical Filled image mapped onto the glass (LiqBottom..LiqTop of the 176x760 canvas),
+the bright surface rides the level, 5 bubbles rise and restart at the bottom (stop on pause). Points labels moved 20 lower.
+Background: no pick yet -- the mine wall stays.
+
+### 3D mine background (2026-12-11, render sent for approval, NOT in the game)
+The user: «сделай красивую 3д шахту, отрендерим и поставим на фон». `Tools/blender/m3_mine_bg.py` builds it procedurally
+(faceted rock tunnel into the depth, timber frames, rails, warm lanterns, violet/blue crystal clusters with lights, a cart
+of ore left, crates + barrel + pickaxe right, a warm glow at the far end, Eevee + compositor bloom) and saves
+`Blender/MiniGames/M3_Mine.blend`. Render `Design/concepts/minigame-match3/Mine3D_Render.png`, over the game screen
+`Mine3D_Game.png` (`Tools/ui/minigame_match3_mine3d_preview.py`). On approval: render 1280x720 into
+`Assets/_Project/UI/MiniGame/M3_Mine.jpg` (same file, the scene already uses it -- no code change).
+Render: `blender --background --python Tools/blender/m3_mine_bg.py -- <out.png> 1920 1080 [blend]`.
