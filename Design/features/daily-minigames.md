@@ -412,3 +412,9 @@ darkened screen with a gold-rimmed hole, a cartoon pointing hand with tap rings 
   ruin shown, a tap closes); match-3 reruns the swap step; sea run waits for a lane change again.
 - TD board: the flat «Bridge» quad at the road's self-crossing removed (it drew a brown square on the winter map).
 - Unused now: #mtut_td_3, #mtut_m3_2/3, #mtut_step (kept in the sheet).
+
+### Round 3 (2026-12-11, code only, NO setup yet)
+- Tutorial: no plaque at all (the glove only); the texts stay unused in the sheet.
+- Sea run: tutorial ring from the ship's MeshRenderers only (the wake particles had pulled the centre behind the stern).
+- Kraken tentacle surfaces somewhere else every time: once under (0.3 s into its down time) it moves to another lane and
+  up to 3 cells along the path (never closer than 8 cells to the ship), can hit again; boiling water is the warning.

@@ -161,6 +161,7 @@ namespace CityBuilder.MiniGames
             var first = true;
             foreach (var r in _shipRenderers)
             {
+                if (!(r is MeshRenderer)) continue;
                 if (first) { bounds = r.bounds; first = false; }
                 else bounds.Encapsulate(r.bounds);
             }
@@ -601,6 +602,21 @@ namespace CityBuilder.MiniGames
         {
             float up = SeaRunRules.TentacleUpSec, down = SeaRunRules.TentacleDownSec, warn = SeaRunRules.TentacleWarnSec;
             var c = (_elapsed + t.phase) % (up + down);
+            // each time it surfaces it is somewhere else (the user, 2026-12-11: a tentacle in one place is just a rock):
+            // once it is fully under, it moves to another lane and a little along the path; the boiling water that
+            // comes before it rises is all the warning the player gets
+            if (c < down && c > 0.3f && !t.inside && t.rise < 0.02f)
+            {
+                t.inside = true;
+                var lane = t.lane;
+                while (lane == t.lane) lane = Random.Range(0, 3);
+                t.lane = lane;
+                var nz = t.z + Random.Range(-3f, 3f);
+                if (nz - _shipZ > 8f) t.z = nz;   // never shift it onto the ship
+                t.go.transform.position = new Vector3(LaneX(t.lane), WaterY, t.z);
+                t.done = false;
+            }
+            if (c >= down) t.inside = false;
             float target;
             if (c < down)
             {

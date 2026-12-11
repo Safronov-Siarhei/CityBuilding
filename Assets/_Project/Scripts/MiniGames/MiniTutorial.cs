@@ -169,6 +169,8 @@ namespace CityBuilder.MiniGames
             var under = focus.y - size.y / 2f - 24f - half;
             var y = under - half > -_safe.rect.height / 2f + 12f ? under : focus.y + size.y / 2f + 24f + half;
             _plaque.anchoredPosition = new Vector2(0f, Mathf.Clamp(y, -_safe.rect.height / 2f + half + 8f, _safe.rect.height / 2f - half - 8f));
+            // no words: the glove says it all (the user, 2026-12-11); the texts stay in the sheet
+            _plaque.gameObject.SetActive(false);
             Layout();
             _hand.gameObject.SetActive(gesture != Gesture.None);
             Tick();
@@ -187,7 +189,7 @@ namespace CityBuilder.MiniGames
         {
             _onTap = onTap;
             _catcher.gameObject.SetActive(true);
-            _text.text += "\n<size=20>" + Localization.Get("#mtut_tap") + "</size>";
+            _plaque.gameObject.SetActive(false);
             _plaque.sizeDelta = new Vector2(_plaque.sizeDelta.x, 122f);
             _text.rectTransform.sizeDelta = new Vector2(_plaque.sizeDelta.x - 40f, 112f);
         }
