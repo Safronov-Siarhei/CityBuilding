@@ -36,3 +36,4 @@ Card: Design/features/daily-minigames.md (the decided rules).
 - 2026-12-11: «Морской забег» stage 1 BUILT (scene SeaRun, SeaRunGame.cs, sheet tab gid 2000095): sandbox islands turned for straight shores, sandbox camera; look sent for approval; HUD/end card/menu still to do. Card daily-minigames.md.
 - 2026-12-11: sea run stage 2 BUILT (HUD, menu, hearts, end card, crystal glow/sparkles, reef shatter + splash + shake); not seen by the user.
 - 2026-12-11: sea run obstacles = reefs + current + kraken tentacle (approved, chance 0,15); cannonballs/serpent removed.
+- 2026-12-11: mini-tutorials BUILT (glove approved; first run free; «?» in game menus); sea run 1 step, m3 3, TD 4. Not played by the user.

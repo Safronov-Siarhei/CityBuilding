@@ -97,12 +97,13 @@ namespace CityBuilder.MiniGames
 
         private void Play()
         {
-            if (!TdEnergy.Spend())
+            var game = Games[TodayIndex];
+            // a game's first run (its tutorial) costs no energy (the user, 2026-12-11)
+            if (MiniTutorial.Done(game.id) && !TdEnergy.Spend())
             {
                 OpenNoEnergy();
                 return;
             }
-            var game = Games[TodayIndex];
             GameAnalytics.Log("minigame_start", "game", game.id);
             CloseWindow();
             LoadingScreen.Load(game.scene, true, TdRules.LoadingSeconds);

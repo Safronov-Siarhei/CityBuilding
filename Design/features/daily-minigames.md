@@ -382,3 +382,22 @@ the game's menu. Sea run: ONE step only (the user: no current/tentacle steps) --
 Proposed steps: TD 4 (tap a ruin / pick a tower / upgrade / don't let orcs reach the hall), match-3 3 (swap two pieces /
 time bar / flask). Concepts: Design/concepts/minigame-tutorials/Tut_*.png (Tools/ui/minigame_tutorial_concepts.py):
 darkened screen with a gold-rimmed hole, a cartoon pointing hand with tap rings or a dotted swipe trail, a parchment plaque.
+
+### Mini-tutorials BUILT (2026-12-11, setup x2 green, photos Tut_InGame.png; not played by the user)
+- Glove approved (the 3D render, Tools/blender/tutorial_hand.py -> Tools/minigame/tutorial_sprites.py makes
+  UI/MiniGame/Tut_Hand/Tut_Hole/Tut_Ring.png, TdArt.tutHand/tutHole/tutRing).
+- `MiniTutorial` (Scripts/MiniGames/MiniTutorial.cs): dim of 4 sides + soft hole sprite + gold ring, glove tap/swipe
+  animation (unscaled time), parchment plaque next to the hole, optional «tap to continue» catcher; `Done/MarkDone(id)`
+  in Prefs `minigame_tut_done_<td|m3|sea>`; `MarkHelp` turns a menu round into the «?» entry.
+- First run of each game is FREE (DailyGameMenu.Play skips TdEnergy.Spend while the game's tutorial is not done).
+- Sea run: the run waits (ship rocks) until the first lane change; one step «#mtut_sea_1». Done on the swipe.
+- Match-3: time frozen until done; step 1 hole round a real move (FindMove), swipe; after the first row -> step 2 time
+  bar, step 3 flask (tap each). Done after step 3.
+- TD: `HoldWaves` until the tower: 1 ruin nearest the portal (tap), 2 the archer slot of the wheel, 3 the hall's lives
+  (tap; waves start, done marked), 4 later when coins pay: game stops (timeScale 0), tap the tower, then «Улучшить».
+  The hole follows its slot every frame (MiniTutorial.Move).
+- «?» third entry in each game's menu: replays the steps as tap-to-continue over the paused game.
+- Texts #mtut_* (11) in «Тексты: интерфейс и меню». Dim alpha 0.75 (linear colour: 0.58 looked too weak).
+- Trap: a PlayMode photo that sets camera.targetTexture changes the camera's pixel size -> screen-space holes drift on
+  the photo only (TD refits its FOV each frame). A sprite-less Image dim looked absent on probe photos: it was the probe's
+  "off" frame reading the same RT; the dims draw.

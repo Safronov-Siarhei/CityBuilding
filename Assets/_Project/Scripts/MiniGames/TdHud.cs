@@ -49,6 +49,139 @@ namespace CityBuilder.MiniGames
 
         private static string L(string key) => Localization.Get(key);
 
+        // ---------------------------------------------------------------- the first-run tutorial (the user, 2026-12-11)
+        // 1 tap a ruin (the waves wait), 2 pick a tower in the wheel, 3 the hall's lives (tap: the waves start),
+        // 4 once the coins pay for it: tap the tower, then «Улучшить» (the game stops for it). Done after step 3.
+
+        private MiniTutorial _tutorial;
+        private int _tutorialStep;
+        private RectTransform _livesChip;
+        private TowerDefenseGame.Slot _tutorialSlot, _tutorialFocus;
+        private Vector2 _tutorialOffset;
+        private bool _replay;
+
+        private string StepMark(int i) => string.Format(L("#mtut_step"), i, 4);
+
+        private Vector2 TutorialPoint(Vector3 world) => _tutorial.FromScreen(_game.Cam.WorldToScreenPoint(world));
+
+        private void StartTutorial()
+        {
+            _tutorial = MiniTutorial.Create(_safe);
+            if (MiniTutorial.Done(TowerDefenseGame.GameId)) return;
+            _tutorialStep = 1;
+            _game.HoldWaves = true;
+        }
+
+        /// <summary>The unbuilt ruin nearest to where the orcs come out.</summary>
+        private TowerDefenseGame.Slot TutorialRuin()
+        {
+            TowerDefenseGame.Slot best = null;
+            var bestD = float.MaxValue;
+            foreach (var s in _game.Slots)
+            {
+                if (s.Built) continue;
+                var d = (s.Position - _game.RoadStart).sqrMagnitude;
+                if (d < bestD) { bestD = d; best = s; }
+            }
+            return best;
+        }
+
+        private void TickTutorial()
+        {
+            if (_tutorial == null || _tutorialStep == 0 || _replay || _game.Over || _game.Paused) return;
+            // the hole follows its ruin / tower / wheel button as the camera refits to the screen
+            if (_tutorial.Showing && _tutorialFocus != null)
+                _tutorial.Move(TutorialPoint(_tutorialFocus.Position + Vector3.up * 0.6f) + _tutorialOffset);
+            switch (_tutorialStep)
+            {
+                case 1:
+                    if (_open != null && !_open.Built)
+                    {
+                        _tutorialSlot = _open;
+                        _tutorialStep = 2;
+                        _tutorialFocus = _open;
+                        _tutorialOffset = new Vector2(-120f, 0f);
+                        var at = TutorialPoint(_open.Position + Vector3.up * 0.6f);
+                        _tutorial.Step(L("#mtut_td_2"), StepMark(2), at + new Vector2(-120f, 0f), new Vector2(150f, 150f), MiniTutorial.Gesture.Tap);
+                        return;
+                    }
+                    if (!_tutorial.Showing)
+                    {
+                        var ruin = TutorialRuin();
+                        if (ruin == null) { _tutorialStep = 3; return; }
+                        _tutorialFocus = ruin;
+                        _tutorialOffset = Vector2.zero;
+                        _tutorial.Step(L("#mtut_td_1"), StepMark(1), TutorialPoint(ruin.Position + Vector3.up * 0.6f), new Vector2(170f, 170f), MiniTutorial.Gesture.Tap);
+                    }
+                    return;
+                case 2:
+                    if (_tutorialSlot != null && _tutorialSlot.Built)
+                    {
+                        _tutorialStep = 3;
+                        _tutorialFocus = null;
+                        _tutorial.Step(L("#mtut_td_3"), StepMark(3), _tutorial.FromRect(_livesChip), new Vector2(120f, 120f), MiniTutorial.Gesture.None, default, () =>
+                        {
+                            _tutorial.Hide();
+                            _game.HoldWaves = false;
+                            MiniTutorial.MarkDone(TowerDefenseGame.GameId);
+                            _tutorialStep = 4;
+                        });
+                        return;
+                    }
+                    if (_open == null)
+                    {
+                        // the wheel was shut: back to the ruin
+                        _tutorialStep = 1;
+                        _tutorial.Hide();
+                    }
+                    return;
+                case 4:
+                    if (_tutorialSlot == null || !_tutorialSlot.Built || _tutorialSlot.Level >= TdRules.MaxLevel) { _tutorialStep = 0; return; }
+                    if (!_tutorial.Showing && _open == null && _game.CanAfford(TdRules.Cost(_tutorialSlot.Kind, _tutorialSlot.Level + 1)))
+                    {
+                        Time.timeScale = 0f;
+                        _tutorialFocus = _tutorialSlot;
+                        _tutorialOffset = Vector2.zero;
+                        _tutorial.Step(L("#mtut_td_4"), StepMark(4), TutorialPoint(_tutorialSlot.Position + Vector3.up * 0.6f), new Vector2(170f, 170f), MiniTutorial.Gesture.Tap);
+                    }
+                    else if (_tutorial.Showing && _open == _tutorialSlot)
+                    {
+                        _tutorialStep = 5;
+                        _tutorialOffset = new Vector2(-100f, 10f);
+                        var at = TutorialPoint(_tutorialSlot.Position + Vector3.up * 0.6f);
+                        _tutorial.Step(L("#mtut_td_5"), StepMark(4), at + new Vector2(-100f, 10f), new Vector2(140f, 140f), MiniTutorial.Gesture.Tap);
+                    }
+                    return;
+                case 5:
+                    if (_tutorialSlot.Level >= 2 || _open == null)
+                    {
+                        _tutorialStep = 0;
+                        _tutorial.Hide();
+                        Time.timeScale = _game.Fast ? 2f : 1f;
+                    }
+                    return;
+            }
+        }
+
+        /// <summary>The «?» in the menu: the steps over the paused game, a tap each (ruin, hall's lives).</summary>
+        private void ReplayTutorial()
+        {
+            if (_tutorialStep != 0) return;
+            _replay = true;
+            _game.SetPaused(true);
+            void End()
+            {
+                _tutorial.Hide();
+                _replay = false;
+                _game.SetPaused(false);
+            }
+            void Lives() => _tutorial.Step(L("#mtut_td_3"), StepMark(3), _tutorial.FromRect(_livesChip), new Vector2(120f, 120f), MiniTutorial.Gesture.None, default, End);
+            TowerDefenseGame.Slot any = TutorialRuin();
+            if (any == null) foreach (var s in _game.Slots) { any = s; break; }
+            if (any == null) { Lives(); return; }
+            _tutorial.Step(L("#mtut_td_1"), StepMark(1), TutorialPoint(any.Position + Vector3.up * 0.6f), new Vector2(170f, 170f), MiniTutorial.Gesture.Tap, default, Lives);
+        }
+
         private void Build()
         {
             var art = TdArt.Instance;
@@ -84,6 +217,7 @@ namespace CityBuilder.MiniGames
             // top right: the hall's lives, the number and a heart
             // a round button the menu's size: a red heart, the number on it (the user, 2026-12-11)
             var lives = MissionSkin.Image(_safe, "Lives", "round_main", tr, new Vector2(0.5f, 0.5f), new Vector2(-margin - round / 2f, rowY), new Vector2(round, round));
+            _livesChip = lives.rectTransform;
             lives.type = Image.Type.Simple;
             lives.raycastTarget = false;
             _hpHeart = TdUi.Pic(lives.transform, art != null ? art.heart : null, new Vector2(0f, 2f), new Vector2(round * 0.7f, round * 0.7f));
@@ -117,6 +251,7 @@ namespace CityBuilder.MiniGames
 
             _barsRoot = bars;
             RedrawFast();
+            StartTutorial();
         }
 
         private RectTransform _barsRoot;
@@ -238,6 +373,12 @@ namespace CityBuilder.MiniGames
                 CloseMenu();
                 _game.QuitToMenu();
             });
+            var help = Glyph(layer, "HelpEntry", "round_alt", null, tl, new Vector2(x, y - 2f * (entry + 11f)), entry, HudInk.OnAlt, () =>
+            {
+                CloseMenu();
+                ReplayTutorial();
+            });
+            MiniTutorial.MarkHelp(help, entry, HudSkins.Ink(HudInk.OnAlt));
         }
 
         private void CloseMenu()
@@ -251,6 +392,7 @@ namespace CityBuilder.MiniGames
         private void Update()
         {
             if (_game == null) return;
+            TickTutorial();
             _wave.text = string.Format(L("#td_wave"), Mathf.Max(1, _game.Wave));
             if (_game.Over && _menuButton.gameObject.activeSelf) _menuButton.gameObject.SetActive(false);
             var toChief = TdRules.WavesToChief(Mathf.Max(1, _game.Wave));

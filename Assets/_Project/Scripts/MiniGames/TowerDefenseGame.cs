@@ -114,6 +114,11 @@ namespace CityBuilder.MiniGames
         public bool Over { get; private set; }
         public bool Fast { get; private set; }
         public bool Paused { get; private set; }
+        /// <summary>The first-run tutorial holds the waves until the first tower stands (TdHud).</summary>
+        public bool HoldWaves;
+        public const string GameId = "td";
+        /// <summary>Where the orcs come out (the first road's start): the tutorial's ruin is the one nearest to it.</summary>
+        public Vector3 RoadStart => _roads.Count > 0 && _roads[0].Count > 0 ? _roads[0][0] : Vector3.zero;
         public float NextWaveIn => _queue.Count == 0 ? Mathf.Max(0f, _nextWave) : -1f;
         public IReadOnlyList<Slot> Slots => _slots;
         public IReadOnlyList<Orc> Orcs => _orcs;
@@ -774,6 +779,7 @@ namespace CityBuilder.MiniGames
 
         private void Waves(float dt)
         {
+            if (HoldWaves) return;
             if (_queue.Count > 0)
             {
                 _spawnIn -= dt;

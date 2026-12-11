@@ -133,6 +133,9 @@ namespace CityBuilder.EditorTools
             art.menuGlyph = MiniSprite(glyphs + "/Hud_Menu.png");
             art.settingsGlyph = MiniSprite(glyphs + "/Hud_Settings.png");
             art.homeGlyph = MiniSprite(glyphs + "/Hud_Home.png");
+            art.tutHand = MiniSprite(mini + "/Tut_Hand.png");
+            art.tutHole = MiniSprite(mini + "/Tut_Hole.png");
+            art.tutRing = MiniSprite(mini + "/Tut_Ring.png");
             art.heart = MiniSprite(glyphs + "/Hud_Heart.png");
             art.towers = new[]
             {

@@ -107,6 +107,12 @@ namespace CityBuilder.MiniGames
 
         private float _time, _elapsed, _scaleNeed, _scaleFillPoints;
         private int _score0, _kinds, _crystals;
+        public const string GameId = "m3";
+        /// <summary>The first-run tutorial (the user, 2026-12-11): 1 swap two pieces (waits for the first row), 2 the time
+        /// bar, 3 the flask (tap to go on). The time stands still until it is done.</summary>
+        private MiniTutorial _tutorial;
+        private int _tutorialStep;
+        private RectTransform _timeBar, _tubeRect;
         private bool _busy, _paused;
         private Vector2Int? _pressed, _selected;
         private Vector2 _pressAt;
@@ -128,6 +134,68 @@ namespace CityBuilder.MiniGames
             BuildHud();
             FillBoard();
             RedrawOres();
+            _tutorial = MiniTutorial.Create(_safe);
+            if (!MiniTutorial.Done(GameId)) _tutorialStep = 1;
+        }
+
+        private string StepMark(int i) => string.Format(L("#mtut_step"), i, 3);
+
+        /// <summary>Step 1: the hole round a swap that makes a row, the glove swiping one piece onto the other.</summary>
+        private void ShowSwapStep()
+        {
+            var move = FindMove();
+            if (move == null) return;
+            var (a, b) = move.Value;
+            Vector2 P(Vector2Int c) => _tutorial.FromScreen(RectTransformUtility.WorldToScreenPoint(null, _board.TransformPoint(At(c.x, c.y))));
+            var pa = P(a);
+            var pb = P(b);
+            var scale = _tutorial.transform.lossyScale.x > 0f ? _board.lossyScale.x / _tutorial.transform.lossyScale.x : 1f;
+            var cell = Cell * scale;
+            var size = a.y == b.y ? new Vector2(cell * 2f + 40f, cell + 40f) : new Vector2(cell + 40f, cell * 2f + 40f);
+            _tutorial.Step(L("#mtut_m3_1"), StepMark(1), (pa + pb) / 2f, size, MiniTutorial.Gesture.Swipe, pb);
+            // the glove starts on `a`: the swipe runs from the hole's centre, so start it on the piece instead
+            _tutorial.SetSwipe(pa, pb);
+        }
+
+        private void ShowBarStep(System.Action next) =>
+            _tutorial.Step(L("#mtut_m3_2"), StepMark(2), _tutorial.FromRect(_timeBar), _timeBar.rect.size * _timeBar.lossyScale.x / _tutorial.transform.lossyScale.x + new Vector2(40f, 50f),
+                MiniTutorial.Gesture.None, default, next);
+
+        private void ShowFlaskStep(System.Action next) =>
+            _tutorial.Step(L("#mtut_m3_3"), StepMark(3), _tutorial.FromRect(_tubeRect), new Vector2(TubeW + 70f, TubeH + 60f) * _tubeRect.lossyScale.x / _tutorial.transform.lossyScale.x,
+                MiniTutorial.Gesture.None, default, next);
+
+        private void TutorialAfterFirstRow()
+        {
+            _tutorialStep = 2;
+            ShowBarStep(() =>
+            {
+                _tutorialStep = 3;
+                ShowFlaskStep(() =>
+                {
+                    _tutorialStep = 0;
+                    _tutorial.Hide();
+                    MiniTutorial.MarkDone(GameId);
+                });
+            });
+        }
+
+        /// <summary>The «?» in the menu: the three steps over the paused game, a tap each.</summary>
+        private void ReplayTutorial()
+        {
+            _paused = true;
+            Time.timeScale = 0f;
+            void Resume()
+            {
+                _tutorial.Hide();
+                _paused = false;
+                Time.timeScale = 1f;
+            }
+            var move = FindMove();
+            System.Action rest = () => ShowBarStep(() => ShowFlaskStep(Resume));
+            if (move == null) { rest(); return; }
+            ShowSwapStep();
+            _tutorial.SetTap(rest);
         }
 
         private void OnDestroy() => Time.timeScale = 1f;
@@ -135,6 +203,17 @@ namespace CityBuilder.MiniGames
         private void Update()
         {
             if (Over || _paused) return;
+            if (_tutorialStep > 0)
+            {
+                // the time stands still while the tutorial runs
+                if (_tutorialStep == 1)
+                {
+                    if (_score0 > 0) TutorialAfterFirstRow();
+                    else if (!_tutorial.Showing && !_busy) ShowSwapStep();
+                }
+                DrawHud();
+                return;
+            }
             var dt = Time.deltaTime;
             _elapsed += dt;
             _time -= (MatchRules.DrainStart + MatchRules.DrainGrowth * _elapsed) * dt;
@@ -311,6 +390,24 @@ namespace CityBuilder.MiniGames
         private void SwapKinds(Vector2Int a, Vector2Int b)
         {
             (_kind[a.x, a.y], _kind[b.x, b.y]) = (_kind[b.x, b.y], _kind[a.x, a.y]);
+        }
+
+        /// <summary>A swap of two neighbours that makes a row (null if none).</summary>
+        private (Vector2Int, Vector2Int)? FindMove()
+        {
+            for (var y = N - 1; y >= 0; y--)
+            for (var x = 0; x < N; x++)
+            for (var d = 0; d < 2; d++)
+            {
+                var a = new Vector2Int(x, y);
+                var b = d == 0 ? new Vector2Int(x + 1, y) : new Vector2Int(x, y - 1);
+                if (b.x >= N || b.y < 0 || _kind[a.x, a.y] == _kind[b.x, b.y]) continue;
+                SwapKinds(a, b);
+                var ok = LineAt(a.x, a.y) || LineAt(b.x, b.y);
+                SwapKinds(a, b);
+                if (ok) return (a, b);
+            }
+            return null;
         }
 
         /// <summary>Whether any swap of two neighbours makes a row.</summary>
@@ -636,6 +733,7 @@ namespace CityBuilder.MiniGames
 
             // the time bar over the board
             var bar = TdUi.Box(_safe, "TimeBar", top, new Vector2(0f, -112f), new Vector2(side + 14f, 30f));
+            _timeBar = bar;
             bar.gameObject.AddComponent<Image>().color = new Color(0.16f, 0.09f, 0.05f);
             _timeFill = TdUi.Box(bar, "Fill", new Vector2(0f, 0.5f), new Vector2(4f, 0f), new Vector2(side + 6f, 22f));
             _timeFill.pivot = new Vector2(0f, 0.5f);
@@ -648,6 +746,7 @@ namespace CityBuilder.MiniGames
             // the crystal scale left of the board
             var scaleX = -side / 2f - 90f;
             var tube = TdUi.Box(_safe, "Scale", mid, new Vector2(scaleX, boardY - 8f), new Vector2(TubeW, TubeH));
+            _tubeRect = tube;
             Layer(tube, tubeBack);
             _tubeLiquid = Layer(tube, tubeLiquid);
             _tubeLiquid.type = Image.Type.Filled;
@@ -835,6 +934,12 @@ namespace CityBuilder.MiniGames
                 CloseMenu();
                 QuitToMenu();
             }, "round_alt", HudInk.OnAlt);
+            var help = Round(layer, "HelpEntry", null, tl, new Vector2(x, y - 2f * (entry + 11f)), entry, () =>
+            {
+                CloseMenu();
+                if (_tutorialStep == 0 && !_busy) ReplayTutorial();
+            }, "round_alt", HudInk.OnAlt);
+            MiniTutorial.MarkHelp(help, entry, HudSkins.Ink(HudInk.OnAlt));
         }
 
         private void CloseMenu()

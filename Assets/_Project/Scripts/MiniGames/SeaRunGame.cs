@@ -113,6 +113,11 @@ namespace CityBuilder.MiniGames
 
         public bool Over => _over;
 
+        /// <summary>The first-run tutorial (the user: the sea run needs only «swipe to change lanes»).</summary>
+        private MiniTutorial _tutorial;
+        private bool _tutorialWaiting;
+        public const string GameId = "sea";
+
         private void Start()
         {
             Time.timeScale = 1f;
@@ -142,6 +147,31 @@ namespace CityBuilder.MiniGames
             _nextSpawnZ = SeaRunRules.StartClear;   // open water first: no obstacle right at the start (the user)
             BuildHud();
             PlaceCamera();
+            _tutorial = MiniTutorial.Create(_safe);
+            if (!MiniTutorial.Done(GameId)) _tutorialWaiting = true;
+        }
+
+        /// <summary>The swipe step: the hole on the ship, the glove swiping toward the next lane.</summary>
+        private void ShowSwipeStep(System.Action onTap)
+        {
+            var cam = Camera.main;
+            if (cam == null || _ship == null) return;
+            var ship = _tutorial.FromScreen(cam.WorldToScreenPoint(_ship.position + Vector3.up * 0.6f));
+            var side = _tutorial.FromScreen(cam.WorldToScreenPoint(new Vector3(LaneX(_lane == 2 ? 1 : _lane + 1), WaterY, _ship.position.z)));
+            _tutorial.Step(L("#mtut_sea_1"), null, ship, new Vector2(260f, 260f), MiniTutorial.Gesture.Swipe, side, onTap);
+        }
+
+        /// <summary>The «?» in the menu: the step again over the paused run, one tap closes it.</summary>
+        private void ReplayTutorial()
+        {
+            _paused = true;
+            Time.timeScale = 0f;
+            ShowSwipeStep(() =>
+            {
+                _tutorial.Hide();
+                _paused = false;
+                Time.timeScale = 1f;
+            });
         }
 
         private static float LaneX(int lane) => (lane - 1) * SeaRunRules.LaneWidth;
@@ -311,6 +341,19 @@ namespace CityBuilder.MiniGames
                 if (_over && _ship != null) Sink(Time.deltaTime);
                 PlaceCamera();
                 return;
+            }
+            if (_tutorialWaiting)
+            {
+                // the run waits for the first swipe (the ship rocks on the spot)
+                var lane = _lane;
+                ReadInput();
+                if (!_tutorial.Showing) ShowSwipeStep(null);
+                _ship.position = new Vector3(_shipX, WaterY + Mathf.Sin(Time.time * 2.2f) * 0.04f, _shipZ);
+                PlaceCamera();
+                if (_lane == lane) return;
+                _tutorialWaiting = false;
+                _tutorial.Hide();
+                MiniTutorial.MarkDone(GameId);
             }
             var dt = Time.deltaTime;
             _elapsed += dt;
@@ -927,6 +970,12 @@ namespace CityBuilder.MiniGames
                 CloseMenu();
                 QuitToMenu();
             }, "round_alt", HudInk.OnAlt);
+            var help = Round(layer, "HelpEntry", null, tl, new Vector2(x, y - 2f * (entry + 11f)), entry, () =>
+            {
+                CloseMenu();
+                if (!_tutorialWaiting) ReplayTutorial();
+            }, "round_alt", HudInk.OnAlt);
+            MiniTutorial.MarkHelp(help, entry, HudSkins.Ink(HudInk.OnAlt));
         }
 
         private void CloseMenu()
