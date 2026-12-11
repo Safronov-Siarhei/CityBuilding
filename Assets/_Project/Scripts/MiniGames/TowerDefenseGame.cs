@@ -1191,9 +1191,12 @@ namespace CityBuilder.MiniGames
         public static int Record => PlayerPrefs.GetInt(RecordKey, 0);
         public static int Total => PlayerPrefs.GetInt(TotalKey, 0);
         public static bool LastWasRecord { get; private set; }
+        /// <summary>The record before the run just ended (the end card's «прошлый рекорд»).</summary>
+        public static int PreviousRecord { get; private set; }
 
         public static void EndRun(int waves, int crystals)
         {
+            PreviousRecord = Record;
             LastWasRecord = waves > Record;
             if (LastWasRecord) Prefs.SetInt(RecordKey, waves);
             PlayerPrefs.Save();

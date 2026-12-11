@@ -138,7 +138,7 @@ namespace CityBuilder.MiniGames
 
         /// <summary>A modal window: a dim over everything, a parchment panel `size` with the red band and its title on
         /// top. Returns the panel; the dim is its parent (destroy that to close).</summary>
-        public static RectTransform Window(Transform parent, string title, Vector2 size, out GameObject root)
+        public static RectTransform Window(Transform parent, string title, Vector2 size, out GameObject root, Color? titleColour = null)
         {
             var dim = Fill(parent, "Window");
             root = dim.gameObject;
@@ -150,7 +150,7 @@ namespace CityBuilder.MiniGames
             var art = TdArt.Instance;
             var band = Pic(panel.transform, art != null ? art.band : null, new Vector2(0f, size.y / 2f - 6f), new Vector2(size.x + 90f, 110f));
             band.preserveAspect = false;
-            Label(band.transform, title, 38, new Color(1f, 0.94f, 0.78f), new Vector2(0f, 8f), new Vector2(size.x, 60f), TextAnchor.MiddleCenter, true, RedInk);
+            Label(band.transform, title, 38, titleColour ?? new Color(1f, 0.94f, 0.78f), new Vector2(0f, 8f), new Vector2(size.x, 60f), TextAnchor.MiddleCenter, true, RedInk);
             return panel.rectTransform;
         }
 

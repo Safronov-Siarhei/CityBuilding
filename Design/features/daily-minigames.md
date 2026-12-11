@@ -204,4 +204,5 @@ sandbox; simplest end windows (discuss); 0-energy ad format (propose).
 - **End window = card Б** (the parchment card, gold ribbon «Новый рекорд!» on a record; assumed: the red «Поражение»
   ribbon otherwise), but the ×2-for-an-ad button needs ANOTHER concept: three sent (TD_X2_1..3 / TD_X2_All.png):
   1 two «Забрать» buttons (green «Забрать 8» + ad badge, wood «Забрать 4»); 2 «4 -> 8» shown + «Удвоить» + quiet
-  «Нет, спасибо»; 3 a gold wax seal «×2» by the crystals, tap = ad, then one «Забрать». WAITING for the pick.
+  «Нет, спасибо»; 3 a gold wax seal «×2» by the crystals, tap = ad, then one «Забрать». The user picked **1**.
+- **End card BUILT** (TdHud.DefeatLater, not seen): parchment card 420x410, title «Поражение» (`#td_defeat`, was «Деревня пала!») or gold «Новый рекорд!» + «прошлый рекорд: N» (`TdStats.PreviousRecord`); «Волна N»; crystal «+N»; green «Забрать 2N» with a red ad badge (ad -> Double -> menu); wood «Забрать N»; with 0 crystals only «В меню» (`#td_to_menu`). The waves/chiefs rows are gone.
