@@ -220,3 +220,12 @@ sandbox; simplest end windows (discuss); 0-energy ad format (propose).
   (The wood «Забрать N» went: the crystals are already on the account; «В меню» does it.)
 - «Нет энергии» window 380x300: «0/3» + a bright bolt, the timer, «Смотреть и играть», an underlined «Подождать»
   (`#td_wait`) under it instead of the close cross.
+
+## Game 2: ore match-3 (discussion started 2026-12-11)
+The user's decisions so far:
+- 2D (icons on a board), the game gets HARDER over time.
+- Points for matches fill a scale; **a full scale = +1 crystal**, the scale empties and the next one is longer.
+- Harder over time = **more ore kinds** on the board (start with fewer).
+- Most points for: **long rows**, **cascades** (multiplier), **costly ore** (gold/crystal worth more than stone/coal).
+- Open: what ends a run (the user did not get the question -- re-asked in plain words: a draining time bar refilled by
+  matches / a move count / a plain timer); whether special pieces (dynamite 4-in-a-row, pick T/L, powder keg 5) exist.
