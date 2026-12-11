@@ -298,3 +298,6 @@ of ore left, crates + barrel + pickaxe right, a warm glow at the far end, Eevee 
 `Mine3D_Game.png` (`Tools/ui/minigame_match3_mine3d_preview.py`). On approval: render 1280x720 into
 `Assets/_Project/UI/MiniGame/M3_Mine.jpg` (same file, the scene already uses it -- no code change).
 Render: `blender --background --python Tools/blender/m3_mine_bg.py -- <out.png> 1920 1080 [blend]`.
+2026-12-11 fixes (code only, NO setup yet): the tube's gold cup removed (with the crystal floating above it, it read as a
+stray ring; crystal lowered 10 to sit just over the tube); «Нет энергии» window 340 tall with more room under
+«Подождать» (like the rate-us banner), «0/3» moved left of the bolt (they overlapped).

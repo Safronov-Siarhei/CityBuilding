@@ -3,7 +3,7 @@ higher, no «+1»). Writes the layers the game stacks into Assets/_Project/UI/Mi
 line up when stretched over the same rect:
   M3_TubeBack.png   gold frame + dark glass
   M3_TubeLiquid.png the violet potion over the whole glass (the game shows it as a vertical Filled image)
-  M3_TubeFront.png  glass highlight, gold notches each quarter, the gold cup on top
+  M3_TubeFront.png  glass highlight, gold notches each quarter, (no cup: removed 2026-12-11)
   M3_TubeSurface.png the bright potion surface (moved to the level), M3_Bubble.png one rising bubble
 and a preview Design/concepts/minigame-match3/Bar_1b_Game.png.
 
@@ -66,9 +66,7 @@ def front():
     for q in (1, 2, 3):
         y = GB - (GB - GT) * q / 4
         d.polygon([(CX + HW + 14, y), (CX + HW + 32, y - 10), (CX + HW + 32, y + 10)], fill=GOLD_L, outline=GOLD_D)
-    # the cup on top
-    d.ellipse((CX - 50, 18, CX + 50, 58), fill=GOLD, outline=GOLD_D, width=4)
-    d.ellipse((CX - 38, 24, CX + 38, 44), fill=GOLD_D)
+    # no cup on top any more: with the crystal floating above it, it read as a stray ring (the user, 2026-12-11)
     return img
 
 

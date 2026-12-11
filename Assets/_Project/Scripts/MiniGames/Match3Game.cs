@@ -664,8 +664,8 @@ namespace CityBuilder.MiniGames
             surface.raycastTarget = false;
             _tubeSurface = surface.rectTransform;
             Layer(tube, tubeFront);
-            // the crystal: small, floating a little above the gold cup (the user, 2026-12-11: smaller, higher, no «+1»)
-            _scaleIcon = TdUi.Pic(_safe, art != null ? art.crystal : null, new Vector2(scaleX, boardY - 8f + TubeH / 2f + 18f), new Vector2(46f, 46f), mid);
+            // the crystal: small, floating a little above the tube (the user, 2026-12-11: smaller, higher, no «+1»)
+            _scaleIcon = TdUi.Pic(_safe, art != null ? art.crystal : null, new Vector2(scaleX, boardY - 8f + TubeH / 2f + 8f), new Vector2(46f, 46f), mid);
             _scaleText = TdUi.Label(_safe, "", 18, TdUi.Cream, new Vector2(scaleX, boardY - 200f), new Vector2(160f, 26f), TextAnchor.MiddleCenter, true, TdUi.Ink, mid);
             TdUi.Label(_safe, L("#match_points"), 15, TdUi.Cream, new Vector2(scaleX, boardY - 222f), new Vector2(160f, 22f), TextAnchor.MiddleCenter, false, TdUi.Ink, mid);
 
