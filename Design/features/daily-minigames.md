@@ -401,3 +401,4 @@ darkened screen with a gold-rimmed hole, a cartoon pointing hand with tap rings 
 - Trap: a PlayMode photo that sets camera.targetTexture changes the camera's pixel size -> screen-space holes drift on
   the photo only (TD refits its FOV each frame). A sprite-less Image dim looked absent on probe photos: it was the probe's
   "off" frame reading the same RT; the dims draw.
+- Editor: toolbar «Аккаунт» -> «Мини-игры: показать обучение заново» deletes minigame_tut_done_* only.

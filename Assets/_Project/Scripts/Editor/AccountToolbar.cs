@@ -54,6 +54,13 @@ namespace CityBuilder.EditorTools
             menu.AddSeparator(string.Empty);
             menu.AddItem(new GUIContent("Новый аккаунт"), false, () => SwitchTo(NextFreeName()));
             menu.AddItem(new GUIContent("Сбросить прогресс «" + Current + "»"), false, ResetCurrent);
+            // only the mini-games' «tutorial seen» marks: their first runs teach (and are free) again (2026-12-11)
+            menu.AddItem(new GUIContent("Мини-игры: показать обучение заново"), false, () =>
+            {
+                foreach (var id in new[] { "td", "m3", "sea" }) PlayerPrefs.DeleteKey("minigame_tut_done_" + id);
+                PlayerPrefs.Save();
+                Debug.Log("[Account] mini-game tutorials reset");
+            });
             if (Current != DefaultName) menu.AddItem(new GUIContent("Удалить «" + Current + "»"), false, DeleteCurrent);
             else menu.AddDisabledItem(new GUIContent("Удалить «" + Current + "»"));
             menu.AddSeparator(string.Empty);
