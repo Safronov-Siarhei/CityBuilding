@@ -47,6 +47,10 @@ namespace CityBuilder.EditorTools
             for (var i = 0; i < Match3Pieces.Length; i++)
                 list.GetArrayElementAtIndex(i).objectReferenceValue = MiniSprite($"{folder}/M3_{Match3Pieces[i]}.png");
             so.FindProperty("background").objectReferenceValue = MiniSprite(folder + "/M3_Mine.jpg");
+            // the crystal scale as a glass tube (Tools/minigame/m3_tube.py)
+            foreach (var (field, file) in new[] { ("tubeBack", "M3_TubeBack"), ("tubeLiquid", "M3_TubeLiquid"), ("tubeFront", "M3_TubeFront"),
+                         ("tubeSurface", "M3_TubeSurface"), ("bubble", "M3_Bubble") })
+                so.FindProperty(field).objectReferenceValue = MiniSprite($"{folder}/{file}.png");
             so.ApplyModifiedPropertiesWithoutUndo();
 
             Directory.CreateDirectory(ScenesFolder);

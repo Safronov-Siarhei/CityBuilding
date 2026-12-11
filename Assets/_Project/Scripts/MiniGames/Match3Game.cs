@@ -86,13 +86,19 @@ namespace CityBuilder.MiniGames
 
         [SerializeField] private Sprite[] pieces = new Sprite[KindCount];
         [SerializeField] private Sprite background;
+        [Tooltip("The crystal scale as a glass tube (concept «Колба», 2026-12-11): back, potion (shown Filled), front, surface, bubble.")]
+        [SerializeField] private Sprite tubeBack, tubeLiquid, tubeFront, tubeSurface, bubble;
         [SerializeField] private SettingsPanelController settingsPanel;
         [SerializeField] private string menuScene = "MainMenu";
 
         private readonly int[,] _kind = new int[N, N];
         private readonly Image[,] _view = new Image[N, N];
-        private RectTransform _safe, _board, _popups, _scaleFill, _timeFill, _menuButton;
-        private Image _timeImage, _scaleIcon;
+        private RectTransform _safe, _board, _popups, _timeFill, _menuButton;
+        private Image _timeImage, _scaleIcon, _tubeLiquid;
+        private RectTransform _tubeSurface;
+        private readonly RectTransform[] _bubbles = new RectTransform[5];
+        // the tube canvas is 176x760 px (Tools/minigame/m3_tube.py); the potion spans these fractions of it from the bottom
+        private const float TubeW = 80f, TubeH = 345f, LiqBottom = 38f / 760f, LiqTop = 692f / 760f;
         private Text _score, _scaleText, _crystalsText;
         private readonly List<Image> _oreIcons = new List<Image>();
         private Text _soon;
@@ -641,15 +647,27 @@ namespace CityBuilder.MiniGames
 
             // the crystal scale left of the board
             var scaleX = -side / 2f - 90f;
-            var scale = TdUi.Box(_safe, "Scale", mid, new Vector2(scaleX, boardY - 10f), new Vector2(40f, 300f));
-            scale.gameObject.AddComponent<Image>().color = new Color(0.16f, 0.09f, 0.05f);
-            _scaleFill = TdUi.Box(scale, "Fill", new Vector2(0.5f, 0f), new Vector2(0f, 4f), new Vector2(30f, 0f));
-            _scaleFill.pivot = new Vector2(0.5f, 0f);
-            _scaleFill.gameObject.AddComponent<Image>().color = new Color(0.6f, 0.36f, 0.92f);
-            _scaleIcon = TdUi.Pic(_safe, art != null ? art.crystal : null, new Vector2(scaleX, boardY + 180f), new Vector2(64f, 64f), mid);
-            TdUi.Label(_safe, "+" + MatchRules.ScaleCrystals, 22, TdUi.Cream, new Vector2(scaleX, boardY + 146f), new Vector2(80f, 28f), TextAnchor.MiddleCenter, true, TdUi.Ink, mid);
-            _scaleText = TdUi.Label(_safe, "", 18, TdUi.Cream, new Vector2(scaleX, boardY - 180f), new Vector2(160f, 26f), TextAnchor.MiddleCenter, true, TdUi.Ink, mid);
-            TdUi.Label(_safe, L("#match_points"), 15, TdUi.Cream, new Vector2(scaleX, boardY - 202f), new Vector2(160f, 22f), TextAnchor.MiddleCenter, false, TdUi.Ink, mid);
+            var tube = TdUi.Box(_safe, "Scale", mid, new Vector2(scaleX, boardY - 8f), new Vector2(TubeW, TubeH));
+            Layer(tube, tubeBack);
+            _tubeLiquid = Layer(tube, tubeLiquid);
+            _tubeLiquid.type = Image.Type.Filled;
+            _tubeLiquid.fillMethod = Image.FillMethod.Vertical;
+            _tubeLiquid.fillOrigin = (int)Image.OriginVertical.Bottom;
+            for (var i = 0; i < _bubbles.Length; i++)
+            {
+                var b = TdUi.Pic(tube, bubble, Vector2.zero, Vector2.one * (6f + i % 3 * 2f), new Vector2(0.5f, 0f));
+                b.raycastTarget = false;
+                _bubbles[i] = b.rectTransform;
+                _bubbles[i].anchoredPosition = new Vector2(((i * 7) % 5 - 2) * 5f, TubeH * LiqBottom + i * 40f);
+            }
+            var surface = TdUi.Pic(tube, tubeSurface, Vector2.zero, new Vector2(34f, 8f), new Vector2(0.5f, 0f));
+            surface.raycastTarget = false;
+            _tubeSurface = surface.rectTransform;
+            Layer(tube, tubeFront);
+            // the crystal: small, floating a little above the gold cup (the user, 2026-12-11: smaller, higher, no «+1»)
+            _scaleIcon = TdUi.Pic(_safe, art != null ? art.crystal : null, new Vector2(scaleX, boardY - 8f + TubeH / 2f + 18f), new Vector2(46f, 46f), mid);
+            _scaleText = TdUi.Label(_safe, "", 18, TdUi.Cream, new Vector2(scaleX, boardY - 200f), new Vector2(160f, 26f), TextAnchor.MiddleCenter, true, TdUi.Ink, mid);
+            TdUi.Label(_safe, L("#match_points"), 15, TdUi.Cream, new Vector2(scaleX, boardY - 222f), new Vector2(160f, 22f), TextAnchor.MiddleCenter, false, TdUi.Ink, mid);
 
             // the ore kinds right of the board, the ones still to come greyed, «скоро» under the next
             var oreX = side / 2f + 90f;
@@ -691,7 +709,7 @@ namespace CityBuilder.MiniGames
             _timeFill.sizeDelta = new Vector2((N * Cell + 6f) * t, 22f);
             _timeImage.color = t > 0.5f ? new Color(0.47f, 0.78f, 0.27f) : t > 0.25f ? new Color(0.95f, 0.75f, 0.2f) : new Color(0.88f, 0.26f, 0.18f);
             _score.text = TdUi.Number(_score0);
-            _scaleFill.sizeDelta = new Vector2(30f, 292f * Mathf.Clamp01(_scaleFillPoints / _scaleNeed));
+            DrawTube(Mathf.Clamp01(_scaleFillPoints / _scaleNeed));
             _scaleText.text = $"{Mathf.FloorToInt(_scaleFillPoints)} / {Mathf.CeilToInt(_scaleNeed)}";
             _crystalsText.text = _crystals.ToString();
         }
@@ -724,6 +742,38 @@ namespace CityBuilder.MiniGames
                 yield return null;
             }
             Destroy(label.gameObject);
+        }
+
+        private static Image Layer(RectTransform parent, Sprite sprite)
+        {
+            var r = TdUi.Box(parent, sprite != null ? sprite.name : "Layer", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            r.anchorMin = Vector2.zero;
+            r.anchorMax = Vector2.one;
+            var img = r.gameObject.AddComponent<Image>();
+            img.sprite = sprite;
+            img.raycastTarget = false;
+            return img;
+        }
+
+        /// <summary>The potion stands at `k` of the tube; its surface sits on it, the bubbles rise inside and start again at the bottom.</summary>
+        private void DrawTube(float k)
+        {
+            var frac = LiqBottom + (LiqTop - LiqBottom) * k;
+            _tubeLiquid.fillAmount = frac;
+            var level = TubeH * frac;
+            _tubeSurface.anchoredPosition = new Vector2(0f, level - 2f);
+            _tubeSurface.gameObject.SetActive(k > 0.01f);
+            var bottom = TubeH * LiqBottom + 6f;
+            var show = level - bottom > 24f;
+            for (var i = 0; i < _bubbles.Length; i++)
+            {
+                var b = _bubbles[i];
+                var p = b.anchoredPosition;
+                p.y += (18f + i * 4f) * Time.unscaledDeltaTime * (_paused ? 0f : 1f);
+                if (p.y > level - 10f) p.y = bottom;
+                b.anchoredPosition = p;
+                if (b.gameObject.activeSelf != show) b.gameObject.SetActive(show);
+            }
         }
 
         private static IEnumerator Pulse(RectTransform r)
