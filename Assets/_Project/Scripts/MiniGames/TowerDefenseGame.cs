@@ -28,6 +28,8 @@ namespace CityBuilder.MiniGames
         [SerializeField] private GameObject firModel, leafyModel, bushModel;
         [SerializeField] private GameObject[] mountainModels = new GameObject[3];
         [SerializeField] private GameObject portalModel, hallModel;
+        /// <summary>The portal's life as in the sandbox (OrcPortalFx): the whirlpool, the runes, the glow with embers.</summary>
+        [SerializeField] private Material portalVortexMaterial, portalRunesMaterial, portalHaloMaterial;
         /// <summary>The turning tops of the cannon and the ballista (kind*3+level-1, the rest empty).</summary>
         [SerializeField] private GameObject[] towerTops;
         /// <summary>Which way each top's weapon points in its model, degrees (measured by setup: meshes are not readable here).</summary>
@@ -42,6 +44,7 @@ namespace CityBuilder.MiniGames
         [Tooltip("Arrow, cannonball, magic, bolt -- the order of TdTower.")]
         [SerializeField] private Material[] shotMaterials = new Material[4];
         [SerializeField] private string menuScene = "MainMenu";
+        [SerializeField] private UI.SettingsPanelController settingsPanel;
 
         [Serializable]
         private class BoardFile
@@ -68,6 +71,8 @@ namespace CityBuilder.MiniGames
             /// <summary>The mage tower whose lightning slows this orc now (each holds at most td_mage_slow_max_N at once).</summary>
             public Slot SlowedBy;
             public int Index, Road;
+            /// <summary>Seconds since it came out of the portal: it grows out of the whirlpool first.</summary>
+            public float Age;
             public bool Dead, Arrived;
         }
 
@@ -124,6 +129,7 @@ namespace CityBuilder.MiniGames
         /// <summary>The fords: road, from, to (distances along it) -- orcs wade slower there.</summary>
         private readonly List<float[]> _fords = new List<float[]>();
         private int _spawned;
+        private readonly List<GameObject> _portals = new List<GameObject>();
         private readonly List<Slot> _slots = new List<Slot>();
         private readonly List<Orc> _orcs = new List<Orc>();
         private readonly List<Shot> _shots = new List<Shot>();
@@ -262,7 +268,14 @@ namespace CityBuilder.MiniGames
             foreach (var m in raw["mountains"]) parts.Add((mountainModels[Mathf.Clamp((int)m[0], 0, mountainModels.Length - 1)], P(m[1], m[2]), m[3], m[4]));
             Combine("Scenery", parts);
 
-            foreach (var portal in raw["portals"]) Place(portalModel, P(portal[0], portal[1]), portal[2], 1f, "Portal");
+            foreach (var portal in raw["portals"])
+            {
+                var look = Place(portalModel, P(portal[0], portal[1]), portal[2], 1f, "Portal");
+                if (look == null) continue;
+                // alive while it waits (the user, 2026-12-11), a flare when a wave comes out (WaveStarts)
+                CityBuilder.Combat.OrcPortalFx.DressLit(look, portalVortexMaterial, portalRunesMaterial, portalHaloMaterial);
+                _portals.Add(look);
+            }
             var hall = _board.hall;
             var h = Place(hallModel, P(hall[0], hall[1]), hall[2], hall[3], "TownHall");
             if (h != null)
@@ -717,6 +730,21 @@ namespace CityBuilder.MiniGames
             Lose();
         }
 
+        /// <summary>The menu's «В главное меню» mid-run: the run counts as ended (record, crystals), straight to the main menu.</summary>
+        public void QuitToMenu()
+        {
+            if (!Over)
+            {
+                Over = true;
+                _queue.Clear();
+                TdStats.EndRun(Mathf.Max(0, Wave - 1), RunCrystals);
+            }
+            BackToMenu();
+        }
+
+        /// <summary>The settings panel (built by setup in this scene, the sandbox's own).</summary>
+        public UI.SettingsPanelController Settings => settingsPanel;
+
         public void BackToMenu()
         {
             Time.timeScale = 1f;
@@ -762,6 +790,8 @@ namespace CityBuilder.MiniGames
             Wave++;
             _queueWave = Wave;
             foreach (var o in TdRules.Wave(Wave)) _queue.Enqueue(o);
+            // the portals flare: the whirlpool flashes white and a ring rolls out over the ground
+            foreach (var portal in _portals) CityBuilder.Combat.OrcPortalFx.FlareOn(portal);
             _spawnIn = 0f;
             if (TdRules.IsChiefWave(Wave)) ChiefWaveStarted?.Invoke(Wave);
         }
@@ -791,6 +821,8 @@ namespace CityBuilder.MiniGames
         }
 
         /// <summary>How far the orc still has to walk to the hall.</summary>
+        private const float EmergeSeconds = 0.4f;
+
         private float Left(Orc o)
         {
             var along = _alongs[o.Road];
@@ -825,6 +857,11 @@ namespace CityBuilder.MiniGames
                     continue;
                 }
                 if (Over) continue;
+                if (o.Age < EmergeSeconds)
+                {
+                    o.Age += dt;
+                    o.Root.localScale = Vector3.one * Mathf.SmoothStep(0.15f, 1f, o.Age / EmergeSeconds);
+                }
                 var slow = Time.time < o.SlowUntil ? o.SlowFactor : 1f;
                 if (InFord(o)) slow *= TdRules.FordSlow;
                 var path = _roads[o.Road];

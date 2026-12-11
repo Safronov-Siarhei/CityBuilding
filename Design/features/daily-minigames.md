@@ -1,6 +1,6 @@
 # Daily mini-games in the main menu (+ a link to a battle pass later)
 
-> **Status (2026-12-10): game 1 «Оборона башнями» BUILT (setup green, one PlayMode probe run: board, waves, towers, defeat work), not seen by the user.** The other six are not made for now.
+> **Status (2026-12-11): round 2026-12-11 BUILT (tower spots clear, portal life, range keys, sandbox-style HUD); end windows + 0-energy format = CONCEPTS waiting for the user. Before: (2026-12-10) game 1 «Оборона башнями» BUILT (setup green, one PlayMode probe run: board, waves, towers, defeat work), not seen by the user.** The other six are not made for now.
 
 ## The user's rules (do not re-ask)
 - Purpose: a way to EARN FREE CRYSTALS and spend time; they should raise play time -> simple but engaging mechanics.
@@ -171,3 +171,28 @@ The user: «нормальные водоёмы как в песочнице, в
   #td_total, #td_play, #td_energy_full/next are unused now (kept in the sheet in case the rules come back).
 - Art: `Tools/ui/make_mode_banners.py` «MiniGames» (rose cloth, `dice()`) -> `UI/MenuArt/Banner_MiniGames.png`;
   setup `BuildModeBanners` names/keys arrays got the 7th entry. When more games come: the banner opens a list then.
+
+## Round 2026-12-11 (BUILT, setup x2 green; the user not seen)
+The user: towers stood in a mountain / a portal in trees; portal effects; range per tower+level in the sheet; HUD like the
+sandbox; simplest end windows (discuss); 0-energy ad format (propose).
+- **Tower spots clear** (`Tools/minigame/td_board.py`): the mountain ring is made first (`MOUNT_R` 4.4), a ruin needs
+  `TOWER_R` 1.3 clear of every mountain/rock and tree, >3 from a portal, >2 from a road, >3.4 from the hall; asserts
+  per ruin fail the generator. The top mountain row moved up (y 13.6+). Ruins 13/13/12/14/13.
+- **Portal life**: the sandbox's OrcPortalFx (whirlpool + runes + glow with embers) on every TD portal
+  (`OrcPortalFx.DressLit` takes the materials: no OrcRaidManager in this scene; TowerDefenseGame `portalVortex/Runes/
+  HaloMaterial` = Materials/PortalVortex|PortalRunes|PortalHalo.mat). **Spawn effect**: the portal flare
+  (`OrcPortalFx.FlareOn(GameObject)`: white flash + shock ring) when a wave starts, and each orc grows out of the
+  whirlpool (scale 0.15 -> 1 in 0.4 s, `EmergeSeconds`).
+- **Range per tower and level**: the keys `td_<archer|cannon|mage|ballista>_range_1..3` already drove it
+  (`TdRules.Range`); their sheet comments now say «радиус атаки (клеток от центра башни)».
+- **HUD as in the sandbox** (TdHud, at 2/3 the sandbox's sizes: the canvas is 1280x720): menu round button top left
+  (pauses; under it Настройки -> the real SettingsPanel built in the TD scene on its own canvas, and В главное меню ->
+  `QuitToMenu`, the run counts as ended); coins + run crystals on two sandbox chips top centre, the wave plaque + next
+  chief under them; hall lives top right as «N ♥» chip; ×1 / ×2 tabs bottom centre (the one in use = tab_selected,
+  scale 1.08, dark ink; the other greyed). The old pause window, ×2 round button and the hall bar are gone.
+  Batchmode photo shows only some UI sprites (chips/tabs/glyph missing in the photo but present with sprites in a
+  logged probe) -- check in the Editor.
+- **Concepts (not built)**: `Tools/ui/minigame_td_results_concepts.py` -> Design/concepts/minigame-td/TD_End_*.png
+  (А small card; Б the same gold «Новый рекорд!»; В no window, ribbon on the field; Г one line + round ×2) and
+  TD_Energy_*.png (А the banner's «Играть» turns into «Играть за рекламу», one tap = ad -> game; Б a small window
+  «Смотреть и играть»). Note: the game is endless, there is no victory -- the "victory" proposal is the record card.

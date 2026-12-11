@@ -13,6 +13,8 @@ namespace CityBuilder.MiniGames
         public const string ResourcePath = "MiniGameArt";
 
         public Sprite coin, crystal, hall, bolt, play, lockGlyph, trophy, upgrade, trash, cancel, back, band, greenButton, card;
+        /// <summary>The sandbox HUD's glyphs: the menu, settings, home, the heart (lives).</summary>
+        public Sprite menuGlyph, settingsGlyph, homeGlyph, heart;
         [Tooltip("Archer, cannon, mage, ballista -- the order of TdTower.")]
         public Sprite[] towers = new Sprite[4];
 

@@ -61,8 +61,23 @@ namespace CityBuilder.Combat
             var raids = OrcRaidManager.Instance;
             if (raids == null || raids.PortalVortexMaterial == null) return;
             var arch = main ? Main : Camp;
-            if (activeLook != null) activeLook.AddComponent<OrcPortalFx>().Build(raids, arch, true);
-            if (passiveLook != null) passiveLook.AddComponent<OrcPortalFx>().Build(raids, arch, false);
+            if (activeLook != null) activeLook.AddComponent<OrcPortalFx>().Build(raids.PortalVortexMaterial, raids.PortalRunesMaterial, raids.PortalHaloMaterial, arch, true);
+            if (passiveLook != null) passiveLook.AddComponent<OrcPortalFx>().Build(raids.PortalVortexMaterial, raids.PortalRunesMaterial, raids.PortalHaloMaterial, arch, false);
+        }
+
+        /// <summary>A camp portal lit with the given materials (the tower-defence mini-game: no OrcRaidManager in its scene).</summary>
+        public static void DressLit(GameObject look, Material vortex, Material runes, Material halo)
+        {
+            if (look == null || vortex == null) return;
+            look.AddComponent<OrcPortalFx>().Build(vortex, runes, halo, Camp, true);
+        }
+
+        /// <summary>The flare (a wave coming out) on every portal piece under `root`.</summary>
+        public static void FlareOn(GameObject root)
+        {
+            if (root == null) return;
+            foreach (var fx in root.GetComponentsInChildren<OrcPortalFx>())
+                fx._flareAge = 0f;
         }
 
         /// <summary>A wave comes out: the whirlpool flashes white and a shock ring rolls out from the runes.</summary>
@@ -73,7 +88,7 @@ namespace CityBuilder.Combat
                 fx._flareAge = 0f;
         }
 
-        private void Build(OrcRaidManager raids, Arch arch, bool lit)
+        private void Build(Material vortex, Material runesMaterial, Material haloMaterial, Arch arch, bool lit)
         {
             _block = new MaterialPropertyBlock();
             _intensity = lit ? ActiveIntensity : PassiveIntensity;
@@ -81,7 +96,7 @@ namespace CityBuilder.Combat
             var middle = arch.Bottom + height * 0.5f;
 
             // A: the whirlpool, filling the opening just in front of the model's own dark rim
-            _vortex = Piece("PortalVortex", Upright(), raids.PortalVortexMaterial,
+            _vortex = Piece("PortalVortex", Upright(), vortex,
                 new Vector3(0f, middle, arch.Front), new Vector3(arch.HalfWidth * 2f, height, 1f));
             _block.Clear();
             _block.SetFloat(IntensityId, _intensity);
@@ -90,7 +105,7 @@ namespace CityBuilder.Combat
             _vortex.SetPropertyBlock(_block);
 
             // B: the circle of runes on the platform
-            _runes = Piece("PortalRunes", Flat(), raids.PortalRunesMaterial,
+            _runes = Piece("PortalRunes", Flat(), runesMaterial,
                 new Vector3(0f, arch.Ground + 0.02f, 0f), Vector3.one * arch.Runes * 2f);
             _block.Clear();
             _block.SetFloat(IntensityId, lit ? 1f : 0.4f);
@@ -98,9 +113,9 @@ namespace CityBuilder.Combat
             _runes.SetPropertyBlock(_block);
 
             // B: the breathing glow with embers rising, only round a lit portal
-            if (lit && raids.PortalHaloMaterial != null)
+            if (lit && haloMaterial != null)
             {
-                var halo = Piece("PortalHalo", Upright(), raids.PortalHaloMaterial,
+                var halo = Piece("PortalHalo", Upright(), haloMaterial,
                     new Vector3(0f, middle, arch.Front - 0.05f), Vector3.one);
                 // CrystalHalo sizes itself in world units, turned to the camera
                 var size = height * 1.9f * transform.lossyScale.y;

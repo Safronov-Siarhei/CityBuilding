@@ -22,3 +22,4 @@ Card: Design/features/daily-minigames.md (the decided rules).
 2026-12-10: land = terrain palette colour zones, sunk lakes/river with MoatWater living water (sandbox look); not seen by the user.
 2026-12-10: «Мини-игры» is a MODE: 7th banner (dice) after Нашествие, «Играть» goes straight to loading + game (user's rule: no windows between); main-screen card kept. Not seen.
 2026-12-10: main-screen «Игра дня» card + rules window REMOVED (user: «Убрать»); the mode banner is the only way in.
+2026-12-11: BUILT (not seen): tower spots clear of mountains/trees, portal whirlpool+flare per wave, orcs grow out, sandbox-style HUD (menu TL, coins/crystals TC, lives «N♥» TR, ×1/×2 tabs BC). Concepts sent, waiting: end windows А/Б(record)/В/Г, 0-energy А (Играть за рекламу) / Б (small window).

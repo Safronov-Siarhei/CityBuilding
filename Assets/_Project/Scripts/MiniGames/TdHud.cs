@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using CityBuilder.Campaign;
 using CityBuilder.Core;
 using CityBuilder.Shop;
+using CityBuilder.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -19,8 +21,7 @@ namespace CityBuilder.MiniGames
         private TowerDefenseGame _game;
         private RectTransform _safe, _popup;
         private Text _wave, _chief, _hp, _coins, _crystals, _callLabel;
-        private Image _hpFill;
-        private Button _call, _fast;
+        private Button _call;
         private TowerDefenseGame.Slot _open;
         private RectTransform _banner;
         private float _bannerFor;
@@ -59,40 +60,35 @@ namespace CityBuilder.MiniGames
             field.gameObject.AddComponent<TdFieldTap>().Hud = this;
             var bars = TdUi.Fill(_safe, "HpBars");
 
+            // the sandbox HUD's layout at this canvas's scale (1280x720 = 2/3 of the sandbox's 1920x1080; the user, 2026-12-11)
+            const float k = 2f / 3f;
+            const float round = 108f * k, margin = 28f * k, rowY = -73.6f * k;
             var tl = new Vector2(0f, 1f);
-            TdUi.Pill(_safe, new Vector2(140f, -44f), new Vector2(250f, 66f), tl);
-            _wave = TdUi.Label(_safe, "", 30, TdUi.Cream, new Vector2(140f, -36f), new Vector2(240f, 36f), TextAnchor.MiddleCenter, true, TdUi.Ink, tl);
-            _chief = TdUi.Label(_safe, "", 16, TdUi.Cream, new Vector2(140f, -62f), new Vector2(240f, 22f), TextAnchor.MiddleCenter, false, null, tl);
-
             var top = new Vector2(0.5f, 1f);
-            TdUi.Pill(_safe, new Vector2(0f, -44f), new Vector2(460f, 66f), top);
-            TdUi.Pic(_safe, art != null ? art.hall : null, new Vector2(-196f, -42f), new Vector2(48f, 48f), top);
-            var track = TdUi.Box(_safe, "HallBar", top, new Vector2(-105f, -44f), new Vector2(124f, 26f));
-            track.gameObject.AddComponent<Image>().color = TdUi.Ink;
-            var fill = TdUi.Box(track, "Fill", new Vector2(0f, 0.5f), new Vector2(3f, 0f), new Vector2(118f, 20f));
-            fill.pivot = new Vector2(0f, 0.5f);
-            _hpFill = fill.gameObject.AddComponent<Image>();
-            _hpFill.color = new Color(0.36f, 0.75f, 0.24f);
-            _hp = TdUi.Label(track, "", 15, TdUi.Cream, Vector2.zero, new Vector2(124f, 26f), TextAnchor.MiddleCenter, true, TdUi.Ink);
-            TdUi.Pic(_safe, art != null ? art.coin : null, new Vector2(-10f, -44f), new Vector2(40f, 40f), top);
-            _coins = TdUi.Label(_safe, "", 28, TdUi.Cream, new Vector2(60f, -44f), new Vector2(100f, 36f), TextAnchor.MiddleLeft, true, TdUi.Ink, top);
-            _coins.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            TdUi.Pic(_safe, art != null ? art.crystal : null, new Vector2(140f, -44f), new Vector2(40f, 40f), top);
-            _crystals = TdUi.Label(_safe, "", 28, TdUi.Cream, new Vector2(200f, -44f), new Vector2(80f, 36f), TextAnchor.MiddleLeft, true, TdUi.Ink, top);
-
             var tr = new Vector2(1f, 1f);
-            var pause = TdUi.Round(_safe, tr, new Vector2(-150f, -46f), 70f, Color.white, OpenPause);
-            for (var k = -1; k <= 1; k += 2)
-            {
-                var bar = TdUi.Box(pause.transform, "Bar", new Vector2(0.5f, 0.5f), new Vector2(k * 8f, 2f), new Vector2(9f, 28f));
-                bar.gameObject.AddComponent<Image>().color = TdUi.Cream;
-            }
-            _fast = TdUi.Round(_safe, tr, new Vector2(-66f, -46f), 70f, Color.white, () =>
-            {
-                _game.SetFast(!_game.Fast);
-                RedrawFast();
-            });
-            TdUi.Label(_fast.transform, "×2", 26, TdUi.Cream, new Vector2(0f, 2f), new Vector2(70f, 40f), TextAnchor.MiddleCenter, true, TdUi.Ink);
+
+            // top left: the menu (pauses the game): settings and the main menu under it
+            _menuButton = Glyph(_safe, "MenuButton", "round_main", art != null ? art.menuGlyph : null, tl,
+                new Vector2(margin + round / 2f, rowY), round, HudInk.OnMain, ToggleMenu);
+
+            // top centre: the coins and the run's crystals, each on the sandbox's chip
+            _coins = Chip(_safe, art != null ? art.coin : null, top, new Vector2(-72f, rowY));
+            _crystals = Chip(_safe, art != null ? art.crystal : null, top, new Vector2(72f, rowY));
+            // under them the wave and the next chief, on the plaque the sandbox's day sits on
+            var plaque = MissionSkin.Image(_safe, "WavePlaque", "plaque", top, new Vector2(0.5f, 0.5f), new Vector2(0f, rowY - 46f), new Vector2(300f, 38f));
+            plaque.raycastTarget = false;
+            _wave = TdUi.Label(plaque.transform, "", 18, HudSkins.Ink(HudInk.OnPlaque), Vector2.zero, new Vector2(290f, 34f), TextAnchor.MiddleCenter, true);
+            _chief = TdUi.Label(_safe, "", 15, TdUi.Cream, new Vector2(0f, rowY - 74f), new Vector2(300f, 22f), TextAnchor.MiddleCenter, false, TdUi.Ink, top);
+
+            // top right: the hall's lives, the number and a heart
+            _hp = Chip(_safe, art != null ? art.heart : null, tr, new Vector2(-margin - 60f, rowY), true);
+            _hpHeart = _hp.transform.parent.Find("Icon").GetComponent<Image>();
+            _hpHeart.color = new Color(0.88f, 0.2f, 0.22f);
+
+            // bottom centre: x1 and x2, the one in use pressed (the sandbox's selected tab)
+            var bc = new Vector2(0.5f, 0f);
+            _speed1 = Tab(_safe, "×1", bc, new Vector2(-52f, 40f), () => { _game.SetFast(false); RedrawFast(); });
+            _speed2 = Tab(_safe, "×2", bc, new Vector2(52f, 40f), () => { _game.SetFast(true); RedrawFast(); });
 
             var br = new Vector2(1f, 0f);
             _call = TdUi.Green(_safe, "", new Vector2(-150f, 50f), new Vector2(270f, 70f), 24, () =>
@@ -121,20 +117,111 @@ namespace CityBuilder.MiniGames
 
         private void RedrawFast()
         {
-            var img = _fast.GetComponent<Image>();
-            img.color = _game.Fast ? new Color(0.55f, 1f, 0.45f) : Color.white;
+            SetTab(_speed1, !_game.Fast);
+            SetTab(_speed2, _game.Fast);
+        }
+
+        // ------------------------------------------------------------------ the sandbox HUD's pieces
+
+        private Button _menuButton, _speed1, _speed2;
+        private Image _hpHeart;
+        private GameObject _menu;
+
+        private static Button Glyph(Transform parent, string name, string role, Sprite glyph, Vector2 anchor, Vector2 at, float size, HudInk ink, System.Action onClick)
+        {
+            var img = MissionSkin.Image(parent, name, role, anchor, new Vector2(0.5f, 0.5f), at, new Vector2(size, size));
+            img.type = Image.Type.Simple;
+            img.raycastTarget = true;
+            var icon = TdUi.Pic(img.transform, glyph, new Vector2(0f, 2f), new Vector2(size * 0.56f, size * 0.56f));
+            icon.color = HudSkins.Ink(ink);
+            var b = img.gameObject.AddComponent<Button>();
+            b.onClick.AddListener(() => onClick());
+            return b;
+        }
+
+        /// <summary>A resource chip as the sandbox's bar draws it: the chip, the icon, the number in the chip's ink.</summary>
+        private static Text Chip(Transform parent, Sprite icon, Vector2 anchor, Vector2 at, bool iconRight = false)
+        {
+            var chip = MissionSkin.Image(parent, "Chip", "chip", anchor, new Vector2(0.5f, 0.5f), at, new Vector2(130f, 44f));
+            chip.raycastTarget = false;
+            var pic = TdUi.Pic(chip.transform, icon, new Vector2(iconRight ? 38f : -40f, 0f), new Vector2(34f, 34f));
+            pic.name = "Icon";
+            return TdUi.Label(chip.transform, "", 22, HudSkins.Ink(HudInk.OnChip), new Vector2(iconRight ? -14f : 18f, 0f), new Vector2(80f, 34f),
+                iconRight ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft, true);
+        }
+
+        private static Button Tab(Transform parent, string text, Vector2 anchor, Vector2 at, System.Action onClick)
+        {
+            var img = MissionSkin.Image(parent, "Speed" + text, "tab", anchor, new Vector2(0.5f, 0.5f), at, new Vector2(96f, 60f));
+            img.raycastTarget = true;
+            TdUi.Label(img.transform, text, 28, HudSkins.Ink(HudInk.OnPlaque), new Vector2(0f, 2f), new Vector2(90f, 50f), TextAnchor.MiddleCenter, true);
+            var b = img.gameObject.AddComponent<Button>();
+            b.onClick.AddListener(() => onClick());
+            return b;
+        }
+
+        /// <summary>The speed in use: the sandbox's selected tab, a little lower and bigger -- it reads as pressed.</summary>
+        private static void SetTab(Button b, bool on)
+        {
+            var img = b.GetComponent<Image>();
+            var sprite = MissionSkin.Sprite(on ? "tab_selected" : "tab");
+            if (sprite != null) img.sprite = sprite;
+            img.color = on ? Color.white : new Color(0.82f, 0.78f, 0.72f);
+            var r = (RectTransform)b.transform;
+            r.localScale = Vector3.one * (on ? 1.08f : 1f);
+            var label = b.GetComponentInChildren<Text>();
+            if (label != null) label.color = on ? HudSkins.Ink(HudInk.OnPlaque) : new Color(0.45f, 0.36f, 0.28f);
+        }
+
+        // ------------------------------------------------------------------ the menu (as the sandbox's: pauses the game)
+
+        private void ToggleMenu()
+        {
+            if (_menu != null) { CloseMenu(); return; }
+            if (_game.Over || _window != null) return;
+            Close();
+            _game.SetPaused(true);
+            var art = TdArt.Instance;
+            const float k = 2f / 3f;
+            const float round = 108f * k, margin = 28f * k, rowY = -73.6f * k, entry = 96f * k;
+            var layer = TdUi.Fill(_safe, "GameMenu");
+            _menu = layer.gameObject;
+            var dim = TdUi.Fill(layer, "Backdrop");
+            dim.offsetMin = new Vector2(-400f, -400f);
+            dim.offsetMax = new Vector2(400f, 400f);
+            var dimImg = dim.gameObject.AddComponent<Image>();
+            dimImg.color = new Color(0f, 0f, 0f, 0.45f);
+            dim.gameObject.AddComponent<Button>().onClick.AddListener(CloseMenu);
+            var tl = new Vector2(0f, 1f);
+            Glyph(layer, "MenuClose", "round_main", art != null ? art.menuGlyph : null, tl, new Vector2(margin + round / 2f, rowY), round, HudInk.OnMain, CloseMenu);
+            var x = margin + round / 2f;
+            var y = rowY - round / 2f - 12f - entry / 2f;
+            Glyph(layer, "SettingsEntry", "round_alt", art != null ? art.settingsGlyph : null, tl, new Vector2(x, y), entry, HudInk.OnAlt, () =>
+            {
+                if (_game.Settings != null) _game.Settings.OpenPanel();
+            });
+            Glyph(layer, "MainMenuEntry", "round_alt", art != null ? art.homeGlyph : null, tl, new Vector2(x, y - entry - 11f), entry, HudInk.OnAlt, () =>
+            {
+                CloseMenu();
+                _game.QuitToMenu();
+            });
+        }
+
+        private void CloseMenu()
+        {
+            if (_menu != null) Destroy(_menu);
+            _menu = null;
+            if (_game != null && !_game.Over) _game.SetPaused(false);
         }
 
         private void Update()
         {
             if (_game == null) return;
             _wave.text = string.Format(L("#td_wave"), Mathf.Max(1, _game.Wave));
+            _menuButton.gameObject.SetActive(!_game.Over);
             var toChief = TdRules.WavesToChief(Mathf.Max(1, _game.Wave));
             _chief.text = toChief == 0 ? L("#td_chief_now") : string.Format(L("#td_chief_in"), toChief);
-            _hp.text = $"{_game.HallHp}/{_game.HallMax}";
-            var k = _game.HallMax > 0 ? (float)_game.HallHp / _game.HallMax : 0f;
-            _hpFill.rectTransform.sizeDelta = new Vector2(118f * k, 20f);
-            _hpFill.color = k > 0.4f ? new Color(0.36f, 0.75f, 0.24f) : new Color(0.86f, 0.24f, 0.16f);
+            _hp.text = _game.HallHp.ToString();
             if (_shownCoins != _game.Coins)
             {
                 _shownCoins = _game.Coins;
@@ -358,32 +445,7 @@ namespace CityBuilder.MiniGames
             return new Vector2((p.x - origin.x) / scale, (p.y - origin.y) / scale);
         }
 
-        // ------------------------------------------------------------------ pause and defeat
-
-        private void OpenPause()
-        {
-            if (_game.Over || _window != null) return;
-            Close();
-            _game.SetPaused(true);
-            var panel = TdUi.Window(_safe, L("#td_pause"), new Vector2(460f, 400f), out _window);
-            var art = TdArt.Instance;
-            TdUi.Label(panel, string.Format(L("#td_wave"), Mathf.Max(1, _game.Wave)), 26, TdUi.Ink, new Vector2(-50f, 90f), new Vector2(240f, 36f), TextAnchor.MiddleCenter, true);
-            TdUi.Pic(panel, art != null ? art.crystal : null, new Vector2(100f, 90f), new Vector2(40f, 40f));
-            TdUi.Label(panel, _game.RunCrystals.ToString(), 26, TdUi.Ink, new Vector2(145f, 90f), new Vector2(60f, 36f), TextAnchor.MiddleCenter, true);
-            TdUi.Green(panel, L("#td_continue"), new Vector2(0f, 10f), new Vector2(320f, 80f), 30, () =>
-            {
-                Destroy(_window);
-                _window = null;
-                _game.SetPaused(false);
-            });
-            TdUi.WoodButton(panel, L("#td_give_up"), new Vector2(0f, -85f), new Vector2(260f, 62f), 24, () =>
-            {
-                Destroy(_window);
-                _window = null;
-                _game.GiveUp();
-            });
-            TdUi.Label(panel, L("#td_give_up_note"), 17, TdUi.Ink, new Vector2(0f, -140f), new Vector2(400f, 26f), TextAnchor.MiddleCenter, false);
-        }
+        // ------------------------------------------------------------------ defeat
 
         private void OnDefeated()
         {

@@ -14,6 +14,8 @@ import os
 import random
 
 HALF = 0.9
+MOUNT_R = 4.4    # the TdMountain model's foot from its centre, x its scale
+TOWER_R = 1.3    # a tower's foot (the ruin / tower at tower_scale 1.75)
 RIVER_HALF = 1.3
 SEASON = {'лето': 0, 'осень': 1, 'зима': 2, 'весна': 3, 'пустыня': 0}
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'Assets', '_Project', 'MiniGame')
@@ -86,13 +88,31 @@ def build(b, number):
     hall = b['hall']
     road_dist = lambda x, y: near(allpts, x, y)
 
+    # the mountains round the field first: a tower spot must keep clear of their whole foot (the user, 2026-12-11:
+    # a tower stood inside a mountain); TdMountain = a crag of radius 4 + a side crag reaching 4.4 from its centre
+    rng = random.Random(100 + number)
+    ring = []
+    for k in range(26):
+        x = -34 + k * 2.7 + rng.uniform(-0.8, 0.8)
+        y = 13.6 + rng.uniform(-0.3, 1.5) + abs(x) * 0.05
+        ring.append([k % 3, round(x, 2), round(y, 2), k * 47 % 360, round(rng.uniform(0.85, 1.25), 2)])
+    for side in (-1, 1):
+        for k in range(7):
+            ring.append([(k + (side > 0)) % 3, round(side * (21 + rng.uniform(-1, 2)), 2), round(-2 + k * 2.8, 2), k * 61 % 360, 0.9])
+
+    def mountain_clear(x, y, gap):
+        return all(math.dist((x, y), (m[1], m[2])) > MOUNT_R * m[4] + gap for m in ring)
+
+    portals_at = [c[0] for c in b['roads']]
+
     def ok(x, y):
-        return -12.6 < x < 12.6 and -8.2 < y < 9.2 and math.dist((x, y), hall) > 3.4 and near(water, x, y) > 1.8
+        return (-12.6 < x < 12.6 and -8.2 < y < 9.2 and math.dist((x, y), hall) > 3.4 and near(water, x, y) > 1.8
+                and mountain_clear(x, y, TOWER_R) and near(portals_at, x, y) > 3.0)
 
     ruins = auto_ruins(roads, ok, b['count'])
 
     def in_field(x, y):
-        if road_dist(x, y) < 2.4 or near(ruins, x, y) < 2.0 or math.dist((x, y), hall) < 2.8:
+        if road_dist(x, y) < 2.4 or near(ruins, x, y) < TOWER_R + 1.0 or math.dist((x, y), hall) < 2.8:
             return True
         if near(water, x, y) < (RIVER_HALF + 0.5 if river else 0.9):
             return True
@@ -105,10 +125,10 @@ def build(b, number):
         x, y = random.uniform(-24, 24), random.uniform(-14, 14)
         if in_field(x, y):
             continue
-        if any(x < -12 and abs(y - c[0][1]) < 2.6 for c in b['roads']):
+        if any(x < -12 and abs(y - c[0][1]) < 2.6 for c in b['roads']) or near(portals_at, x, y) < 2.8:
             continue
         if desert:
-            if any(math.dist((x, y), (t[1], t[2])) < 2.2 for t in rocks):
+            if any(math.dist((x, y), (t[1], t[2])) < 2.2 for t in rocks) or not mountain_clear(x, y, 0.5):
                 continue
             rocks.append([len(rocks) % 3, round(x, 2), round(y, 2), round(random.uniform(0, 360)), round(random.uniform(0.14, 0.26), 2)])
             if len(rocks) >= 110:
@@ -122,14 +142,13 @@ def build(b, number):
     bushes = [] if desert else [[x, y, round(random.uniform(0, 360))] for (x, y) in
                                 ((-10.5, 1.5), (6.5, -6.0), (-6.5, 8.2), (8.6, 7.6), (1.8, -7.6), (-11.5, -5.5))
                                 if road_dist(x, y) > 2 and near(water, x, y) > 2]
-    mountains = list(rocks)
-    for k in range(26):
-        x = -34 + k * 2.7 + random.uniform(-0.8, 0.8)
-        y = 13.2 + random.uniform(-0.5, 1.5) + abs(x) * 0.05
-        mountains.append([k % 3, round(x, 2), round(y, 2), k * 47 % 360, round(random.uniform(0.85, 1.25), 2)])
-    for side in (-1, 1):
-        for k in range(7):
-            mountains.append([(k + (side > 0)) % 3, round(side * (21 + random.uniform(-1, 2)), 2), round(-2 + k * 2.8, 2), k * 61 % 360, 0.9])
+    mountains = list(rocks) + ring
+    # the check: every tower spot clear of trees, rocks, mountains, portals, the hall, water and the roads
+    for x, y in ruins:
+        worst = min([math.dist((x, y), (t[1], t[2])) - 0.8 * t[4] for t in trees] +
+                    [math.dist((x, y), (m[1], m[2])) - MOUNT_R * m[4] for m in mountains] + [9.0])
+        assert worst > TOWER_R, f'board {number}: tower spot {x:.1f},{y:.1f} only {worst:.2f} from scenery'
+        assert near(portals_at, x, y) > 3.0 and road_dist(x, y) > 2.0 and math.dist((x, y), hall) > 3.4
 
     # fords: the stretches of each road in the river, as distances along it (orcs wade slower there)
     fords = []

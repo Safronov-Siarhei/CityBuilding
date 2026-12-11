@@ -3,6 +3,7 @@ using CityBuilder.MiniGames;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
@@ -128,6 +129,11 @@ namespace CityBuilder.EditorTools
             art.band = MiniSprite(UiTextureImport.PlagueFolder + "/Band.png");
             art.greenButton = MiniSprite(UiTextureImport.DevGiftFolder + "/ClaimButton.png");
             art.card = MiniSprite(UiTextureImport.DailyBonusFolder + "/Card_big_today.png");
+            // the HUD as in the sandbox (the user, 2026-12-11): its menu, settings, home and heart glyphs
+            art.menuGlyph = MiniSprite(glyphs + "/Hud_Menu.png");
+            art.settingsGlyph = MiniSprite(glyphs + "/Hud_Settings.png");
+            art.homeGlyph = MiniSprite(glyphs + "/Hud_Home.png");
+            art.heart = MiniSprite(glyphs + "/Hud_Heart.png");
             art.towers = new[]
             {
                 MiniSprite(mini + "/Tower_Archer.png"), MiniSprite(mini + "/Tower_Cannon.png"),
@@ -182,8 +188,18 @@ namespace CityBuilder.EditorTools
             RenderSettings.ambientGroundColor = new Color(0.38f, 0.42f, 0.32f);
             RenderSettings.fog = false;
 
+            // the game's settings card (the HUD menu's «Настройки», the user 2026-12-11), on its own canvas over the HUD
+            var settingsCanvas = new GameObject("SettingsCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            var settingsC = settingsCanvas.GetComponent<Canvas>();
+            settingsC.renderMode = RenderMode.ScreenSpaceOverlay;
+            settingsC.sortingOrder = 20;
+            ConfigureScaler(settingsCanvas.GetComponent<CanvasScaler>());
+            var settingsPanel = BuildSettingsPanel(settingsCanvas.transform, CreatePanelSprite(), null);
+            ApplyTheme(settingsCanvas.transform);
+
             var game = new GameObject("TowerDefense").AddComponent<TowerDefenseGame>();
             var so = new SerializedObject(game);
+            so.FindProperty("settingsPanel").objectReferenceValue = settingsPanel;
             // the five boards, one picked at random each run (Tools/minigame/td_board.py)
             var boardList = so.FindProperty("boards");
             boardList.arraySize = 5;
@@ -222,6 +238,10 @@ namespace CityBuilder.EditorTools
             so.FindProperty("firModel").objectReferenceValue = MiniModel($"{MiniGameModels}/TdFir.fbx");
             so.FindProperty("leafyModel").objectReferenceValue = MiniModel($"{MiniGameModels}/TdLeafy.fbx");
             so.FindProperty("bushModel").objectReferenceValue = MiniModel($"{MiniGameModels}/TdBush.fbx");
+            // the portal's life: the sandbox's own materials (made by SetupProjectOrcs, which runs earlier)
+            so.FindProperty("portalVortexMaterial").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/PortalVortex.mat");
+            so.FindProperty("portalRunesMaterial").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/PortalRunes.mat");
+            so.FindProperty("portalHaloMaterial").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/PortalHalo.mat");
             so.FindProperty("portalModel").objectReferenceValue = MiniModel("Assets/_Project/Models/Orcs/OrcPortal1-lvl1.fbx");
             so.FindProperty("hallModel").objectReferenceValue = HallWithoutLawn(MiniModel("Assets/_Project/Models/Buildings/Castle1-lvl1.fbx"));
             Models("orcModels", new[]
