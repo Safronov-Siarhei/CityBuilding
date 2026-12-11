@@ -360,3 +360,6 @@ another for the whole way. (Gold chests have nothing to give now -- dropped.)
   NEW MODEL -> `searun_tentacle_chance` = 0 until the user approves its render.
 - BUILT (setup x2 green), probe photos Design/concepts/minigame-searun/Current_Tentacle_Top.png and
   Tentacle_Approval.png (tentacle close-ups) sent for approval; probe deleted.
+- Tentacle water rings (the user, 2026-12-11): 3 thin rings per arm (RippleMesh, SeaRunRipple soft particle material,
+  alpha per ring by MaterialPropertyBlock) spread 0.6 -> 2.6 and fade over 1.5 s while the arm is up; small quick rings
+  (0.3 -> 1.1, 0.6 s) while the water boils before it rises. Photo Tentacle_Ripples.png. Tentacle still chance 0.

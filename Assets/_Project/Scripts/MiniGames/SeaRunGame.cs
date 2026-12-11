@@ -58,7 +58,7 @@ namespace CityBuilder.MiniGames
         [SerializeField] private int[] leftTurns, rightTurns;   // quarter turns per island (picked for the straightest shore)
         [SerializeField] private Material terrain;
         [SerializeField] private GameObject shipModel, rockModel, firModel, leafyModel;
-        [SerializeField] private Material crystalMaterial, glowMaterial, foamMaterial, tentacleMaterial, suckerMaterial;
+        [SerializeField] private Material crystalMaterial, glowMaterial, foamMaterial, tentacleMaterial, suckerMaterial, rippleMaterial;
         [SerializeField] private Material sparkMaterial, splashMaterial, dustMaterial;
         [SerializeField] private SettingsPanelController settingsPanel;
         [SerializeField] private string menuScene = "MainMenu";
@@ -74,6 +74,7 @@ namespace CityBuilder.MiniGames
             public float length, pushClock, rise;
             public bool inside;
             public Transform arm;
+            public Renderer[] ripples;
             public readonly List<Transform> streaks = new List<Transform>();
             public float bornAt, phase, sparkClock;
             public bool done;
@@ -105,7 +106,8 @@ namespace CityBuilder.MiniGames
         private readonly List<Renderer> _shipRenderers = new List<Renderer>();
         private ParticleSystem _sparks, _splash, _dust;
         private float _shakeLeft, _jolt, _sinkTime, _chipPunch, _heartPunch;
-        private Mesh _crystalMesh, _shallowMesh, _glowMesh, _streakMesh, _tentacleMesh;
+        private Mesh _crystalMesh, _shallowMesh, _glowMesh, _streakMesh, _tentacleMesh, _rippleMesh;
+        private MaterialPropertyBlock _rippleBlock;
 
         public bool Over => _over;
 
@@ -116,6 +118,8 @@ namespace CityBuilder.MiniGames
             _crystalMesh = CrystalMesh();
             _streakMesh = StreakMesh();
             _tentacleMesh = TentacleMesh();
+            _rippleMesh = RippleMesh(32);
+            _rippleBlock = new MaterialPropertyBlock();
             _glowMesh = GlowMesh(1.6f, 24);
             _shallowMesh = DiscMesh(2.2f, 24, ArchipelagoMeshes.PaletteUvOf(21));
             var template = BuildStretch();
@@ -430,6 +434,11 @@ namespace CityBuilder.MiniGames
                     arm.transform.localRotation = Quaternion.Euler(0f, t.length, 0f);
                     t.arm = arm.transform;
                     t.phase = Random.value * (SeaRunRules.TentacleUpSec + SeaRunRules.TentacleDownSec);
+                    // water rings spreading from the arm (the user, 2026-12-11)
+                    t.ripples = new Renderer[3];
+                    for (var k = 0; k < t.ripples.Length; k++)
+                        t.ripples[k] = Piece("Ripple", _rippleMesh, rippleMaterial, t.go.transform, new Vector3(0f, 0.05f + k * 0.004f, 0f), Vector3.one)
+                            .GetComponent<Renderer>();
                     break;
                 case Kind.Crystal:
                     // a big glowing gem hovering over the water, a soft violet glow on the water under it
@@ -555,6 +564,21 @@ namespace CityBuilder.MiniGames
             t.arm.localScale = new Vector3(1f, Mathf.Max(0.01f, t.rise), 1f);
             t.arm.localPosition = new Vector3(0f, -0.4f + t.rise * 0.2f, 0f);
             t.arm.localRotation = Quaternion.Euler(Mathf.Sin(a * 2.3f) * 8f * t.rise, t.length, Mathf.Sin(a * 1.7f) * 10f * t.rise);
+            // rings spread out and fade while the arm is up, small quick ones while the water boils before it rises
+            var boiling = c < down && c > down - warn;
+            var strength = Mathf.Max(t.rise, boiling ? 0.5f : 0f);
+            for (var k = 0; k < t.ripples.Length; k++)
+            {
+                var r = t.ripples[k];
+                var life = boiling && t.rise < 0.05f ? 0.6f : 1.5f;
+                var f = ((a + k * life / t.ripples.Length) % life) / life;
+                r.enabled = strength > 0.02f;
+                if (!r.enabled) continue;
+                var size = boiling && t.rise < 0.05f ? Mathf.Lerp(0.3f, 1.1f, f) : Mathf.Lerp(0.6f, 2.6f, f);
+                r.transform.localScale = new Vector3(size, 1f, size);
+                _rippleBlock.SetColor("_BaseColor", new Color(1f, 1f, 1f, (1f - f) * 0.85f * strength));
+                r.SetPropertyBlock(_rippleBlock);
+            }
         }
 
         private void TakeCrystal(Thing t)
@@ -988,6 +1012,32 @@ namespace CityBuilder.MiniGames
             mesh.SetTriangles(fk, 1);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        /// <summary>A thin water ring of radius 1 (scaled as it spreads); UVs on the soft dot's bright centre, alpha by block.</summary>
+        private static Mesh RippleMesh(int seg)
+        {
+            var v = new List<Vector3>();
+            var uv = new List<Vector2>();
+            var tris = new List<int>();
+            for (var i = 0; i <= seg; i++)
+            {
+                var a = i * Mathf.PI * 2f / seg;
+                var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                v.Add(d * 0.9f);
+                v.Add(d);
+                uv.Add(new Vector2(0.5f, 0.5f));
+                uv.Add(new Vector2(0.5f, 0.5f));
+                if (i == seg) continue;
+                var s0 = i * 2;
+                tris.AddRange(new[] { s0, s0 + 3, s0 + 1, s0, s0 + 2, s0 + 3 });
+            }
+            var mesh = new Mesh { name = "SeaRunRipple" };
+            mesh.SetVertices(v);
+            mesh.SetUVs(0, uv);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
             return mesh;
         }
 

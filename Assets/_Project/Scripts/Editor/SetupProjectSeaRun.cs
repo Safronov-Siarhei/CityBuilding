@@ -83,6 +83,7 @@ namespace CityBuilder.EditorTools
             glow.SetColor("_BaseColor", new Color(0.65f, 0.35f, 1f, 0.9f));
             EditorUtility.SetDirty(glow);
             so.FindProperty("glowMaterial").objectReferenceValue = glow;
+            so.FindProperty("rippleMaterial").objectReferenceValue = ParticleMaterial("SeaRunRipple", dot, false);
             so.ApplyModifiedPropertiesWithoutUndo();
 
             DeleteIfExists(SeaRunScenePath);
