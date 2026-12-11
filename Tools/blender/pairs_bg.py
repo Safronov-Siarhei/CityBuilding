@@ -151,7 +151,7 @@ def candle(x, y, h=0.9, holder=True, s=1.6):
 
 
 def coin(x, y):
-    o = cyl((x, y, 0), 0.27, 0.05, GOLD, 12)
+    o = cyl((x, y, 0.065), 0.27, 0.05, GOLD, 12)
     o.rotation_euler = (rnd.uniform(-0.15, 0.15), rnd.uniform(-0.15, 0.15), 0)
 
 
@@ -167,16 +167,33 @@ def tavern():
     mug(-5.9, -2.4, 1.5)
     mug(6.4, -0.9, 1.7)
     candle(6.2, 2.6, 1.0)
-    candle(-6.9, -0.6, 0.7, holder=False)
+    candle(-7.3, 3.0, 0.7, holder=False)
     for _ in range(9):
         coin(rnd.uniform(5.1, 7.5), rnd.uniform(-3.8, -1.8))
     for _ in range(5):
         coin(rnd.uniform(-7.4, -5.2), rnd.uniform(2.4, 3.6))
     for dx in (0.0, 0.55):
         d = box((5.4 + dx, 0.8 - dx, 0.18), (0.3, 0.3, 0.3), mat('Die', (240, 232, 214), 0.5), rz=rnd.uniform(0, 1.5))
-    ball((-5.6, -4.0, 0.3), 1.1, mat('Bread', (200, 140, 70), 0.8), squash=0.45)
+    loaf = ball((-5.9, -4.0, 0.3), 0.8, mat('Bread', (206, 146, 72), 0.8), sub=2, squash=0.5)
+    loaf.scale = (1.6, 0.9, 1.0)
+    loaf.rotation_euler = (0, 0, 0.3)
+    for k in (-0.6, 0.0, 0.6):
+        box((-5.9 + k * 0.95, -4.0 + k * 0.29, 0.66), (0.06, 0.4, 0.02), mat('Cut', (240, 210, 150), 0.8), rz=0.3 + 1.3)
     ball((7.0, 3.7, 0.4), 0.45, mat('Apple', (190, 40, 36), 0.5))
+    # a pewter plate with cheese, a pipe, a knife -- more life at the edges
+    pewter = mat('Pewter', (150, 150, 158), 0.35, 0.7)
+    cyl((-6.9, -0.4, 0), 0.75, 0.06, pewter, 18)
+    cyl((-6.9, -0.4, 0.06), 0.55, 0.03, mat('PlateIn', (130, 130, 138), 0.4, 0.7), 18)
+    o = cyl((-6.95, -0.3, 0.09), 0.42, 0.28, mat('Cheese', (250, 200, 80), 0.6), 3)
+    box((7.2, 1.0, 0.06), (0.75, 0.06, 0.03), mat('Blade', (190, 192, 200), 0.3, 0.9), rz=0.5)
+    box((6.55, 0.62, 0.08), (0.25, 0.08, 0.06), mat('Haft', (80, 48, 26), 0.7), rz=0.5)
+    pipe = mat('Pipe', (90, 54, 30), 0.6)
+    cyl((5.4, -3.9, 0), 0.18, 0.4, pipe, 10)
+    box((6.0, -4.05, 0.06), (0.6, 0.05, 0.05), pipe, rz=-0.25)
+    for _ in range(6):
+        coin(rnd.uniform(-7.6, -6.2), rnd.uniform(-3.6, -2.0))
     lamp((0, 0, 9), 2600, (255, 214, 160), 4.0)
+    lamp((-7.5, 4.0, 3), 300, (255, 190, 120), 1.0)
     return (0.06, 0.04, 0.03)
 
 

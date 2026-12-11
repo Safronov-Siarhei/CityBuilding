@@ -443,8 +443,11 @@ The user's decisions so far:
     is taken; «?» in the menu shows it again on a pair still face down. The first run is free (energy) like the others.
   - End card: «Сердца кончились» / record by rounds cleared, «Раундов: N», crystals, ×2 for an ad, «В меню», «Ещё раз».
   - Round sizes REDONE (the user, 2026-12-11: too hard): 2x2, 3x2, 3x3, 4x3, 4x4, 5x4, 5x5, 6x5, 6x6 (pairs_rounds 9); an
-    odd field (3x3, 5x5) leaves its CENTRE cell empty (PairsGame.StartRound). Code + CSV + sheet, NO setup yet.
+    odd field (3x3, 5x5) leaves its CENTRE cell empty (PairsGame.StartRound). Code + CSV + sheet, setup green.
   - Background: the oak table + parchment REJECTED (2026-12-11). Three 3D renders offered (Tools/blender/pairs_bg.py
     tavern/square/royal; screens Design/concepts/minigame-pairs/Bg_*.png): А таверна, Б площадь, В королевский стол.
-    Waiting for the pick; then render 1280x720 into UI/MiniGame/Pairs_Table.jpg (or a new name) and drop the scroll.
+    PICKED «А. Таверна» (2026-12-11): rendered 1920x1080 by pairs_bg.py tavern (more props: pewter plate with cheese,
+    knife, pipe, loaf with cuts, coins on the planks) and scaled to UI/MiniGame/Pairs_Table.jpg 1280x720 (65 KB,
+    install). pairs_assets.py no longer writes the table. Setup green with it and the new rounds; NOT photographed in the
+    game (the user opened Unity during the run).
   - Open: balance (peek length) after the user plays; a «found» check mark was in the concept, the game only fades the pair.

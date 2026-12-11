@@ -2,7 +2,8 @@
   UI/MiniGame/Pairs_Back.png   the card back: red velvet, gold corners, gold wax seal with a crown (256x288)
   UI/MiniGame/Pairs_Inner.png  a white rounded card face, tinted by the building's kind at run time (256x288)
   UI/MiniGame/Pairs_Frame.png  the face's cream rim and ink outline, transparent inside (256x288)
-  UI/MiniGame/Pairs_Table.jpg  the oak table with a map scroll (1280x720)
+  (UI/MiniGame/Pairs_Table.jpg, the background, is the 3D tavern of Tools/blender/pairs_bg.py tavern, 1920x1080
+   rendered and scaled to 1280x720 -- the oak table + parchment was rejected 2026-12-11)
     python Tools/minigame/pairs_assets.py"""
 import os
 import sys
@@ -39,7 +40,5 @@ a = frame.getchannel('A')
 frame.putalpha(Image.composite(a, Image.new('L', (CW, CH), 0), hole))
 frame.save(OUT + 'Pairs_Frame.png')
 
-t = K['table']().convert('RGB').resize((1280, 720), Image.LANCZOS)
-t.save(OUT + 'Pairs_Table.jpg', quality=82)
 for n in ('Pairs_Back.png', 'Pairs_Inner.png', 'Pairs_Frame.png', 'Pairs_Table.jpg'):
     print(n, os.path.getsize(OUT + n))
