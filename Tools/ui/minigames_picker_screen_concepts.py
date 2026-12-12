@@ -90,8 +90,7 @@ def card(img, i, name, path, rec, cost='1', today=False):
     d.text((x0 + CW // 2, TOP + 372), name, font=font(36), fill=INK, anchor='mm')
     d.text((x0 + CW // 2, TOP + 418), rec, font=font(26, True), fill=(120, 80, 40), anchor='mm')
     if today:
-        d.text((x0 + CW // 2, TOP + 458), 'сегодня кристаллы ×2', font=font(26), fill=(176, 40, 32), anchor='mm')
-        ribbon(img, x0 + CW // 2, TOP + 6, 'Игра дня')
+        mark_today(img, d, x0, TODAY_STYLE)
     bb = (x0 + 40, TOP + CH - 120, x0 + CW - 40, TOP + CH - 30)
     green_button(img, bb, '', 40)
     if cost:
@@ -100,6 +99,49 @@ def card(img, i, name, path, rec, cost='1', today=False):
         stroked(d, (bb[2] - 36, bb[1] + 48), cost, 34, fill=(255, 255, 255), stroke=(40, 90, 20))
     else:
         stroked(d, ((bb[0] + bb[2]) // 2, bb[1] + 45), 'Играть', 42, fill=(255, 255, 255), stroke=(40, 90, 20))
+
+
+TODAY_STYLE = 'gold'
+
+
+def mark_today(img, d, x0, style):
+    """Where «Игра дня» lives on its card without covering the band above (the user, 2026-12-12)."""
+    cx = x0 + CW // 2
+    if style == 'gold':
+        # 1: the whole card gets a glowing gold frame; a gold plate «Игра дня · ×2» sits inside the picture's bottom
+        glow = Image.new('RGBA', img.size, 0)
+        ImageDraw.Draw(glow).rounded_rectangle((x0 - 10, TOP - 10, x0 + CW + 10, TOP + CH + 10), 38, outline=(255, 220, 90, 255), width=14)
+        img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(8)))
+        d.rounded_rectangle((x0, TOP, x0 + CW, TOP + CH), 30, outline=(232, 170, 40), width=8)
+        pb = (cx - 130, TOP + 262, cx + 130, TOP + 308)
+        d.rounded_rectangle(pb, 20, fill=(250, 210, 80), outline=(150, 96, 20), width=4)
+        stroked(d, (cx, TOP + 285), 'Игра дня  ×2', 28, fill=(255, 255, 255), stroke=(120, 70, 10))
+    elif style == 'corner':
+        # 2: a red sash across the picture's top-right corner, clipped to the picture
+        lay = Image.new('RGBA', (CW - 36, 300), 0)
+        ld = ImageDraw.Draw(lay)
+        w = CW - 36
+        ld.polygon([(w - 190, 0), (w - 110, 0), (w, 110), (w, 190)], fill=(196, 40, 36))
+        ld.line([(w - 190, 0), (w, 190)], fill=(110, 20, 16), width=4)
+        ld.line([(w - 110, 0), (w, 110)], fill=(110, 20, 16), width=4)
+        txt = Image.new('RGBA', (240, 50), 0)
+        stroked(ImageDraw.Draw(txt), (120, 25), 'Игра дня', 30, fill=(255, 236, 150), stroke=(90, 16, 12))
+        txt = txt.rotate(-45, expand=True, resample=Image.BICUBIC)
+        lay.alpha_composite(txt, (w - 75 - txt.width // 2, 75 - txt.height // 2))
+        m = Image.new('L', lay.size, 0)
+        ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, 299), 22, fill=255)
+        lay.putalpha(Image.composite(lay.getchannel('A'), Image.new('L', lay.size, 0), m))
+        img.alpha_composite(lay, (x0 + 18, TOP + 18))
+        d.text((cx, TOP + 458), 'кристаллы ×2', font=font(26), fill=(176, 40, 32), anchor='mm')
+    else:
+        # 3: a round gold seal «×2» on the picture's corner; «Игра дня» replaces nothing, it is a line under the record
+        c = (x0 + CW - 58, TOP + 58)
+        d.ellipse((c[0] - 50, c[1] - 50, c[0] + 50, c[1] + 50), fill=(150, 96, 20))
+        d.ellipse((c[0] - 44, c[1] - 44, c[0] + 44, c[1] + 44), fill=(250, 200, 60))
+        stroked(d, (c[0], c[1] - 12), '×2', 36, fill=(255, 255, 255), stroke=(120, 70, 10))
+        put(img, pic(CRYSTAL, height=30), (c[0], c[1] + 22))
+        d.rounded_rectangle((cx - 110, TOP + 440, cx + 110, TOP + 478), 18, fill=(196, 40, 36))
+        stroked(d, (cx, TOP + 459), 'Игра дня', 26, fill=(255, 236, 150), stroke=(90, 16, 12))
 
 
 def picker(energy='3/3', infinite=None, cost='1'):
@@ -159,12 +201,18 @@ def unlimited():
     return picker('∞', infinite='Безлимит: ещё 23:41:05', cost=None)
 
 
-imgs = []
-for name, f in [('Picker_A', picker), ('Picker_B', shop), ('Picker_C', unlimited)]:
-    im = f()
+CHOICES = [('Today_1_Gold', 'gold', '1. Золотая рамка + плашка'), ('Today_2_Corner', 'corner', '2. Лента в углу картинки'),
+           ('Today_3_Seal', 'seal', '3. Печать «×2» + метка')]
+shots = []
+for name, style, label in CHOICES:
+    TODAY_STYLE = style
+    im = picker()
     im.convert('RGB').save(OUTP + name + '.png')
-    imgs.append(im)
-sheet = Image.new('RGB', (1920, 1080), (30, 22, 14))
-for i, a in enumerate(imgs):
-    sheet.paste(a.convert('RGB').resize((960, 540)), ((i % 2) * 960 if i < 2 else 480, (i // 2) * 540))
-sheet.save(OUTP + 'Picker_All.png')
+    shots.append((im, label))
+sheet = Image.new('RGB', (1920, 1620), (30, 22, 14))
+sd = ImageDraw.Draw(sheet)
+for i, (a, label) in enumerate(shots):
+    crop = a.convert('RGB').crop((560, 150, 1360, 950)).resize((640, 640))
+    sheet.paste(crop, (i * 640, 0))
+    sd.text((i * 640 + 320, 670), label, font=font(34), fill=CREAM, anchor='mm')
+sheet.crop((0, 0, 1920, 720)).save(OUTP + 'Today_All.png')

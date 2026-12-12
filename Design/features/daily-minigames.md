@@ -465,4 +465,7 @@ The user: «при нажатии на мини-игры открывался э
   A the picker (back button, energy pill 3/3 with «+», timer, crystals, «Мини-игры» band, 4 cards, «Игра дня» ribbon
   with «сегодня кристаллы ×2»); B the «Энергия» window (ad +1 «ещё 3 сегодня», packs ×5/×15/×40 for 0,99/1,99/3,99 $,
   unlimited 1 day 2,99 $ / 7 days 7,99 $ -- placeholder prices); C the picker during an unlimited pass (∞, timer of the
-  pass, «Играть» without the cost). Waiting for the user's verdict.
+  pass, «Играть» without the cost).
+- 2026-12-12 verdict: the «Игра дня» ribbon over the card top clashes with the band -> three markings INSIDE the card
+  (Today_1_Gold / Today_2_Corner / Today_3_Seal, Today_All.png). The ENERGY WINDOW is postponed: discuss and build it
+  only after the picker screen is built and approved.
