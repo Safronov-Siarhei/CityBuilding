@@ -452,3 +452,17 @@ The user's decisions so far:
     install). pairs_assets.py no longer writes the table. Setup green with it and the new rounds; NOT photographed in the
     game (the user opened Unity during the run).
   - Open: balance (peek length) after the user plays; a «found» check mark was in the concept, the game only fades the pair.
+
+## Mini-games picker + energy shop (discussion 2026-12-12)
+The user: «при нажатии на мини-игры открывался экран выбора миниигры и он сам решал куда тратить свою энергию,
+при этом у него должна быть возможность купить энергию». Decisions:
+- A picker SCREEN: four game cards in a row (picture, name, record, «Играть ⚡1»); energy + timer on top with «+».
+  «Играть» -> loading -> the game at once (no more windows).
+- «Игра дня» stays as a BONUS: one card a day wears the «Игра дня» ribbon (bonus to settle: crystals x2 proposed).
+- Energy: by ad (as now) AND for real money -- both packs of energy and UNLIMITED energy for a time.
+- Bought energy goes OVER the max (e.g. 18/3); the timer stands while above the max; nothing burns.
+- Concepts drawn (Tools/ui/minigames_picker_screen_concepts.py -> Design/concepts/minigame-picker/Picker_A/B/C.png):
+  A the picker (back button, energy pill 3/3 with «+», timer, crystals, «Мини-игры» band, 4 cards, «Игра дня» ribbon
+  with «сегодня кристаллы ×2»); B the «Энергия» window (ad +1 «ещё 3 сегодня», packs ×5/×15/×40 for 0,99/1,99/3,99 $,
+  unlimited 1 day 2,99 $ / 7 days 7,99 $ -- placeholder prices); C the picker during an unlimited pass (∞, timer of the
+  pass, «Играть» without the cost). Waiting for the user's verdict.
