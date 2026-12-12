@@ -490,5 +490,8 @@ The user: «при нажатии на мини-игры открывался э
 The user's decisions: ad +1 energy up to 3 times a day; unlimited passes for 1 hour, 1 day, 7 days; with no energy
 «Играть» opens the SAME «Энергия» window (after an ad/purchase the game starts at once). Packs: priced from «a run ~10
 crystals for 1 energy» -- energy must be cheaper than buying those crystals in the shop (store ≈200 crystals per
-0,99 $), and the window must push the unlimited passes. Proposal sent (packs 25/60 for 0,99/1,99 $; passes 0,99 / 2,99
-/ 7,99 $), waiting for the user.
+0,99 $), and the window must push the unlimited passes. AGREED 2026-12-12: packs ⚡25 = 0,99 $, ⚡60 = 1,99 $;
+unlimited 1 hour 0,99 $, 1 day 2,99 $, 7 days 7,99 $ (prices live in Google Play, the sheet holds amounts/durations);
+NO cap on crystals during an unlimited pass (the user: «без предела»). Layout: passes on top, big, gold; «Выгоднее
+всего» ribbon on 7 days; «≈1,14 $ в день» under the passes; packs smaller below; the ad row (3 a day) at the bottom.
+Concept next (Design/concepts/minigame-picker/Energy_*.png), then build.

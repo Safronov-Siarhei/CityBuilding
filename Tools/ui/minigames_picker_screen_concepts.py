@@ -201,6 +201,65 @@ def unlimited():
     return picker('∞', infinite='Безлимит: ещё 23:41:05', cost=None)
 
 
+def shop2():
+    """The agreed energy window (2026-12-12): unlimited passes on top (big, gold, 7 days «Выгоднее всего», a per-day
+    price), packs ⚡25 / ⚡60 below, the ad row (3 a day) at the bottom."""
+    global TODAY_STYLE
+    TODAY_STYLE = 'gold'
+    img = picker('0/3')
+    img.alpha_composite(Image.new('RGBA', img.size, (12, 8, 4, 175)))
+    d = ImageDraw.Draw(img)
+    box = (470, 150, 1450, 990)
+    parchment(img, box)
+    band(img, (960, 170), 700, 'Энергия', 56)
+    round_button(img, (1438, 162), 40, (170, 50, 40))
+    put(img, pic(UI + 'Glyphs/Hud_Cancel.png', height=40), (1438, 162))
+    d.text((960, 250), '0/3   следующая через 42:10', font=font(30, True), fill=INK, anchor='mm')
+    # passes
+    d.text((960, 300), 'Безлимит: играй сколько хочешь', font=font(34), fill=INK, anchor='mm')
+    for k, (n, price, per) in enumerate([('1 час', '0,99 $', ''), ('1 день', '2,99 $', ''), ('7 дней', '7,99 $', '≈1,14 $ в день')]):
+        x = 660 + k * 300
+        b = (x - 135, 330, x + 135, 600)
+        best = k == 2
+        d.rounded_rectangle(b, 26, fill=(252, 228, 150) if not best else (255, 214, 100), outline=(196, 140, 40) if not best else (176, 40, 32), width=6)
+        bolt(img, (x - 34, 395), 70)
+        stroked(d, (x + 30, 398), '∞', 64, fill=(255, 214, 60))
+        d.text((x, 465), n, font=font(40), fill=INK, anchor='mm')
+        if per:
+            d.text((x, 505), per, font=font(22, True), fill=(150, 40, 30), anchor='mm')
+        green_button(img, (x - 105, 525, x + 105, 585), price, 30)
+        if best:
+            d.rounded_rectangle((x - 115, 314, x + 115, 350), 16, fill=(196, 40, 36))
+            stroked(d, (x, 332), 'Выгоднее всего', 24, fill=(255, 236, 150), stroke=(90, 16, 12))
+    # packs
+    d.text((960, 645), 'Наборы энергии', font=font(30), fill=INK, anchor='mm')
+    for k, (n, price, tag) in enumerate([('25', '0,99 $', ''), ('60', '1,99 $', '+20%')]):
+        x = 800 + k * 320
+        b = (x - 140, 670, x + 140, 830)
+        d.rounded_rectangle(b, 22, fill=(236, 216, 170), outline=WOOD, width=4)
+        bolt(img, (x - 50, 720), 56)
+        stroked(d, (x + 25, 722), '×' + n, 40)
+        green_button(img, (x - 100, 762, x + 100, 816), price, 28)
+        if tag:
+            d.rounded_rectangle((x + 40, 656, x + 140, 690), 14, fill=(196, 40, 36))
+            stroked(d, (x + 90, 673), tag, 22, fill=(255, 236, 150), stroke=(90, 16, 12))
+    # the ad row
+    row = (560, 860, 1360, 950)
+    d.rounded_rectangle(row, 22, fill=(236, 216, 170), outline=WOOD, width=4)
+    bolt(img, (610, 905), 50)
+    d.text((650, 890), '+1 энергия за рекламу', font=font(30), fill=INK, anchor='lm')
+    d.text((650, 926), 'ещё 3 сегодня', font=font(22, True), fill=(120, 80, 40), anchor='lm')
+    green_button(img, (1130, 873, 1340, 937), '', 30)
+    ad_badge(img, (1160, 905), 18)
+    stroked(d, (1258, 905), 'Смотреть', 26, fill=(255, 255, 255), stroke=(40, 90, 20))
+    return img
+
+
+if os.environ.get('ENERGY_ONLY'):
+    shop2().convert('RGB').save(OUTP + 'Energy_A.png')
+    raise SystemExit
+
+
 CHOICES = [('Today_1_Gold', 'gold', '1. Золотая рамка + плашка'), ('Today_2_Corner', 'corner', '2. Лента в углу картинки'),
            ('Today_3_Seal', 'seal', '3. Печать «×2» + метка')]
 shots = []
