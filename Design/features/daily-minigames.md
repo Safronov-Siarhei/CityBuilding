@@ -485,3 +485,10 @@ The user: «при нажатии на мини-игры открывался э
 - Trap: the photo helper (ShootThrough/ShootWithUiAt) loses a translucent veil -- the in-game photo
   Design/concepts/minigame-picker/Picker_InGame.png is composited from two shots (menu alone + opaque black veil).
 - APPROVED by the user 2026-12-12 («Утверждаю»). Next: the energy shop window (discussion).
+
+## Energy shop window (discussion 2026-12-12, after the picker was approved)
+The user's decisions: ad +1 energy up to 3 times a day; unlimited passes for 1 hour, 1 day, 7 days; with no energy
+«Играть» opens the SAME «Энергия» window (after an ad/purchase the game starts at once). Packs: priced from «a run ~10
+crystals for 1 energy» -- energy must be cheaper than buying those crystals in the shop (store ≈200 crystals per
+0,99 $), and the window must push the unlimited passes. Proposal sent (packs 25/60 for 0,99/1,99 $; passes 0,99 / 2,99
+/ 7,99 $), waiting for the user.
