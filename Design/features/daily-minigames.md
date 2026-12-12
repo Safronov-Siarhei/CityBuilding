@@ -496,3 +496,21 @@ NO cap on crystals during an unlimited pass (the user: «без предела»
 big, gold; «Выгоднее всего» ribbon on 7 days; packs smaller below; the ad row (3 a day) at the bottom; NO close
 cross and NO per-day price line (the user, 2026-12-12) -- an underlined «Закрыть» under the content instead, with room
 below it (as «Подождать» in the «Нет энергии» window).
+
+### Energy window BUILT (2026-12-12)
+- DailyGameMenu.OpenEnergy(index) replaces the old «Нет энергии» window: opened by the picker's «+» (index -1) and by
+  «Играть» without energy (index = the game; after an ad or a purchase that game starts at once, AfterEnergy). Layout as
+  concept Energy_A (photo Design/concepts/minigame-picker/Energy_InGame.png): status line, 3 passes (gold, «Выгоднее
+  всего» on the last), 2 packs (the second with a computed «+N%» = energy per dollar vs pack 1, nearest 5), ad row with
+  «ещё N сегодня» / «на сегодня всё», underlined «Закрыть».
+- TdEnergy: GiveBought (over the max, the refill clock stands above it -- Settle already did), AddPass/Unlimited/
+  PassSecondsLeft (pref minigame.energy_pass_until, UTC; a new pass adds after a running one), TakeAd + AdsLeftToday
+  (td_energy_ad_per_day, local date). Spend() is free while Unlimited; the picker shows «∞», «Безлимит: ещё …» and
+  «Играть» without the bolt.
+- EnergyProducts (TdEnergy.cs): energy_pack_1/2, energy_pass_1/2/3, all consumable; in Store.Catalog, Store.UsdOf
+  (energy_*_usd stand-ins) and Store.Grant. Sheet keys on the TD tab: td_energy_ad_per_day, energy_pack_N_amount/usd,
+  energy_pass_N_hours/usd. 12 texts #energy_* + #minigames_pass_left.
+- Google Play: the five products appended to Design/store/play_products.tsv + product_ids.txt (prices 0.99/1.99/0.99/
+  2.99/7.99; 1.99 and 2.99 added to Tools/store/regional_prices.py PRICES). The USER must create + activate them in
+  Play Console; until then a phone build cannot buy them (the editor/Windows test purchases work).
+- Checked by a probe: ad count 3 -> 2, a pass spends nothing, a pack goes over the max (0+1 ad +25 = 26). Not seen by the user.

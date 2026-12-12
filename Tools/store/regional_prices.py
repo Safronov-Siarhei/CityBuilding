@@ -16,7 +16,7 @@ import os
 
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) + '/'
 TIERS = [k - 0.01 for k in range(1, 11)]
-PRICES = [0.89, 0.99, 1.69, 2.79, 4.19, 4.99, 5.49, 6.49, 7.99, 9.99]   # every price in play_products.tsv
+PRICES = [0.89, 0.99, 1.69, 1.99, 2.79, 2.99, 4.19, 4.99, 5.49, 6.49, 7.99, 9.99]   # every price in play_products.tsv
 
 # rounding: (step, offset): value -> nearest step*n + offset
 ROUND = {'JPY': (10, 0), 'KRW': (100, 0), 'IDR': (1000, 0), 'VND': (1000, 0), 'INR': (10, -1), 'UAH': (1, 0),

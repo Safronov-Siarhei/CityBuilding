@@ -47,6 +47,8 @@ namespace CityBuilder.Core
                 yield return (PackSaleId(i), true);
             }
             for (var i = 0; i < PiggyBank.Levels; i++) yield return (PiggyId(i), true);
+            // the mini-games' energy shop (the user, 2026-12-12): packs and unlimited passes, all consumable
+            foreach (var id in CityBuilder.MiniGames.EnergyProducts.All()) yield return (id, true);
         }
 
         /// <summary>Billing's prices came, or something else changed outside a purchase: the open shop redraws.</summary>
@@ -105,6 +107,7 @@ namespace CityBuilder.Core
             if (id == MineSale) return config.MenuShopMineSaleUsd;
             if (id == Freedom) return config.FreedomUsd;
             if (IsPiggy(id) && int.TryParse(id.Substring(PiggyPrefix.Length), out var lv)) return BalanceConfig.Sandbox.PiggyUsd(lv - 1);
+            if (CityBuilder.MiniGames.EnergyProducts.Is(id)) return CityBuilder.MiniGames.EnergyProducts.Usd(id);
             var pack = PackIndexOf(id, out var sale);
             if (pack < 0) return 0f;
             return sale ? config.MenuShopPackSaleUsd(pack) : config.MenuShopPackUsd(pack);
@@ -150,6 +153,7 @@ namespace CityBuilder.Core
             var crystals = CrystalsOf(id);
             if (crystals > 0) Wallet.UpgradeCrystals += crystals;
             if (IsPiggy(id)) PiggyBank.OnBroken();
+            CityBuilder.MiniGames.EnergyProducts.Grant(id);
             Granted?.Invoke(id);
             Changed?.Invoke();
         }
