@@ -492,6 +492,7 @@ The user's decisions: ad +1 energy up to 3 times a day; unlimited passes for 1 h
 crystals for 1 energy» -- energy must be cheaper than buying those crystals in the shop (store ≈200 crystals per
 0,99 $), and the window must push the unlimited passes. AGREED 2026-12-12: packs ⚡25 = 0,99 $, ⚡60 = 1,99 $;
 unlimited 1 hour 0,99 $, 1 day 2,99 $, 7 days 7,99 $ (prices live in Google Play, the sheet holds amounts/durations);
-NO cap on crystals during an unlimited pass (the user: «без предела»). Layout: passes on top, big, gold; «Выгоднее
-всего» ribbon on 7 days; «≈1,14 $ в день» under the passes; packs smaller below; the ad row (3 a day) at the bottom.
-Concept next (Design/concepts/minigame-picker/Energy_*.png), then build.
+NO cap on crystals during an unlimited pass (the user: «без предела»). Layout (concept Energy_A.png): passes on top,
+big, gold; «Выгоднее всего» ribbon on 7 days; packs smaller below; the ad row (3 a day) at the bottom; NO close
+cross and NO per-day price line (the user, 2026-12-12) -- an underlined «Закрыть» under the content instead, with room
+below it (as «Подождать» in the «Нет энергии» window).

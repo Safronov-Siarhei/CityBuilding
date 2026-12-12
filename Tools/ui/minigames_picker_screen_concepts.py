@@ -209,15 +209,13 @@ def shop2():
     img = picker('0/3')
     img.alpha_composite(Image.new('RGBA', img.size, (12, 8, 4, 175)))
     d = ImageDraw.Draw(img)
-    box = (470, 150, 1450, 990)
+    box = (470, 130, 1450, 1040)
     parchment(img, box)
-    band(img, (960, 170), 700, 'Энергия', 56)
-    round_button(img, (1438, 162), 40, (170, 50, 40))
-    put(img, pic(UI + 'Glyphs/Hud_Cancel.png', height=40), (1438, 162))
+    band(img, (960, 150), 700, 'Энергия', 56)
     d.text((960, 250), '0/3   следующая через 42:10', font=font(30, True), fill=INK, anchor='mm')
     # passes
     d.text((960, 300), 'Безлимит: играй сколько хочешь', font=font(34), fill=INK, anchor='mm')
-    for k, (n, price, per) in enumerate([('1 час', '0,99 $', ''), ('1 день', '2,99 $', ''), ('7 дней', '7,99 $', '≈1,14 $ в день')]):
+    for k, (n, price, per) in enumerate([('1 час', '0,99 $', ''), ('1 день', '2,99 $', ''), ('7 дней', '7,99 $', '')]):
         x = 660 + k * 300
         b = (x - 135, 330, x + 135, 600)
         best = k == 2
@@ -252,6 +250,10 @@ def shop2():
     green_button(img, (1130, 873, 1340, 937), '', 30)
     ad_badge(img, (1160, 905), 18)
     stroked(d, (1258, 905), 'Смотреть', 26, fill=(255, 255, 255), stroke=(40, 90, 20))
+    # «Закрыть»: underlined text under the window's content, as the «Нет энергии» window's «Подождать»
+    w = d.textlength('Закрыть', font=font(30, True))
+    d.text((960, 995), 'Закрыть', font=font(30, True), fill=(120, 80, 40), anchor='mm')
+    d.line((960 - w / 2, 1015, 960 + w / 2, 1015), fill=(120, 80, 40), width=3)
     return img
 
 
