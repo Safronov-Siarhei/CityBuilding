@@ -144,6 +144,12 @@ namespace CityBuilder.EditorTools
                 MiniSprite(mini + "/Tower_Archer.png"), MiniSprite(mini + "/Tower_Cannon.png"),
                 MiniSprite(mini + "/Tower_Mage.png"), MiniSprite(mini + "/Tower_Ballista.png"),
             };
+            // the mini-games picker's cards (Tools/minigame/picker_cards.py, the user 2026-12-12)
+            art.gameCards = new[]
+            {
+                MiniSprite(mini + "/Card_td.jpg"), MiniSprite(mini + "/Card_m3.jpg"),
+                MiniSprite(mini + "/Card_sea.jpg"), MiniSprite(mini + "/Card_pairs.jpg"),
+            };
             EditorUtility.SetDirty(art);
             AssetDatabase.SaveAssets();
         }

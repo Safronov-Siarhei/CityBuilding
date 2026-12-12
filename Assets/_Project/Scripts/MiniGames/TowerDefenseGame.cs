@@ -1164,7 +1164,7 @@ namespace CityBuilder.MiniGames
             if (o.Kind == TdOrc.Chief)
             {
                 ChiefsKilled++;
-                var c = TdRules.ChiefCrystals;
+                var c = TdRules.ChiefCrystals * DailyGameMenu.CrystalFactor;  // «Игра дня» x2
                 RunCrystals += c;
                 // credited at once: a run left by closing the game keeps what it won
                 Wallet.UpgradeCrystals += c;

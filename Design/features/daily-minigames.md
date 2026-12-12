@@ -469,3 +469,19 @@ The user: «при нажатии на мини-игры открывался э
 - 2026-12-12 verdict: the «Игра дня» ribbon over the card top clashes with the band -> three markings INSIDE the card
   (Today_1_Gold / Today_2_Corner / Today_3_Seal, Today_All.png). The ENERGY WINDOW is postponed: discuss and build it
   only after the picker screen is built and approved.
+
+### Picker screen BUILT (2026-12-12, «Игра дня» variant 1 picked)
+- DailyGameMenu.PlayFromModes now opens the picker (canvas MiniGamesPicker, order 40): dark veil, back button, energy
+  chip «N/max» with a green «+», «+1 через ММ:СС» under it, crystals chip, the red band «Мини-игры», 4 cards (picture
+  TdArt.gameCards = UI/MiniGame/Card_<id>.jpg from Tools/minigame/picker_cards.py, ~155 KB install; name; record line
+  #minigames_rec_*; «Играть ⚡1», free (no bolt) while the game's tutorial is not done).
+- Today's game (by the date, rotating) wears a breathing gold panel behind the card, a gold picture frame and the plate
+  «Игра дня ×N»; N = minigame_today_crystals (2, TD tab of the sheet). DailyGameMenu.CrystalFactor multiplies every
+  payout of the run started from today's card (TD chiefs, match-3 scale, sea pickups, pairs rounds); the sea run's
+  record still counts pickups (_picked), not the multiplied crystals.
+- End card «Ещё раз» = DailyGameMenu.PlayAgain (the same game). The TEMPORARY «ТЕСТ» switch is GONE (the picker does it).
+- «+» opens the old ad window titled «Энергия» (#minigames_energy, «Смотреть» = +1 energy) -- TEMPORARY until the
+  energy shop window, which is discussed and built only after the user approves this screen.
+- Trap: the photo helper (ShootThrough/ShootWithUiAt) loses a translucent veil -- the in-game photo
+  Design/concepts/minigame-picker/Picker_InGame.png is composited from two shots (menu alone + opaque black veil).
+- Not seen by the user yet.

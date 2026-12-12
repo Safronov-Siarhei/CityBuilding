@@ -69,7 +69,7 @@ namespace CityBuilder.MiniGames
             }
             var y = crystals > 0 ? -146f : -90f;
             TdUi.WoodButton(panel, Localization.Get("#td_to_menu"), new Vector2(-92f, y), new Vector2(170f, 70f), 26, toMenu);
-            TdUi.Green(panel, Localization.Get("#td_again"), new Vector2(92f, y), new Vector2(170f, 70f), 26, DailyGameMenu.PlayFromModes);
+            TdUi.Green(panel, Localization.Get("#td_again"), new Vector2(92f, y), new Vector2(170f, 70f), 26, DailyGameMenu.PlayAgain);
             return window;
         }
     }

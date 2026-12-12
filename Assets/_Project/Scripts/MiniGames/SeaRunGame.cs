@@ -95,7 +95,7 @@ namespace CityBuilder.MiniGames
         private Transform _ship, _cam, _sea;
         private int _lane = 1;
         private float _shipX, _shipZ, _nextSpawnZ, _elapsed, _safeUntil;
-        private int _hearts, _crystals;
+        private int _hearts, _crystals, _picked;
         private bool _over, _paused;
         private Vector2? _press;
         private Text _crystalsText;
@@ -652,8 +652,10 @@ namespace CityBuilder.MiniGames
 
         private void TakeCrystal(Thing t)
         {
-            _crystals++;
-            Wallet.UpgradeCrystals += 1;
+            _picked++;
+            var f = DailyGameMenu.CrystalFactor;  // «Игра дня» x2 (the user, 2026-12-12); the record counts pickups
+            _crystals += f;
+            Wallet.UpgradeCrystals += f;
             var at = t.gem != null ? t.gem.position : t.go.transform.position;
             for (var k = 0; k < 28; k++)
                 EmitOne(_sparks, at, Random.onUnitSphere * Random.Range(2f, 5f) + Vector3.up * 1.5f, Random.Range(0.2f, 0.4f), 0.7f, Spark);
@@ -748,7 +750,7 @@ namespace CityBuilder.MiniGames
         private void End()
         {
             _over = true;
-            SeaRunStats.EndRun(_crystals);
+            SeaRunStats.EndRun(_picked);
             StartCoroutine(EndLater());
         }
 
@@ -776,7 +778,7 @@ namespace CityBuilder.MiniGames
             if (!_over)
             {
                 _over = true;
-                SeaRunStats.EndRun(_crystals);
+                SeaRunStats.EndRun(_picked);
             }
             BackToMenu();
         }

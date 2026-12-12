@@ -329,7 +329,7 @@ namespace CityBuilder.MiniGames
         {
             _busy = true;
             _cleared = _round;
-            var gain = PairsRules.Crystals(_round);
+            var gain = PairsRules.Crystals(_round) * DailyGameMenu.CrystalFactor;  // «Игра дня» x2
             if (gain > 0)
             {
                 // the crystals on the account at once, as the other mini-games

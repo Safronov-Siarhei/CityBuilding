@@ -255,7 +255,7 @@ namespace CityBuilder.MiniGames
             {
                 _scaleFillPoints -= _scaleNeed;
                 _scaleNeed *= MatchRules.ScaleGrowth;
-                var c = MatchRules.ScaleCrystals;
+                var c = MatchRules.ScaleCrystals * DailyGameMenu.CrystalFactor;  // «Игра дня» x2 (the user, 2026-12-12)
                 if (c <= 0) continue;
                 // a full scale: the crystal on the account at once, as the tower defence's chiefs
                 _crystals += c;

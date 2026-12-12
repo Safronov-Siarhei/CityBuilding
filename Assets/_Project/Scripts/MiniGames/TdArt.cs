@@ -19,6 +19,8 @@ namespace CityBuilder.MiniGames
         public Sprite tutHand, tutHole, tutRing, tutHoleRect, tutRingRect;
         [Tooltip("Archer, cannon, mage, ballista -- the order of TdTower.")]
         public Sprite[] towers = new Sprite[4];
+        [Tooltip("The picker's card pictures: tower defence, match-3, sea run, pairs (DailyGameMenu.Games order).")]
+        public Sprite[] gameCards = new Sprite[4];
 
         private static TdArt _instance;
         public static TdArt Instance => _instance != null ? _instance : _instance = UnityEngine.Resources.Load<TdArt>(ResourcePath);
