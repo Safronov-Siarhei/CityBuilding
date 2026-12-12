@@ -484,4 +484,4 @@ The user: «при нажатии на мини-игры открывался э
   energy shop window, which is discussed and built only after the user approves this screen.
 - Trap: the photo helper (ShootThrough/ShootWithUiAt) loses a translucent veil -- the in-game photo
   Design/concepts/minigame-picker/Picker_InGame.png is composited from two shots (menu alone + opaque black veil).
-- Not seen by the user yet.
+- APPROVED by the user 2026-12-12 («Утверждаю»). Next: the energy shop window (discussion).
