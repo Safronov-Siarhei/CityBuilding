@@ -122,4 +122,4 @@
 - [Playtest 2026-12-09](project_pending_2026_12_09.md) — 11 items: 10 built (not seen), lab item closed (old save)
 - [Builder's House (2026-12-09)](project_builders_house.md) — BUILT, not seen: model C, free slow repair 5..13 hp/s, Buildings/Builders.cs
 - [Island portals (2026-12-09)](project_island_portals.md) — BUILT, not seen: 3 guarded portals near the player's island wake on building, waves by table; Maps/IslePortals.cs
-- [Daily mini-games (2026-12-10/11)](project_daily_minigames.md) — TD, match-3, sea run, memory pairs BUILT; banner «Мини-игры» opens a picker screen (4 games, «Игра дня» x2 crystals); energy shop BUILT (5 energy_* products to create in Play Console); card daily-minigames.md
+- [Daily mini-games (2026-12-10/11)](project_daily_minigames.md) — TD, match-3, sea run, memory pairs BUILT; banner «Мини-игры» opens a picker screen (4 games, «Игра дня» x2 crystals); energy shop BUILT (5 energy_* products created + active in Play Console); card daily-minigames.md

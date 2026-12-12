@@ -42,4 +42,4 @@ Card: Design/features/daily-minigames.md (the decided rules).
 - 2026-12-11: game 4 «Найди пару» BUILT (sandbox building icons, «Корона» back, rounds grow, 5 hearts, forgetful-miss rule, peek). Not played by the user. Next after it: the user picks another genre (list: башня из этажей, кузнец, слияние...).
 
 - 2026-12-12: the «Мини-игры» banner opens a PICKER SCREEN (4 cards, energy chip with «+», «Игра дня» gold frame = crystals x minigame_today_crystals); test switch removed; energy shop window postponed until the user approves the picker. Card daily-minigames.md «Picker screen BUILT».
-- 2026-12-12: «Энергия» window BUILT (passes 1h/1d/7d, packs 25/60, ad 3/day, «Закрыть»); 5 Play products energy_* in Design/store/play_products.tsv -- the user must create them in Play Console.
+- 2026-12-12: «Энергия» window BUILT (passes 1h/1d/7d, packs 25/60, ad 3/day, «Закрыть»); 5 Play products energy_* in Design/store/play_products.tsv -- CREATED + ACTIVE in Play Console 2026-12-12 (Claude, built-in browser; API writes still 403).

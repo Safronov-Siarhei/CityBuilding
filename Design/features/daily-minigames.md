@@ -511,6 +511,7 @@ below it (as «Подождать» in the «Нет энергии» window).
   (energy_*_usd stand-ins) and Store.Grant. Sheet keys on the TD tab: td_energy_ad_per_day, energy_pack_N_amount/usd,
   energy_pass_N_hours/usd. 12 texts #energy_* + #minigames_pass_left.
 - Google Play: the five products appended to Design/store/play_products.tsv + product_ids.txt (prices 0.99/1.99/0.99/
-  2.99/7.99; 1.99 and 2.99 added to Tools/store/regional_prices.py PRICES). The USER must create + activate them in
-  Play Console; until then a phone build cannot buy them (the editor/Windows test purchases work).
+  2.99/7.99; 1.99 and 2.99 added to Tools/store/regional_prices.py PRICES). CREATED + ACTIVATED in Play Console
+  2026-12-12 by Claude through the built-in browser (the Play API still answers 403 on writes): each has en-US + ru-RU
+  listings, purchase option «buy» ACTIVE, 174 regions, USD price as above (checked by an API GET).
 - Checked by a probe: ad count 3 -> 2, a pass spends nothing, a pack goes over the max (0+1 ad +25 = 26). Not seen by the user.
