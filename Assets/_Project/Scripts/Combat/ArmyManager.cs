@@ -244,6 +244,7 @@ namespace CityBuilder.Combat
         private void Update()
         {
             TickPeopleCap();
+            GarrisonBrain.Tick(Garrison, RingPost);
             _behaviourIn -= Time.deltaTime;
             if (_behaviourIn <= 0f)
             {
@@ -419,6 +420,14 @@ namespace CityBuilder.Combat
         }
 
         /// <summary>A free spot round the Town Hall for a soldier coming back to the Garrison.</summary>
+        /// <summary>The i-th place on the ring round the Town Hall (GarrisonBrain moves far posts there).</summary>
+        private Vector3 RingPost(int index)
+        {
+            var hall = Buildings.BuildingInstance.TownHall;
+            var centre = hall != null ? hall.transform.position : Garrison.HoldPosition;
+            return OpenGroundNear(centre + ArmyGroup.FormationOffset(7 + index) * 2.2f);
+        }
+
         private Vector3 GarrisonPost()
         {
             var hall = Buildings.BuildingInstance.TownHall;
@@ -496,6 +505,7 @@ namespace CityBuilder.Combat
         private void Awake()
         {
             CapPct = -1;   // a new game; a save sets its own after this
+            GarrisonBrain.Reset();
             if (Instance != null && Instance != this)
             {
                 Destroy(gameObject);
@@ -683,8 +693,9 @@ namespace CityBuilder.Combat
             group.Add(unit);
             // he keeps his place in the house he came out of (HousePeople)
             homes?.Enlist(unit, position, crew);
-            // a garrison soldier keeps the spot he stepped out at (army-control.md)
-            if (group.IsGarrison) group.SetPost(unit, unit.transform.position);
+            // a garrison soldier keeps the spot he stepped out at (army-control.md); in the sandbox he goes to the
+            // ring round the Town Hall (garrison v2, the user 2026-12-13)
+            if (group.IsGarrison) group.SetPost(unit, GarrisonBrain.Active ? GarrisonPost() : unit.transform.position);
             // the piggy bank's tasks: a soldier hired or a machine built; the biggest squad (not the Garrison)
             Core.PiggyTasks.Report(SoldierStats.IsMachine(type) ? Core.PiggyTasks.Machine : Core.PiggyTasks.Hire);
             if (!group.IsGarrison && !group.IsMachine) Core.PiggyTasks.ReportMax(Core.PiggyTasks.Squad, group.Count);

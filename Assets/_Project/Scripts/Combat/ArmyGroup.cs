@@ -305,6 +305,8 @@ namespace CityBuilder.Combat
         public Vector3 SlotPositionFor(SoldierUnit unit)
         {
             using var _pm = CityBuilder.Core.PerfMarks.SoldierSlot.Auto();
+            // the sandbox Garrison gathered against an attack (GarrisonBrain)
+            if (IsGarrison && GarrisonBrain.TryGatherSlot(unit, out var gathered)) return gathered;
             if (IsGarrison && _posts.TryGetValue(unit, out var post)) return post;
             if (IsSquad) return HoldPosition + FormationSlot(unit);
             var index = _members.IndexOf(unit);

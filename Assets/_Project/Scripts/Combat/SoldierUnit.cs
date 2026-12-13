@@ -368,6 +368,9 @@ namespace CityBuilder.Combat
                 }
             }
 
+            // a wounded Garrison soldier goes home to heal (SoldierUnitGarrison, the sandbox)
+            if (TickGoingHome()) return;
+
             // the monk strikes nobody: he heals, or keeps his place (SoldierUnitRoles); the siege
             // tower strikes nobody either: it goes where it is sent
             if (IsHealer || IsCarrier)
@@ -492,7 +495,7 @@ namespace CityBuilder.Combat
             // unless he is caught on the way: one pinned by monsters striking him stood and took it
             // (the user, 2026-11-04), so he answers whoever hits him from close by
             if (Marching) return Assailant(UnitAttackRange + 0.6f);
-            if (Group.IsGarrison) return GarrisonTarget();
+            if (Group.IsGarrison) return GarrisonBrain.Active ? GarrisonV2Target() : GarrisonTarget();
             var dungeon = Dungeon.DungeonMode.IsActive;
 
             var slot = Group.SlotPositionFor(this);

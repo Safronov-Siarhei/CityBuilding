@@ -1413,6 +1413,19 @@ namespace CityBuilder.Core
         public int SoldierCapPctStep => Mathf.Max(1, soldierCapPctStep);
         public int SoldierCapPctMax => Mathf.Clamp(soldierCapPctMax, 0, 100);
         public float GarrisonDefendCells => garrisonDefendCells;
+
+        // the sandbox Garrison v2 (GarrisonBrain, the user 2026-12-13)
+        [SerializeField] private float garrisonZoneMarginCells = 4f, garrisonWallMarginCells = 1f, garrisonGatherBackCells = 6f,
+            garrisonGatherSec = 6f, garrisonGatherShare = 0.75f, garrisonRetreatShare = 0.3f, garrisonBackShare = 0.8f,
+            garrisonHealSharePerSec = 0.02f;
+        public float GarrisonZoneMarginCells => Mathf.Max(0f, garrisonZoneMarginCells);
+        public float GarrisonWallMarginCells => Mathf.Max(0f, garrisonWallMarginCells);
+        public float GarrisonGatherBackCells => Mathf.Max(0f, garrisonGatherBackCells);
+        public float GarrisonGatherSec => Mathf.Max(0f, garrisonGatherSec);
+        public float GarrisonGatherShare => Mathf.Clamp01(garrisonGatherShare);
+        public float GarrisonRetreatShare => Mathf.Clamp01(garrisonRetreatShare);
+        public float GarrisonBackShare => Mathf.Clamp01(garrisonBackShare);
+        public float GarrisonHealSharePerSec => Mathf.Max(0f, garrisonHealSharePerSec);
         public float SquadFormationSpacing => squadFormationSpacing;
         public float SquadScatterSpacing => squadScatterSpacing;
         public float SquadGuardPatrolCells => squadGuardPatrolCells;
@@ -2960,6 +2973,14 @@ namespace CityBuilder.Core
             soldierCapPctStep = (int)Read(economy, "soldier_cap_pct_step", soldierCapPctStep);
             soldierCapPctMax = (int)Read(economy, "soldier_cap_pct_max", soldierCapPctMax);
             garrisonDefendCells = Read(economy, "garrison_defend_cells", garrisonDefendCells);
+            garrisonZoneMarginCells = Read(economy, "garrison_zone_margin_cells", garrisonZoneMarginCells);
+            garrisonWallMarginCells = Read(economy, "garrison_wall_margin_cells", garrisonWallMarginCells);
+            garrisonGatherBackCells = Read(economy, "garrison_gather_back_cells", garrisonGatherBackCells);
+            garrisonGatherSec = Read(economy, "garrison_gather_sec", garrisonGatherSec);
+            garrisonGatherShare = Read(economy, "garrison_gather_share", garrisonGatherShare);
+            garrisonRetreatShare = Read(economy, "garrison_retreat_share", garrisonRetreatShare);
+            garrisonBackShare = Read(economy, "garrison_back_share", garrisonBackShare);
+            garrisonHealSharePerSec = Read(economy, "garrison_heal_share_per_sec", garrisonHealSharePerSec);
             squadFormationSpacing = Read(economy, "squad_formation_spacing", squadFormationSpacing);
             squadScatterSpacing = Read(economy, "squad_scatter_spacing", squadScatterSpacing);
             squadGuardPatrolCells = Read(economy, "squad_guard_patrol_cells", squadGuardPatrolCells);

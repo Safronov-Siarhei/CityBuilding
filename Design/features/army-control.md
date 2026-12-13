@@ -135,7 +135,7 @@ changed the Awake order and turned the tutorial off).
 
 - 2026-11-17: a PLAYER's move order (ArmyOrderInput) breaks off any fight: each member `Disengage`s (Retreat to the spot, striking nobody till there). Bots, campaign and heroes' own moves use the old `OrderMoveTo(dest)` and keep fighting.
 
-## Garrison v2 (decided 2026-12-13, the user's playtest: «гарнизон умирает втупую»; NOT BUILT)
+## Garrison v2 (decided 2026-12-13, the user's playtest: «гарнизон умирает втупую»; IN THE CODE, not compiled -- the user: one general build later; not seen)
 - Zone: the WHOLE town -- any player building on the main island plus a few cells round it (grows with the town),
   instead of `garrison_defend_cells` 30 from the hall. No chasing outside it.
 - Peace: all stand on the ring round the Town Hall (posts at the hall, not at the barracks).
@@ -147,3 +147,14 @@ changed the Awake order and turned the tutorial off).
   and goes back in at 80%; monks nearby heal faster.
 - Numbers to the sheet («Армия и отряды»): zone margin cells, gather wait 6 s, gather share 0,75, retreat 0,3,
   back 0,8, heal %/s.
+- Code: `Combat/GarrisonBrain.cs` (zone from player buildings on the hall's island, rebuilt every 3 s, roads/moats
+  skipped, fences/walls/gates only mark the town «walled»; threat scan every 0.5 s; Peace -> Gather -> Strike; 3 quiet
+  seconds -> Peace; far posts moved to the hall ring), `Combat/SoldierUnitGarrison.cs` (wounded go home and heal;
+  `GarrisonV2Target` = the brain's pick or whoever hits him), `ArmyGroup.SlotPositionFor` (gather slots),
+  `ArmyManager.RingPost` + hire post at the hall ring. Only when `ArmyManager.PeopleCapActive` (sandbox, not Invasion);
+  elsewhere the old `GarrisonTarget`. Shooters still climb walls by themselves (TrySeekWall, 14 cells).
+- Sheet «Армия и отряды» rows 8-15: garrison_zone_margin_cells 4, garrison_wall_margin_cells 1,
+  garrison_gather_back_cells 6, garrison_gather_sec 6, garrison_gather_share 0,75, garrison_retreat_share 0,3,
+  garrison_back_share 0,8, garrison_heal_share_per_sec 0,02. `garrison_defend_cells` now only outside the sandbox.
+- To watch in the playtest: a garrison that never gathers (zone too small), melee stuck inside walls while orcs
+  burn buildings just outside (raise garrison_wall_margin_cells), soldiers going home too early.
