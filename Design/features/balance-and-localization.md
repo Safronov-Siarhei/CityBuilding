@@ -116,3 +116,5 @@ languages — sweeps every row; no string starts with `= + - @`).
   re-reads the whole set with the changes; `ReapplyTweaks()` lays new data over both configs in use. An asset
   built before this change has no stored set: economy tweaks are skipped with a warning (unit tweaks still work).
 - After the next build carries a tweak in the normal tabs, switch it off here (вкл = нет).
+- Tab «Правки на лету: FAQ» (gid 2000101, third tab): questions, every key format, worked examples by situation
+  (fire, raids, king price, units by level/mode, building prices/times, versions), troubleshooting. The game never reads it.
