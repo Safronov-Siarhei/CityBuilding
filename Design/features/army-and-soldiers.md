@@ -174,7 +174,7 @@ spearman 20/7 for 45, archer 14/6 range 8 for 60, man-at-arms 45/9 for 90):
   (`healer`): no target, no blows; every attack interval heals `attack_damage` to the most wounded soldier within
   `attack_range_units`, walks to one hurt within `engage_radius`, else keeps his slot.
 - Hiring: `FocusHireBar.Kind.Stable` / `Kind.Church` (one button each, `#army_card_building`); the Barracks bar
-  has five. Portraits `UI/Icons/Portrait{Crossbowman,Knight,Monk}.png` (render_portrait.py); the Laboratory finds
+  has five. Portraits `UI/Icons/Portrait{Crossbowman,Knight,Monk}.png` (render_portrait.py; the Crossbowman re-shot 2026-12-13, variant A approved: `-- SoldierCrossbow <out> 256 0.40 0.44 3.0 10`, then trimmed to the round button's inner disc so nothing lies on the rim); the Laboratory finds
   them by `Portrait<Type>`.
 - Models: `soldiers_new_drafts.py -- <out> --install` puts the approved figures in the models file; exported to
   `Models/Soldiers/Soldier{Crossbow,Knight,Monk}[-lvl2|3].fbx`; `soldierModels` is indexed by SoldierType (13 x 3,
