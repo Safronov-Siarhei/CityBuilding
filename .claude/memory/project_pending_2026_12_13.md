@@ -16,4 +16,4 @@ Windows playtest 2026-12-13 (build with cheats, D:\Builds CB).
 
 More items from this playtest will follow in the same discussion -- append them here.
 
-2. Squad window: concept A approved and BUILT 2026-12-13 (columns strip in SquadWindow.cs, 3 new texts), setup green, user not seen.
+2. Squad window: concept A BUILT (columns strip); then squads limited to 3 (+ Garrison = 4 columns, all fit). Not built after the limit change -- the user wants one general build after more fixes.

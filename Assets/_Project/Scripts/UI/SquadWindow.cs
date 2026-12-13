@@ -154,7 +154,7 @@ namespace CityBuilder.UI
 
         // ---- the create tab ----
 
-        private const float ColumnW = 360f, ColumnH = 560f, ColumnGap = 22f;
+        private const float ColumnW = 350f, ColumnH = 560f, ColumnGap = 12f;
 
         private void RefreshCreate()
         {
@@ -195,7 +195,7 @@ namespace CityBuilder.UI
                 var bin = IconButton(col.transform, binSprite, "X", new Vector2(130f, 210f), () => DeleteGroup(group));
                 ((RectTransform)bin.transform).sizeDelta = new Vector2(48f, 48f);
             }
-            var list = ScrollGrid(col.transform, new Vector2(0f, -20f), new Vector2(ColumnW - 20f, 400f), 1, out var empty);
+            var list = ScrollGrid(col.transform, new Vector2(0f, -20f), new Vector2(ColumnW - 6f, 400f), 1, out var empty);
             list.parent.parent.gameObject.AddComponent<Button>().onClick.AddListener(() => TapGroup(group));
             FillCards(list, empty, group, 0);
             if (target)
@@ -542,7 +542,7 @@ namespace CityBuilder.UI
 
             // «Создание отрядов»
             _createView = Group(card.transform, "CreateView");
-            var stripFrame = Img(_createView.transform, "Strip", new Color(1f, 1f, 1f, 0.01f), null, new Vector2(0f, -15f), new Vector2(1440f, ColumnH + 20f));
+            var stripFrame = Img(_createView.transform, "Strip", new Color(1f, 1f, 1f, 0.01f), null, new Vector2(0f, -15f), new Vector2(1460f, ColumnH + 20f));
             stripFrame.gameObject.AddComponent<RectMask2D>();
             var stripScroll = stripFrame.gameObject.AddComponent<ScrollRect>();
             var strip = new GameObject("Columns", typeof(RectTransform));

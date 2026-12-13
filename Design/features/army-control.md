@@ -95,7 +95,7 @@ Tap a soldier = select (gold card); the other columns turn gold with «Нажм�
 `ArmyManager.PlayerMove`. Tap «＋» with a soldier selected = new squad and he moves into it. «Закрыть» is an underlined word.
 Texts `#squads_count`, `#squads_move_here`, `#squads_limit` (9 languages); `#squads_hint_tap` reworded. Manage tab unchanged.
 Known gap: a drag that starts on a column's soldier list scrolls the list, not the strip (drag the header to scroll sideways).
-Setup green, user not seen.
+2026-12-13 later: the user cut the squad limit to 3 (`army_max_squads` 3), so Garrison + 3 = 4 columns fit (ColumnW 350, gap 12, strip 1460). Not built yet (the user: one general build later). User not seen.
 
 ## Code (stage 3, behaviours and formations)
 `ArmyGroup`: `SquadBehaviour` Hold/Guard/Advance/FollowHero, `SquadFormation` Square/Triangle/Scatter (pinned ints,
