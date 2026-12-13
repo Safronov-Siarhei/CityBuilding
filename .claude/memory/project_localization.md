@@ -8,6 +8,8 @@ metadata:
   modified: 2026-08-17T13:06:18.888Z
 ---
 
+**2026-12-13: every text is in 9 languages** (ru en de fr es pt it pl tr) -- localization.csv + the shop/booster/piggy/diplomacy/news tables (`<prefix><lang>` columns); sheet == repo. A NEW text needs all 9 (Tools/loc/merge_translations.py, glossary Tools/loc/glossary.md) or it falls back to en. Fit check: `run.ps1 -Steps locfit` -> RunLogs/locfit.tsv (static captions only; code-written texts need the phone). Details: card balance-and-localization.md.
+
 Since 2026-08-17 (`7d37c40`) **no user-visible string is a literal in C#**. Text is content and lives in the spreadsheet with the balance numbers — a fifth tab, `localization`: `key`, then one column per language (`ru`, `en`), then `comment`. 171 keys today. See [[project_balance_pipeline]] for the pipeline it rides on.
 
 - `localization.csv` → `BalanceImporter.RebuildLocalization` → `Assets/_Project/Resources/LocalizationConfig.asset` → `Localization` at runtime.

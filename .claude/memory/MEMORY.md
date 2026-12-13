@@ -9,7 +9,7 @@
 - [Balance pipeline](project_balance_pipeline.md) — gameplay numbers live in CSV/Google Sheets + a generated BalanceConfig asset, not in C# constants.
 - [Hand things off as a FILE](feedback_hand_off_as_file.md) — anything the user must copy goes as an attached .tsv/file, never as chat text; they cannot copy from chat.
 - [Hand over the sheet row](feedback_balance_row_handoff.md) — SUPERSEDED IN PART: edit the sheet yourself via the `balance-sheet` skill; this is the fallback, and its rules on column order and verification still hold.
-- [Localization](project_localization.md) — all text lives in a localization sheet tab; keys derived from ids; the \n and placeholder traps.
+- [Localization](project_localization.md) — all text in the sheet; 9 languages since 2026-12-13 (new text needs all 9); locfit check; \n and placeholder traps.
 - [Verify a green by breaking it](feedback_verify_green_by_breaking.md) — a test that never failed is not evidence; the failures here were always a degenerate fixture, not a wrong assertion.
 - [Mechanics audit (2026-08-23)](project_balance_audit.md) — the map is won in ~25 minutes, a 20-resource tower outclasses the whole army, and the order of repair. Minting shipped 2026-08-31; portals are still (more in file)
 - [Current state (2026-10-28)](project_current_state.md) — READ FIRST: older state snapshot; 1 queued menu-field fix.
