@@ -18,7 +18,9 @@ namespace CityBuilder.Core
     /// - key: any economy key (the key/value tabs: «Армия и отряды», «Орки и набеги», «Песочница: настройки»...), or a
     ///   unit's number `unit.<id>.<column>[.<level>]` -- max_health, attack_damage, attack_interval_sec, walk_speed,
     ///   recruit_coins, upkeep_coins_per_day (no level = every level), attack_range_units, attack_range_structures,
-    ///   engage_radius.
+    ///   engage_radius; or a building's price and time `building.<id>.cost.<resource>` (to build), `building.<id>.up3.<resource>`
+    ///   (to reach level 3; up2..up5), `building.<id>.build_sec[.<level>]` -- resource as the sheet writes it («Дерево») or
+    ///   Wood; 0 takes the resource out of the price. The sandbox's buildings are patched in memory (restored on quit).
     /// - A value that is no number, or more than ten times off the built-in one (either way), is skipped with a warning.
     /// - What arrives while a scene plays is used from the next scene load (a new game, the menu), never mid-fight.
     /// </summary>
@@ -59,7 +61,12 @@ namespace CityBuilder.Core
         {
             if (!Application.isPlaying) return;
             EnsureLoaded();
-            SceneManager.sceneLoaded += (_, __) => TakePending();
+            SceneManager.sceneLoaded += (_, __) =>
+            {
+                TakePending();
+                PatchSandboxBuildings();
+            };
+            Application.quitting += RestoreSandboxBuildings;
             var host = new GameObject("RemoteTweaks") { hideFlags = HideFlags.HideAndDontSave };
             UnityEngine.Object.DontDestroyOnLoad(host);
             host.AddComponent<Runner>().StartCoroutine(Download());
@@ -123,6 +130,54 @@ namespace CityBuilder.Core
             _pending = null;
             Parse(text);
             BalanceConfig.ReapplyTweaks();
+            PatchSandboxBuildings();
+        }
+
+        // ---------------------------------------------------------------- the sandbox's building assets
+
+        private static readonly HashSet<string> PatchedBuildings = new HashSet<string>();
+
+        /// <summary>
+        /// The sandbox builds from BuildingData assets baked from the sandbox rows: every building a tweak touches (now or
+        /// before) takes its row again from the patched sandbox config. An Invasion run builds from its own copies
+        /// (InvasionMode.ForRun reads the patched run config), so it is left alone.
+        /// </summary>
+        private static void PatchSandboxBuildings()
+        {
+            if (!Application.isPlaying || Invasion.InvasionMode.IsActive) return;
+            var touched = new HashSet<string>(PatchedBuildings);
+            foreach (var row in Rows)
+                if (row.Mode != 2 && row.Key.StartsWith("building.", StringComparison.Ordinal))
+                {
+                    var parts = row.Key.Split('.');
+                    if (parts.Length >= 3) touched.Add(parts[1]);
+                }
+            if (touched.Count == 0) return;
+            var config = BalanceConfig.Sandbox;
+            ApplyRows(touched, config);
+            PatchedBuildings.Clear();
+            foreach (var id in touched) PatchedBuildings.Add(id);
+        }
+
+        private static void RestoreSandboxBuildings()
+        {
+            if (PatchedBuildings.Count == 0 || BalanceConfig.SandboxSource == null) return;
+            ApplyRows(PatchedBuildings, BalanceConfig.SandboxSource);
+            PatchedBuildings.Clear();
+        }
+
+        private static void ApplyRows(HashSet<string> ids, BalanceConfig config)
+        {
+            var placer = UnityEngine.Object.FindAnyObjectByType<Buildings.BuildingPlacer>();
+            if (placer == null || config == null) return;
+            void Patch(Buildings.BuildingData data)
+            {
+                if (data == null || !ids.Contains(data.buildingName)) return;
+                var row = config.Building(data.buildingName);
+                if (row != null) data.ApplyBalance(row);
+            }
+            foreach (var data in placer.AvailableBuildings) Patch(data);
+            Patch(placer.MandatoryFirstBuilding);
         }
 
         private static void Parse(string text)
@@ -188,6 +243,11 @@ namespace CityBuilder.Core
                 if (row.Key.StartsWith("unit.", StringComparison.Ordinal))
                 {
                     if (PatchUnit(copy, row)) applied++;
+                    continue;
+                }
+                if (row.Key.StartsWith("building.", StringComparison.Ordinal))
+                {
+                    if (PatchBuilding(copy, row)) applied++;
                     continue;
                 }
                 if (!copy.TryImportedValue(row.Key, out var built))
@@ -294,6 +354,67 @@ namespace CityBuilder.Core
                 any = true;
             }
             return any;
+        }
+
+        private static bool PatchBuilding(BalanceConfig copy, Row row)
+        {
+            // building.<id>.cost.<resource> | building.<id>.up<2..5>.<resource> | building.<id>.build_sec[.<level>]
+            var parts = row.Key.Split('.');
+            var building = parts.Length >= 3 ? copy.Building(parts[1]) : null;
+            if (building == null)
+            {
+                Debug.LogWarning($"RemoteTweaks: '{row.Key}' -- no such building (write building.<id>.cost.<resource>); skipped.");
+                return false;
+            }
+            if (parts[2] == "build_sec")
+            {
+                var level = 0;
+                if (parts.Length == 4 && (!int.TryParse(parts[3], out level) || level < 1 || level > building.levels.Count))
+                {
+                    Debug.LogWarning($"RemoteTweaks: '{row.Key}' has no such level; skipped.");
+                    return false;
+                }
+                var any = false;
+                for (var i = 0; i < building.levels.Count; i++)
+                {
+                    if (level > 0 && i != level - 1) continue;
+                    var stats = building.levels[i];
+                    if (stats == null || !Sane(row.Key, stats.buildSeconds, row.Value)) continue;
+                    stats.buildSeconds = Mathf.Max(0, Mathf.RoundToInt(row.Value));
+                    any = true;
+                }
+                return any;
+            }
+            if (parts.Length != 4 || !Resources.ResourceNames.TryParse(parts[3], out var type))
+            {
+                Debug.LogWarning($"RemoteTweaks: '{row.Key}' -- write building.<id>.cost.<resource> or building.<id>.up3.<resource>; skipped.");
+                return false;
+            }
+            List<Resources.ResourceAmount> price;
+            switch (parts[2])
+            {
+                case "cost": price = building.cost; break;
+                case "up2": price = building.upgradeToLevel2Cost; break;
+                case "up3": price = building.upgradeToLevel3Cost; break;
+                case "up4": price = building.upgradeToLevel4Cost; break;
+                case "up5": price = building.upgradeToLevel5Cost; break;
+                default:
+                    Debug.LogWarning($"RemoteTweaks: '{row.Key}' -- the price is cost or up2..up5; skipped.");
+                    return false;
+            }
+            var amount = Mathf.Max(0, Mathf.RoundToInt(row.Value));
+            for (var i = 0; i < price.Count; i++)
+            {
+                if (price[i] == null || price[i].type != type) continue;
+                if (!Sane(row.Key, price[i].amount, row.Value)) return false;
+                if (amount == 0) price.RemoveAt(i);
+                else price[i].amount = amount;
+                return true;
+            }
+            if (amount == 0) return true;
+            if (!Sane(row.Key, 0f, row.Value)) return false;
+            price.Add(new Resources.ResourceAmount { type = type, amount = amount });
+            return true;
         }
 
         /// <summary>A minimal CSV reader: quoted cells, doubled quotes, commas and line breaks inside quotes.</summary>

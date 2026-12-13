@@ -386,6 +386,9 @@ namespace CityBuilder.Core
         private static BalanceConfig _instanceSource;
         private static BalanceConfig _runSource;
 
+        /// <summary>The sandbox asset as built (RemoteTweaks restores the buildings from it); null outside play.</summary>
+        public static BalanceConfig SandboxSource => _instanceSource;
+
         /// <summary>New «Правки на лету» arrived: lay them again over both configs already in use.</summary>
         public static void ReapplyTweaks()
         {

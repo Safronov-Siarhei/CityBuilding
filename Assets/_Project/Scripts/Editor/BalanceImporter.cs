@@ -1554,24 +1554,7 @@ namespace CityBuilder.EditorTools
         public const int PriceSlots = 4;
 
         /// <summary>A slot's resource: the sheet's Russian dropdown names, or the enum's own name.</summary>
-        private static bool TryResourceByName(string name, out ResourceType type)
-        {
-            switch (name.Trim().ToLowerInvariant())
-            {
-                case "дерево": type = ResourceType.Wood; return true;
-                case "камень": type = ResourceType.Stone; return true;
-                case "уголь": type = ResourceType.Coal; return true;
-                case "медная руда": type = ResourceType.CopperOre; return true;
-                case "железная руда": case "железо": type = ResourceType.Iron; return true;
-                case "золотая руда": case "золото": type = ResourceType.Gold; return true;
-                case "медный слиток": type = ResourceType.CopperBar; return true;
-                case "железный слиток": type = ResourceType.IronBar; return true;
-                case "золотой слиток": type = ResourceType.GoldBar; return true;
-                case "монеты": type = ResourceType.Coins; return true;
-                case "еда": type = ResourceType.Food; return true;
-            }
-            return Enum.TryParse(name.Trim(), true, out type);
-        }
+        private static bool TryResourceByName(string name, out ResourceType type) => CityBuilder.Resources.ResourceNames.TryParse(name, out type);
 
         /// <summary>A recipe's seconds at levels 1..5: seconds, seconds_2 .. seconds_5, a blank repeating the level below; null when none is given.</summary>
         private static float[] RecipeSeconds(List<string> header, List<string> row, string path)

@@ -102,8 +102,13 @@ languages — sweeps every row; no string starts with `= + - @`).
   otherwise from the next scene load (never mid-fight).
 - Keys: any key of the economy set (every key/value tab merged by the importer: economy, sandbox overlay keys, tutorial),
   or `unit.<id>.<column>[.<level>]` for max_health, attack_damage, attack_interval_sec, walk_speed, recruit_coins,
-  upkeep_coins_per_day, attack_range_units, attack_range_structures, engage_radius. NOT covered: the buildings table
-  (costs, times), mini-game tabs (minigametd), boosters, texts.
+  upkeep_coins_per_day, attack_range_units, attack_range_structures, engage_radius; buildings (added the same day, the
+  user asked for upgrade prices): `building.<id>.cost.<resource>` (to build), `building.<id>.up2..up5.<resource>`
+  (upgrade into that level), `building.<id>.build_sec[.<level>]`; resource as the sheet writes it (Resources/ResourceNames,
+  shared with the importer) or the enum name; 0 takes it out of the price. The config rows are patched (Invasion's
+  run copies read them); the sandbox's baked BuildingData assets get `ApplyBalance(patched sandbox row)` in memory on
+  every scene load / new data, only for touched ids, and are restored from the asset rows on Application.quitting
+  (the Editor). NOT covered: mini-game tabs (minigametd), boosters, texts.
 - Safety: not a number, or more than x10 / less than /10 of the built-in value, or the opposite sign -> skipped
   with a warning. A row removed from the tab restores the built-in number (each apply starts from the asset).
 - How: `BalanceConfig` in play works on `Instantiate` copies of its assets (`PlayCopy`; the originals are never
