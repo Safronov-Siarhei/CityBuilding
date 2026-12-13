@@ -21,4 +21,4 @@ More items from this playtest will follow in the same discussion -- append them 
 4. Booster shop: untaken places auto-reroll every 10 min (booster_slot_reroll_sec 600) + «Новые бустеры через 9:59» label on the boosters tab. Not built.
 5. Army row: the corner «✕» now shows while the row is open and closes it (ArmyBar.CloseRow). Not built.
 6. Building «+/−» = wanted workers, shown «3 (2)»; empty-radius gatherers take nobody (wanted kept). Not built.
-7. Soldier cap as % of residents in the «Жители» panel: DISCUSSING (questions asked 2026-12-13).
+7. Sandbox soldier cap: % of people set in «Жители» (−/+, step 5, default 20, max 50); hire takes idle then a worker; excess cheapest soldiers go back to work. BUILT in code, not built.

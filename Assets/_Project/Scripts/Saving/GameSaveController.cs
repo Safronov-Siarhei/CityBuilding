@@ -295,6 +295,7 @@ namespace CityBuilder.Saving
             {
                 taxManager.SetTaxRate(data.taxRatePercent);
             }
+            CityBuilder.Combat.ArmyManager.CapPct = data.soldierCapPct;
 
             var bread = 0;
             foreach (var entry in data.resources)
@@ -836,7 +837,8 @@ namespace CityBuilder.Saving
                 mandatoryBuildingPlaced = buildingPlacer == null || !buildingPlacer.IsPlacingTownHall,
                 population = citizenManager != null ? citizenManager.TotalPopulation : 0,
                 currentDay = gameCalendar != null ? gameCalendar.CurrentDay : 1,
-                taxRatePercent = taxManager != null ? taxManager.TaxRatePercent : 10
+                taxRatePercent = taxManager != null ? taxManager.TaxRatePercent : 10,
+                soldierCapPct = CityBuilder.Combat.ArmyManager.CapPct
             };
 
             var migration = Citizens.MigrationManager.Instance;

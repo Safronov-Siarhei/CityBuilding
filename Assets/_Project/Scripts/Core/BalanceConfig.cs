@@ -1407,6 +1407,11 @@ namespace CityBuilder.Core
         public IReadOnlyList<BuildingBalance> Buildings => buildings;
         public int ArmyMaxSize => armyMaxSize;
         public int ArmyMaxSquads => armyMaxSquads;
+        [SerializeField] private int soldierCapPctDefault = 20, soldierCapPctStep = 5, soldierCapPctMax = 50;
+        /// <summary>Sandbox: the army may be at most this % of the people (soldiers included); the player sets it in «Жители».</summary>
+        public int SoldierCapPctDefault => Mathf.Clamp(soldierCapPctDefault, 0, 100);
+        public int SoldierCapPctStep => Mathf.Max(1, soldierCapPctStep);
+        public int SoldierCapPctMax => Mathf.Clamp(soldierCapPctMax, 0, 100);
         public float GarrisonDefendCells => garrisonDefendCells;
         public float SquadFormationSpacing => squadFormationSpacing;
         public float SquadScatterSpacing => squadScatterSpacing;
@@ -2951,6 +2956,9 @@ namespace CityBuilder.Core
 
             armyMaxSize = (int)Read(economy, "army_max_size", armyMaxSize);
             armyMaxSquads = (int)Read(economy, "army_max_squads", armyMaxSquads);
+            soldierCapPctDefault = (int)Read(economy, "soldier_cap_pct_default", soldierCapPctDefault);
+            soldierCapPctStep = (int)Read(economy, "soldier_cap_pct_step", soldierCapPctStep);
+            soldierCapPctMax = (int)Read(economy, "soldier_cap_pct_max", soldierCapPctMax);
             garrisonDefendCells = Read(economy, "garrison_defend_cells", garrisonDefendCells);
             squadFormationSpacing = Read(economy, "squad_formation_spacing", squadFormationSpacing);
             squadScatterSpacing = Read(economy, "squad_scatter_spacing", squadScatterSpacing);

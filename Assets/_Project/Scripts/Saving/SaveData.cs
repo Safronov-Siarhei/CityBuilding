@@ -17,6 +17,8 @@ namespace CityBuilder.Saving
         public int population;
         public int currentDay = 1;
         public int taxRatePercent = 10;
+        /// <summary>The sandbox's soldier cap, % of the people (ArmyManager.CapPct); -1 in an older save.</summary>
+        public int soldierCapPct = -1;
         public List<ResourceEntry> resources = new List<ResourceEntry>();
 
         /// <summary>

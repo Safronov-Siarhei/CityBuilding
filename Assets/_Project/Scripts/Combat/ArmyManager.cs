@@ -243,6 +243,7 @@ namespace CityBuilder.Combat
 
         private void Update()
         {
+            TickPeopleCap();
             _behaviourIn -= Time.deltaTime;
             if (_behaviourIn <= 0f)
             {
@@ -494,6 +495,7 @@ namespace CityBuilder.Combat
 
         private void Awake()
         {
+            CapPct = -1;   // a new game; a save sets its own after this
             if (Instance != null && Instance != this)
             {
                 Destroy(gameObject);
@@ -541,8 +543,13 @@ namespace CityBuilder.Combat
             if (cap > 0 && barracksLevel != int.MaxValue && CountOf(type) >= cap * barracksLevel)
                 return Localization.Format("#army_type_cap", SoldierStats.DisplayName(type), cap * barracksLevel);
 
+            // the sandbox's cap: a share of the people, set in «Жители»; under it a worker may be taken too (the user, 2026-12-13)
+            if (PeopleCapActive && SoldierCount + SoldierStats.ArmySlots(type) > PeopleCap)
+                return Localization.Format("#army_people_cap", EffectiveCapPct, PeopleCap);
+
             var citizens = CitizenManager.Instance;
-            if (citizens == null || citizens.IdlePopulation < SoldierStats.Crew(type)) return Localization.Get("#army_no_citizens");
+            var hands = citizens == null ? 0 : PeopleCapActive ? citizens.TotalPopulation : citizens.IdlePopulation;
+            if (hands < SoldierStats.Crew(type)) return Localization.Get("#army_no_citizens");
 
             var resources = ResourceManager.Instance;
             if (resources != null && !resources.HasEnough(SoldierStats.RecruitCost(type))) return Localization.Get("#army_no_coins");
@@ -551,9 +558,99 @@ namespace CityBuilder.Combat
         }
 
         /// <summary>Recruits one soldier at the given position (the Barracks that ordered it). False if any of the three limits in DescribeRecruitBlocker applies.</summary>
+        // ---- the sandbox's soldier cap (the user, 2026-12-13) ----
+
+        /// <summary>The cap applies: the sandbox only.</summary>
+        public static bool PeopleCapActive => StoreLedger.Sandbox && !Invasion.InvasionMode.IsActive;
+
+        /// <summary>The player's % (set in «Жители»); -1 until set or loaded -- then the sheet's default, raised to fit an army an older save already has.</summary>
+        public static int CapPct = -1;
+
+        /// <summary>The cap in army places: CapPct of everybody, soldiers included.</summary>
+        public int PeopleCap
+        {
+            get
+            {
+                var people = (CitizenManager.Instance != null ? CitizenManager.Instance.TotalPopulation : 0) + SoldierCount;
+                return Mathf.FloorToInt(EffectiveCapPct * people / 100f);
+            }
+        }
+
+        public int EffectiveCapPct => CapPct >= 0 ? CapPct : BalanceConfig.Instance != null ? BalanceConfig.Instance.SoldierCapPctDefault : 20;
+
+        /// <summary>«−/+» in «Жители»: one step of the sheet's step, 0..max.</summary>
+        public void StepCap(int direction)
+        {
+            var b = BalanceConfig.Instance;
+            var step = b != null ? b.SoldierCapPctStep : 5;
+            var max = b != null ? b.SoldierCapPctMax : 50;
+            CapPct = Mathf.Clamp(EffectiveCapPct + direction * step, 0, max);
+            _capCheckIn = 0f;
+        }
+
+        private float _capCheckIn = 5f;
+
+        /// <summary>
+        /// Every 2 s: more soldiers than the cap (the town shrank, or the cap went down) -- the cheapest one goes back
+        /// to work, one at a time (the user: «от слабых солдат к дорогим»). An older save's army is not cut: its % is
+        /// raised to fit it the first time.
+        /// </summary>
+        private void TickPeopleCap()
+        {
+            if (!PeopleCapActive) return;
+            _capCheckIn -= Time.deltaTime;
+            if (_capCheckIn > 0f) return;
+            _capCheckIn = 2f;
+            var soldiers = SoldierCount;
+            if (CapPct < 0)
+            {
+                var b = BalanceConfig.Instance;
+                var step = b != null ? b.SoldierCapPctStep : 5;
+                var people = (CitizenManager.Instance != null ? CitizenManager.Instance.TotalPopulation : 0) + soldiers;
+                var need = people > 0 ? Mathf.CeilToInt(soldiers * 100f / people / step) * step : 0;
+                CapPct = Mathf.Clamp(Mathf.Max(EffectiveCapPct, need), 0, 100);
+                return;
+            }
+            if (soldiers <= PeopleCap) return;
+            SoldierUnit cheapest = null;
+            var cheapestCost = int.MaxValue;
+            foreach (var group in _groups)
+            {
+                if (SoldierStats.IsHero(group.Type) || group.IsSummoned) continue;
+                var members = group.Members;
+                for (var i = 0; i < members.Count; i++)
+                {
+                    var unit = members[i];
+                    if (unit == null) continue;
+                    var cost = 0;
+                    foreach (var part in SoldierStats.RecruitCost(unit.Type)) cost += part.amount;
+                    if (cost < cheapestCost) { cheapestCost = cost; cheapest = unit; }
+                }
+            }
+            if (cheapest != null) Disband(cheapest);
+        }
+
+        /// <summary>The cap on: no idle hands on the hiring island -- a worker leaves the building with the most (it calls a new one later).</summary>
+        private static void FreeWorkersFor(Vector3 position, int crew)
+        {
+            var homes = HousePeople.Instance;
+            var island = HousePeople.IslandOf(position);
+            for (var guard = 0; guard < crew; guard++)
+            {
+                var idle = homes != null ? homes.IdleOn(island) : CitizenManager.Instance != null ? CitizenManager.Instance.IdlePopulation : 0;
+                if (idle >= crew) return;
+                ProductionBuilding most = null;
+                foreach (var building in ProductionBuilding.All)
+                    if (building != null && building.Island == island && building.AssignedWorkers > 0
+                        && (most == null || building.AssignedWorkers > most.AssignedWorkers)) most = building;
+                if (most == null || !most.LayOffWorker()) return;
+            }
+        }
+
         public bool TryRecruit(SoldierType type, Vector3 position, int barracksLevel = int.MaxValue)
         {
             if (DescribeRecruitBlocker(type, barracksLevel) != null) return false;
+            if (PeopleCapActive) FreeWorkersFor(position, SoldierStats.Crew(type));
             // only the residents of the hiring building's island (the user, 2026-11-12)
             var homes = HousePeople.Instance;
             if (homes != null && !homes.CanHire(position, SoldierStats.Crew(type)))

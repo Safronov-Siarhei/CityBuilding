@@ -154,6 +154,12 @@ namespace CityBuilder.UI
 
         private void Fill()
         {
+            if (_capMinus != null) { _capMinus.gameObject.SetActive(false); _capPlus.gameObject.SetActive(false); }
+            for (var i = 0; i < _rows.Count; i++)   // a cap row may have moved its value: back to the usual place
+            {
+                Place(_rows[i].right.rectTransform, Width - 230f, -84f - i * RowHeight, 200f, RowHeight);
+                _rows[i].right.alignment = TextAnchor.MiddleRight;
+            }
             _used = 0;
             _note.text = string.Empty;
             _note.color = UiTheme.Warning;
@@ -244,9 +250,56 @@ namespace CityBuilder.UI
             // happiness is off: the sick and the soldiers instead (the user, 2026-11-22)
             var sick = Infirmary.Active && Infirmary.Instance != null ? Infirmary.Instance.Patients.Count : people.SickPopulation;
             Row(Localization.Get("#resinfo_people_sick"), sick.ToString(), sick > 0 ? UiTheme.Danger : UiTheme.Ink);
-            var soldiers = Combat.ArmyManager.Instance != null ? Combat.ArmyManager.Instance.SoldierCount : 0;
+            var army = Combat.ArmyManager.Instance;
+            var soldiers = army != null ? army.SoldierCount : 0;
             Row(Localization.Get("#resinfo_people_soldiers"), soldiers.ToString(), UiTheme.Ink);
+            // the sandbox's soldier cap, «−/+» (the user, 2026-12-13)
+            var cap = army != null && Combat.ArmyManager.PeopleCapActive;
+            if (cap)
+            {
+                var y = -84f - _used * RowHeight;
+                var row = _used;
+                Row(Localization.Get("#resinfo_soldier_cap"), Localization.Format("#resinfo_soldier_cap_n", army.EffectiveCapPct, army.PeopleCap), UiTheme.Ink);
+                // [−] 20% (5) [+] on the right
+                EnsureCapButtons();
+                Place((RectTransform)_capMinus.transform, Width - 238f, y + 1f, 44f, 44f);
+                Place((RectTransform)_capPlus.transform, Width - 74f, y + 1f, 44f, 44f);
+                var value = _rows[row].right;
+                Place(value.rectTransform, Width - 192f, y, 116f, RowHeight);
+                value.alignment = TextAnchor.MiddleCenter;
+            }
+            if (_capMinus != null)
+            {
+                _capMinus.gameObject.SetActive(cap);
+                _capPlus.gameObject.SetActive(cap);
+            }
             if (free <= 0) _note.text = Localization.Get("#resinfo_people_need_houses");
+        }
+
+        private Button _capMinus, _capPlus;
+
+        private void EnsureCapButtons()
+        {
+            if (_capMinus != null) return;
+            _capMinus = CapButton("−", -1);
+            _capPlus = CapButton("+", 1);
+        }
+
+        private Button CapButton(string glyph, int direction)
+        {
+            var image = NewImage(_panel, "Cap" + direction, Color.white);
+            image.sprite = UnityEngine.Resources.Load<Sprite>($"{HudSkins.ResourcesFolder}/{HudSkins.Current}/round")
+                           ?? UnityEngine.Resources.Load<Sprite>($"{HudSkins.ResourcesFolder}/{HudSkin.Classic}/round");
+            var button = image.gameObject.AddComponent<Button>();
+            button.onClick.AddListener(() =>
+            {
+                Combat.ArmyManager.Instance?.StepCap(direction);
+                Fill();
+            });
+            var label = NewText(image.transform, "Glyph", 34, new Color(1f, 0.95f, 0.85f), TextAnchor.MiddleCenter, UiTheme.Heavy);
+            Stretch(label.rectTransform);
+            label.text = glyph;
+            return button;
         }
 
         private static string PerDay(int value, bool signed)

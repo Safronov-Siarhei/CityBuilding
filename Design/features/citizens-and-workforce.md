@@ -161,3 +161,12 @@ EditMode `CitizenManagerTests`, `SettlementTierManagerTests`, `CitizenNamesTests
   `StandDownForEmptyRadius` sends its people home but KEEPS the wanted count, so they come back once the forest regrows.
   (Was: wanted set to 0, and a sawmill with no trees could still hold 2 workers.)
 - The Laboratory's own panel (ResearchPanelController) keeps the old «+/−» (scientists). Not built yet.
+
+## 2026-12-13: the sandbox's soldier cap (the user's playtest, decided by questions)
+- «Жители» info (ResourceInfoPopup, people) has a row «Предел армии  [−] 20% (5) [+]»: the army may be at most that % of
+  everybody (soldiers included). Step `soldier_cap_pct_step` 5, 0..`soldier_cap_pct_max` 50, new game `soldier_cap_pct_default` 20
+  (tab «Армия и отряды»). Sandbox only (`ArmyManager.PeopleCapActive`). Saved (`soldierCapPct`; an older save: raised to fit its army).
+- Hiring: over the cap -> refused with `#army_people_cap`. Under it, an idle person first, else a worker leaves the building
+  with the most on that island (`ArmyManager.FreeWorkersFor`; its wanted count stays, it calls a new one later).
+- More soldiers than the cap (the town shrank, or the cap went down): every 2 s the CHEAPEST soldier (recruit cost sum) is
+  disbanded and goes back to work (`TickPeopleCap`). Not built yet.
