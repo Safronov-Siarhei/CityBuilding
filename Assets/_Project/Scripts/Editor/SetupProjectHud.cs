@@ -869,10 +869,11 @@ namespace CityBuilder.EditorTools
 
             GameObject RingBehind(Transform button, float diameter)
             {
-                var ring = CreateImage(button, "Selected", UiTheme.Gold);
-                ring.sprite = circle;
+                // a gold rim over the wooden button's edge, the button stays visible (the user, 2026-12-13)
+                var ring = CreateImage(button, "Selected", Color.white);
+                ring.sprite = SkinSprite("select_ring") ?? circle;
                 ring.raycastTarget = false;
-                Anchor(ring.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(diameter + 16f, diameter + 16f));
+                Anchor(ring.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(diameter + 14f, diameter + 14f));
                 ring.transform.SetAsFirstSibling();
                 ring.gameObject.SetActive(false);
                 return ring.gameObject;
