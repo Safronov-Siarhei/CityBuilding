@@ -247,7 +247,7 @@ siege model changes; machines have one model for all levels. A new unit: a row i
 - **Hire cost: coins only for every soldier** (the user, 2026-11-28: «только монеты»; the sheet had already dropped the
   ingots). SoldierTierTests.EverySoldierCostsCoinsOnly guards it (replaced the old «every tier above militia costs metal»).
 
-## Combat feel (decided 2026-12-13, the user's playtest: «солдаты и герои дерутся очень скучно»; NOT BUILT)
+## Combat feel (decided 2026-12-13, the user's playtest: «солдаты и герои дерутся очень скучно»; IN THE CODE, not compiled, not seen)
 The user picked (from a menu): no feeling of a blow + heroes fight like infantry. To add, sandbox first:
 - Hit reaction: the one struck flashes white for a moment and is jolted back a little; sparks off armour, dust otherwise.
 - Damage numbers over the struck (pooled, capped on screen; crits big).
@@ -256,3 +256,17 @@ The user picked (from a menu): no feeling of a blow + heroes fight like infantry
 - Heroes: every 3rd blow of the King / Captain is a wide swing in an arc -- hits 2-3 enemies near, knocks them back,
   a visible blade trail; the Queen's 3rd shot pierces through.
 - NOT chosen: knockback from heavy blows in general, camera shake, slow-motion, line/charge tactics, special orcs.
+- Built 2026-12-13 (sandbox only: `HitFx.On` = playing && StoreLedger.Sandbox, Invasion included):
+  - `Combat/HitFx.cs`: `RollCrit` / `Crit` / `Mark(crit)` (the attacker marks the TakeDamage about to happen this frame),
+    `Struck(unit, amount, playerSide, armoured)` called from OrcUnit/SoldierUnit.TakeDamage: Flinch on the figure
+    animator, white flash + sparks (armoured) or dust, a pooled number (white on enemies, red on ours, gold "N!" on a
+    crit; overlay canvas order -20, at most `combat_numbers_max`), CombatSound.Skill on a crit. `FallDust` from
+    OrcCorpse.Fall. HitFxRunner pools 72 quads on DustPuff's material.
+  - `FigureAnimator` / `OrcBodyAnimator`.Flinch(metres): a 0.16 s jolt back along the root's -Z.
+  - Crits: soldiers' melee and shots (never on a structure), orcs' strikes on soldiers; carried on CombatProjectiles.Shot.Crit.
+  - `Combat/SoldierUnitFeel.cs`: King/Captain every `hero_swing_every`-th melee blow -> HeroSwing (arc, extra targets,
+    OrcUnit.Knock(offset) over 0.18 s, HitFx.Trail); Queen -> HeroPierce (one bolt per enemy on the line).
+  - Numbers on «Армия и отряды»: combat_crit_chance 0,1, combat_crit_multiplier 2, combat_numbers_max 12,
+    hero_swing_every 3, hero_swing_targets 3, hero_swing_arc_degrees 140, hero_swing_knock_cells 0,6, hero_pierce_targets 4.
+  - NOT done: the weapon flying off on death -- the weapon is one mesh with the arm (ArmSword in the .fbx); needs the
+    models split. Told the user.

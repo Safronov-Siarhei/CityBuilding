@@ -172,6 +172,27 @@ namespace CityBuilder.Combat
         /// <summary>A shift of the figure in its root's space on top of the walk's bob: sunk under the water, rising out of the floor (DungeonMonsterPowers). The animator owns the figure's position, so this is the only way to move it.</summary>
         public Vector3 Offset { get; set; }
 
+        // A blow's jolt (HitFx, the user 2026-12-13: «нет ощущения удара»): the figure is knocked back
+        // along the root's -Z, away from whoever it faces in a fight, and springs back.
+        private const float FlinchSeconds = 0.16f;
+        private float _flinch = -1f, _flinchMetres;
+
+        /// <summary>Knocks the figure back by `metres` for a moment (it springs back by itself).</summary>
+        public void Flinch(float metres)
+        {
+            _flinch = 0f;
+            _flinchMetres = metres;
+        }
+
+        private float FlinchNow(float dt)
+        {
+            if (_flinch < 0f) return 0f;
+            _flinch += dt;
+            var t = _flinch / FlinchSeconds;
+            if (t >= 1f) { _flinch = -1f; return 0f; }
+            return _flinchMetres * Mathf.Sin(t * Mathf.PI) * (1f - t * 0.3f);
+        }
+
         /// <summary>A slam is being shown.</summary>
         public bool IsSlamming => _slam >= 0f;
 
@@ -289,7 +310,7 @@ namespace CityBuilder.Combat
                 }
             }
             pitch += Forward * LungePitch * lunge;
-            _figure.localPosition = _figurePos + Vector3.up * (bob / _unitScale) + Vector3.forward * (LungeReach * lunge / _unitScale) + Offset;
+            _figure.localPosition = _figurePos + Vector3.up * (bob / _unitScale) + Vector3.forward * ((LungeReach * lunge - FlinchNow(dt)) / _unitScale) + Offset;
             // about the figure's OWN side axis: the model may stand turned on its root
             _figure.localRotation = _figureRot * Quaternion.AngleAxis(pitch, Vector3.right);
         }

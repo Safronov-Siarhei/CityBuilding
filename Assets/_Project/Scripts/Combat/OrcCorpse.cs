@@ -45,6 +45,7 @@ namespace CityBuilder.Combat
 
         private static void Fall(Transform unit, Transform skip, bool copy)
         {
+            HitFx.FallDust(unit);   // a puff of dust where it drops (the sandbox, the user 2026-12-13)
             OrcCorpse corpse = null;
             for (var i = unit.childCount - 1; i >= 0; i--)
             {

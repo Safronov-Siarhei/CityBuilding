@@ -1450,6 +1450,18 @@ namespace CityBuilder.Core
         public float GarrisonRetreatShare => Mathf.Clamp01(garrisonRetreatShare);
         public float GarrisonBackShare => Mathf.Clamp01(garrisonBackShare);
         public float GarrisonHealSharePerSec => Mathf.Max(0f, garrisonHealSharePerSec);
+
+        // the feel of a blow in the sandbox (HitFx, the user 2026-12-13: «нет ощущения удара»)
+        [SerializeField] private float combatCritChance = 0.1f, combatCritMultiplier = 2f, heroSwingArcDegrees = 140f, heroSwingKnockCells = 0.6f;
+        [SerializeField] private int combatNumbersMax = 12, heroSwingEvery = 3, heroSwingTargets = 3, heroPierceTargets = 4;
+        public float CombatCritChance => Mathf.Clamp01(combatCritChance);
+        public float CombatCritMultiplier => Mathf.Max(1f, combatCritMultiplier);
+        public int CombatNumbersMax => Mathf.Clamp(combatNumbersMax, 0, 40);
+        public int HeroSwingEvery => Mathf.Max(0, heroSwingEvery);
+        public int HeroSwingTargets => Mathf.Max(1, heroSwingTargets);
+        public float HeroSwingArcDegrees => Mathf.Clamp(heroSwingArcDegrees, 10f, 360f);
+        public float HeroSwingKnockCells => Mathf.Max(0f, heroSwingKnockCells);
+        public int HeroPierceTargets => Mathf.Max(1, heroPierceTargets);
         public float SquadFormationSpacing => squadFormationSpacing;
         public float SquadScatterSpacing => squadScatterSpacing;
         public float SquadGuardPatrolCells => squadGuardPatrolCells;
@@ -3052,6 +3064,14 @@ namespace CityBuilder.Core
             garrisonRetreatShare = Read(economy, "garrison_retreat_share", garrisonRetreatShare);
             garrisonBackShare = Read(economy, "garrison_back_share", garrisonBackShare);
             garrisonHealSharePerSec = Read(economy, "garrison_heal_share_per_sec", garrisonHealSharePerSec);
+            combatCritChance = Read(economy, "combat_crit_chance", combatCritChance);
+            combatCritMultiplier = Read(economy, "combat_crit_multiplier", combatCritMultiplier);
+            combatNumbersMax = Mathf.RoundToInt(Read(economy, "combat_numbers_max", combatNumbersMax));
+            heroSwingEvery = Mathf.RoundToInt(Read(economy, "hero_swing_every", heroSwingEvery));
+            heroSwingTargets = Mathf.RoundToInt(Read(economy, "hero_swing_targets", heroSwingTargets));
+            heroSwingArcDegrees = Read(economy, "hero_swing_arc_degrees", heroSwingArcDegrees);
+            heroSwingKnockCells = Read(economy, "hero_swing_knock_cells", heroSwingKnockCells);
+            heroPierceTargets = Mathf.RoundToInt(Read(economy, "hero_pierce_targets", heroPierceTargets));
             squadFormationSpacing = Read(economy, "squad_formation_spacing", squadFormationSpacing);
             squadScatterSpacing = Read(economy, "squad_scatter_spacing", squadScatterSpacing);
             squadGuardPatrolCells = Read(economy, "squad_guard_patrol_cells", squadGuardPatrolCells);

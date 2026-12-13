@@ -123,6 +123,8 @@ namespace CityBuilder.Combat
             public Vector3 AimOffset;
 
             public int Damage;
+            /// <summary>A critical blow (HitFx): the one it lands in shows it.</summary>
+            public bool Crit;
             /// <summary>The archer who loosed it, told to the orc it hits (see OrcUnit.NotifyAttackedBy).</summary>
             public SoldierUnit Attacker;
         }
@@ -137,13 +139,14 @@ namespace CityBuilder.Combat
         // ---------------------------------------------------------------- firing
 
         /// <summary>A shot at an orc, a portal or an orc camp building. The archer, if it is one, is told to the orc it hits.</summary>
-        public static void Fire(ProjectileKind kind, Vector3 from, IDamageTarget target, int damage, SoldierUnit attacker = null, float splash = 0f)
+        public static void Fire(ProjectileKind kind, Vector3 from, IDamageTarget target, int damage, SoldierUnit attacker = null, float splash = 0f, bool crit = false)
         {
             if (target == null || target.Transform == null || !target.IsAlive) return;
             var instance = Instance;
             if (instance == null)
             {
                 Splash(target.Transform.position, splash, damage, target, attacker);
+                HitFx.Mark(crit);
                 if (target is OrcUnit struck) struck.TakeDamage(damage, attacker);
                 else target.TakeDamage(damage);
                 if (attacker != null && target is OrcUnit orc && orc != null && orc.CurrentHealth > 0) orc.NotifyAttackedBy(attacker);
@@ -155,6 +158,7 @@ namespace CityBuilder.Combat
                 TargetTransform = target.Transform,
                 AimOffset = target.IsStructure ? StructureAimOffset(target.Transform, from) : Vector3.up * UnitAimHeight,
                 Damage = damage,
+                Crit = crit,
                 Attacker = attacker,
                 Splash = splash,
             };
@@ -190,7 +194,7 @@ namespace CityBuilder.Combat
         }
 
         /// <summary>A shot at one of the player's soldiers.</summary>
-        public static void Fire(ProjectileKind kind, Vector3 from, SoldierUnit target, int damage)
+        public static void Fire(ProjectileKind kind, Vector3 from, SoldierUnit target, int damage, bool crit = false)
         {
             if (target == null || target.CurrentHealth <= 0) return;
             // a ram under its hides takes a quarter of it, a siege tower half (units `ranged_taken`)
@@ -198,10 +202,11 @@ namespace CityBuilder.Combat
             var instance = Instance;
             if (instance == null)
             {
+                HitFx.Mark(crit);
                 target.TakeDamage(damage);
                 return;
             }
-            var shot = new Shot { Soldier = target, TargetTransform = target.transform, AimOffset = Vector3.up * UnitAimHeight, Damage = damage };
+            var shot = new Shot { Soldier = target, TargetTransform = target.transform, AimOffset = Vector3.up * UnitAimHeight, Damage = damage, Crit = crit };
             instance.Launch(kind, from, ref shot);
         }
 
@@ -416,6 +421,7 @@ namespace CityBuilder.Combat
             {
                 if (shot.Enemy.Transform == null || !shot.Enemy.IsAlive) return;
                 Splash(shot.Enemy.Transform.position, shot.Splash, shot.Damage, shot.Enemy, shot.Attacker);
+                HitFx.Mark(shot.Crit);
                 if (shot.Enemy is OrcUnit struck) struck.TakeDamage(shot.Damage, shot.Attacker);
                 else shot.Enemy.TakeDamage(shot.Damage);
                 // An orc has to be able to come after whoever is shooting it (see SoldierUnit.TickAttack).
@@ -424,6 +430,7 @@ namespace CityBuilder.Combat
             }
             if (shot.Soldier != null)
             {
+                HitFx.Mark(shot.Crit);
                 if (shot.Soldier.CurrentHealth > 0) shot.Soldier.TakeDamage(shot.Damage);
                 return;
             }

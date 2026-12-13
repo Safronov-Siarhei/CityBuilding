@@ -63,6 +63,27 @@ namespace CityBuilder.Combat
 
         private void OnStruck() => _strike = 0f;
 
+        // A blow's jolt (HitFx, the user 2026-12-13: «нет ощущения удара»): the figure is knocked back
+        // along the root's -Z, away from whoever it faces in a fight, and springs back.
+        private const float FlinchSeconds = 0.16f;
+        private float _flinch = -1f, _flinchMetres;
+
+        /// <summary>Knocks the figure back by `metres` for a moment (it springs back by itself).</summary>
+        public void Flinch(float metres)
+        {
+            _flinch = 0f;
+            _flinchMetres = metres;
+        }
+
+        private float FlinchNow(float dt)
+        {
+            if (_flinch < 0f) return 0f;
+            _flinch += dt;
+            var t = _flinch / FlinchSeconds;
+            if (t >= 1f) { _flinch = -1f; return 0f; }
+            return _flinchMetres * Mathf.Sin(t * Mathf.PI) * (1f - t * 0.3f);
+        }
+
         private void LateUpdate()
         {
             if (_figure == null || _figure.parent != transform) return;   // fallen: OrcCorpse has it
@@ -97,7 +118,7 @@ namespace CityBuilder.Combat
 
             // about the root's own axes: +X leans it forward along the root's +Z, where it walks
             _figure.localRotation = Quaternion.Euler(lean, 0f, roll) * _restRotation;
-            _figure.localPosition = _restPosition + new Vector3(0f, bob, reach) / _unitScale;
+            _figure.localPosition = _restPosition + new Vector3(0f, bob, reach - FlinchNow(dt)) / _unitScale;
         }
     }
 }

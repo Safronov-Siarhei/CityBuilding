@@ -687,17 +687,30 @@ namespace CityBuilder.Combat
             {
                 // The arrow carries both the damage and the "who shot me" to the orc it lands in
                 // (see CombatProjectiles), so the orc turns on the archer when it is hit, not when the arrow leaves.
-                CombatProjectiles.Fire(Type == SoldierType.Catapult ? ProjectileKind.Cannonball : ProjectileKind.Arrow, CombatProjectiles.MuzzleOfUnit(transform),
-                    _target, StrikeDamageOn(_target), this, _row != null ? _row.splash : 0f);
+                var kind = Type == SoldierType.Catapult ? ProjectileKind.Cannonball : ProjectileKind.Arrow;
+                var muzzle = CombatProjectiles.MuzzleOfUnit(transform);
+                var shot = StrikeDamageOn(_target);
+                // a share of blows are critical (HitFx, the sandbox); not against a building
+                var critShot = !_target.IsStructure && HitFx.RollCrit();
+                if (critShot) shot = HitFx.Crit(shot);
+                var aimed = _target;
+                CombatProjectiles.Fire(kind, muzzle, aimed, shot, this, _row != null ? _row.splash : 0f, critShot);
+                // the Queen's third bolt goes through a line of them (SoldierUnitFeel)
+                if (Type == SoldierType.Queen && !aimed.IsStructure && HeroThird()) HeroPierce(aimed, shot, kind, muzzle);
                 return;
             }
 
             var struck = _target;
             var blow = StrikeDamageOn(struck);
+            var crit = !struck.IsStructure && HitFx.RollCrit();
+            if (crit) blow = HitFx.Crit(blow);
             // a building of any side sounds by its stuff (the bot's, an orc camp, a portal too), anything else clashes
             if (!CombatSound.StructureHit(struck)) CombatSound.Clash(transform.position);
+            HitFx.Mark(crit);
             if (struck is OrcUnit felled) felled.TakeDamage(blow, this);
             else struck.TakeDamage(blow);
+            // the King's and the Captain's third blow is a swing in an arc (SoldierUnitFeel)
+            if ((Type == SoldierType.King || Type == SoldierType.Captain) && !struck.IsStructure && HeroThird()) HeroSwing(struck, blow);
             if (!struck.IsAlive)
             {
                 _target = null; _retargetTimer = 0f;   // the next one at once
@@ -801,6 +814,7 @@ namespace CityBuilder.Combat
             if (_wardLeft > 0f) amount = Mathf.Max(1, Mathf.RoundToInt(amount * _wardKeep));
 
             CurrentHealth = Mathf.Max(0, CurrentHealth - amount);
+            HitFx.Struck(transform, amount, true, _row != null && _row.armoured);
             // the tutorial's King never dies: low, he heals himself back to full (the user, 2026-11-05)
             if (Type == SoldierType.King && Tutorial.TutorialMode.IsActive && CurrentHealth <= MaxHealth * Tutorial.TutorialRules.KingHealBelow)
                 CurrentHealth = MaxHealth;

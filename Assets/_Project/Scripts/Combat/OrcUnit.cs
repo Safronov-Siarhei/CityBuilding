@@ -584,8 +584,32 @@ namespace CityBuilder.Combat
             BusyFor = Mathf.Max(BusyFor, _knockLeft);
         }
 
+        // a hero's swing throws it back (HitFx / SoldierUnitFeel, the user 2026-12-13)
+        private const float KnockSeconds = 0.18f;
+        private Vector3 _knockVelocity;
+        private float _knockLeft;
+
+        /// <summary>Thrown back by `offset` (flat) over a moment, whatever it is doing.</summary>
+        public void Knock(Vector3 offset)
+        {
+            offset.y = 0f;
+            _knockVelocity = offset / KnockSeconds;
+            _knockLeft = KnockSeconds;
+        }
+
+        private void TickKnock()
+        {
+            if (_knockLeft <= 0f) return;
+            var dt = Mathf.Min(Time.deltaTime, _knockLeft);
+            _knockLeft -= dt;
+            var step = _knockVelocity * dt;
+            if (_controller != null && _controller.enabled) _controller.Move(step);
+            else transform.position += step;
+        }
+
         private void Update()
         {
+            TickKnock();
             using var _pm = PerfMarks.OrcUpdate.Auto();
             if (Steered || Asleep) return;
             if (_knockLeft > 0f)
@@ -712,6 +736,7 @@ namespace CityBuilder.Combat
             // ore armour (the ore golem past half health): a share of every blow turned aside
             if (Armour > 0f) amount = Mathf.Max(1, Mathf.RoundToInt(amount * (1f - Mathf.Clamp01(Armour))));
             CurrentHealth = Mathf.Max(0, CurrentHealth - amount);
+            HitFx.Struck(transform, amount, false, Row != null && Row.armoured);
             if (by != null) Wounded?.Invoke(this, by);
             if (CurrentHealth > 0)
             {
@@ -1326,11 +1351,16 @@ namespace CityBuilder.Combat
         private void Strike(SoldierUnit soldier)
         {
             StrikeAt(soldier.transform.position);
-            if (IsRanged) CombatProjectiles.Fire(Shot, CombatProjectiles.MuzzleOfUnit(transform), soldier, _attackDamage);
+            // a share of blows are critical (HitFx, the sandbox)
+            var blow = _attackDamage;
+            var crit = HitFx.RollCrit();
+            if (crit) blow = HitFx.Crit(blow);
+            if (IsRanged) CombatProjectiles.Fire(Shot, CombatProjectiles.MuzzleOfUnit(transform), soldier, blow, crit);
             else
             {
                 CombatSound.Clash(transform.position);
-                soldier.TakeDamage(_attackDamage);
+                HitFx.Mark(crit);
+                soldier.TakeDamage(blow);
             }
             HitSoldier?.Invoke(soldier);
         }
