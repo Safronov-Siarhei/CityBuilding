@@ -358,6 +358,15 @@ namespace CityBuilder.EditorTools
             var toast = ShopText(window, "Toast", null, 40, UiTheme.Heavy, OfferShopWindow.WarnColor, TextAnchor.MiddleRight);
             PlaceIn(toast.rectTransform, screenRect, layout.toast);
             Rim(toast, new Color(0.25f, 0.04f, 0.03f), 3f);
+            // «Новые бустеры через 9:59», left of the title on the toast's row (boosters tab only)
+            Text reroll = null;
+            if (!shortage)
+            {
+                reroll = ShopText(window, "Reroll", null, 32, UiTheme.Heavy, new Color(1f, 240 / 255f, 210 / 255f), TextAnchor.MiddleLeft);
+                PlaceIn(reroll.rectTransform, screenRect, new[] { 174f, 256f, 630f, 316f });
+                Rim(reroll, new Color(0.24f, 0.14f, 0.06f), 3f);
+                reroll.gameObject.SetActive(false);
+            }
             Rim(counterText, new Color(0.24f, 0.14f, 0.06f), 3f);
             // the close seal (the user, 2026-11-11: a tap outside closes too, the seal shows how)
             var close = ShopButton(window, "Close", "Close", screenRect, layout.close);
@@ -368,6 +377,7 @@ namespace CityBuilder.EditorTools
             so.FindProperty("counter").objectReferenceValue = counter;
             so.FindProperty("counterText").objectReferenceValue = counterText;
             so.FindProperty("toast").objectReferenceValue = toast;
+            so.FindProperty("rerollText").objectReferenceValue = reroll;
             so.FindProperty("group").objectReferenceValue = root.GetComponent<CanvasGroup>();
             so.FindProperty("window").objectReferenceValue = window;
             so.FindProperty("shade").objectReferenceValue = shadeButton;

@@ -187,7 +187,7 @@ Mockups for approval: `Design/store/ExitOffer_Pack1-3.png`, `ExitOffer_Packs_She
 - **Sheet:** «Песочница (Лавка): Бустеры» (gid 2000065) -> `Balance/boosters.csv`: a `booster` table
   (name_ru/en, desc_ru/en with `{0}`, effect, duration_sec, price_crystals, ad) and a `key` table
   (booster_slots, booster_slot_recharge_sec, every hint_* number, hint_raid_near_cells 30). The importer
-- 2026-12-13 (the user's playtest): every `booster_slot_reroll_sec` (600 = 10 min, real time, sheet «Песочница (Лавка): Бустеры») all UNTAKEN places get new boosters (`BoosterShop.NextRerollAt`, skipped while an ad plays), so no useless booster hangs there. Taken places keep their own 15-min recharge. No on-screen countdown for it. Not built yet.
+- 2026-12-13 (the user's playtest): every `booster_slot_reroll_sec` (600 = 10 min, real time, sheet «Песочница (Лавка): Бустеры») all UNTAKEN places get new boosters (`BoosterShop.NextRerollAt`, skipped while an ad plays), so no useless booster hangs there. Taken places keep their own 15-min recharge. The boosters tab shows «Новые бустеры через 9:59» left of the title (`OfferShopWindow.rerollText`, built in SetupProjectOfferShop at [174,256,630,316] of layout.json; `#shop_boosters_new_in`, 9 languages). Not built yet (Editor code: setup twice).
   (`ReadBoosters`) writes `BalanceConfig.Boosters` + merges the keys into the sandbox economy; names are
   `#booster_<id>` / `#booster_desc_<id>`. Window words in «Тексты: лавка» (#booster_*, #shop_tab_*, #inventory_*).
 - **Code** (`Scripts/Shop/`): `Boosters` (static: stock `booster.stock.<id>` + time left `booster.left.<id>`

@@ -95,6 +95,9 @@ namespace CityBuilder.Shop
         [SerializeField] private RectTransform counter;
         [SerializeField] private Text counterText;
         [SerializeField] private Text toast;
+        /// <summary>«Новые бустеры через 9:59» on the boosters tab (the user, 2026-12-13).</summary>
+        [SerializeField] private Text rerollText;
+        private int _rerollShown = -1;
         /// <summary>The «Не хватает ресурсов» window (the user, 2026-11-11): the shop's look, one strip -- exactly what a building lacks.</summary>
         [SerializeField] private bool shortage;
         [SerializeField] private string pictureName = "Shop/Window_";
@@ -231,6 +234,8 @@ namespace CityBuilder.Shop
             _boosters = boosters && BoosterShop.Instance != null;
             if (tabOffersLit != null) tabOffersLit.SetActive(!_boosters);
             if (tabBoostersLit != null) tabBoostersLit.SetActive(_boosters);
+            if (rerollText != null) rerollText.gameObject.SetActive(_boosters && BalanceConfig.Sandbox.BoosterSlotRerollSeconds > 0f);
+            _rerollShown = -1;
             foreach (var view in slots) view.lastId = null;
             Redraw();
         }
@@ -389,6 +394,15 @@ namespace CityBuilder.Shop
             if (_boosters && BoosterShop.Instance != null)
             {
                 var boosters = BoosterShop.Instance;
+                if (rerollText != null && rerollText.gameObject.activeSelf)
+                {
+                    var left = Mathf.Max(0, Mathf.CeilToInt((float)(boosters.NextRerollAt - boosters.Now)));
+                    if (left != _rerollShown)
+                    {
+                        _rerollShown = left;
+                        rerollText.text = Localization.Format("#shop_boosters_new_in", Clock(left));
+                    }
+                }
                 for (var i = 0; i < slots.Length; i++)
                 {
                     if (i >= boosters.Slots.Count) slots[i].root.SetActive(false);
