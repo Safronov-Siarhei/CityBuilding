@@ -88,6 +88,15 @@ or a squad off the main island (`MeshMapApplier.SameIsland` with the hall). Save
 Pencil/bin are text «Aa»/«X» (no glyphs drawn for them). Behaviour/formation buttons: stage 3.
 Texts: `#squads_*` (13 keys), `#army_move_aboard`, `#army_move_not_home`.
 
+**2026-12-13 rework of the «Создание отрядов» tab (the user's playtest, concept Design/concepts/squad-window/Squads_A.png, approved):**
+the two drop-down columns are gone. The tab is a horizontal strip of columns (`SquadWindow.RefreshCreate`, rebuilt on every change):
+Garrison (home icon), every squad (its crest, name, «Бойцов: N», pencil/bin), and «＋ Новый отряд» (until `MaxSquads`).
+Tap a soldier = select (gold card); the other columns turn gold with «Нажмите — перевести сюда»; tap a column or a soldier in it =
+`ArmyManager.PlayerMove`. Tap «＋» with a soldier selected = new squad and he moves into it. «Закрыть» is an underlined word.
+Texts `#squads_count`, `#squads_move_here`, `#squads_limit` (9 languages); `#squads_hint_tap` reworded. Manage tab unchanged.
+Known gap: a drag that starts on a column's soldier list scrolls the list, not the strip (drag the header to scroll sideways).
+Setup green, user not seen.
+
 ## Code (stage 3, behaviours and formations)
 `ArmyGroup`: `SquadBehaviour` Hold/Guard/Advance/FollowHero, `SquadFormation` Square/Triangle/Scatter (pinned ints,
 saved), `Facing` (set by orders: the front rank stands on the side it was sent), `FormationOffset(formation, i, n)`

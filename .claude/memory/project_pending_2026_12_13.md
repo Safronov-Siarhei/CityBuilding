@@ -16,4 +16,4 @@ Windows playtest 2026-12-13 (build with cheats, D:\Builds CB).
 
 More items from this playtest will follow in the same discussion -- append them here.
 
-2. Squad window: the 2026-11-10 «rework, discuss first» was never discussed (missed). Concept A (columns: Garrison + squads side by side, tap soldier then squad, «+ Новый отряд» column, clear tabs, underlined «Закрыть») = Design/concepts/squad-window/Squads_A.png, sent 2026-12-13, waiting for the user.
+2. Squad window: concept A approved and BUILT 2026-12-13 (columns strip in SquadWindow.cs, 3 new texts), setup green, user not seen.

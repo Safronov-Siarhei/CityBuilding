@@ -52,16 +52,9 @@ namespace CityBuilder.UI
         private InputField _rename;
         private float _timeScaleBefore = 1f;
 
-        private class Column
-        {
-            public ArmyGroup Group;
-            public Text Name;
-            public GameObject Pencil, Bin;
-            public RectTransform List;
-            public Text Empty;
-        }
-
-        private readonly Column[] _columns = { new Column(), new Column() };
+        // the create tab: one column per group (Garrison, squads, «＋ Новый отряд»), side by side
+        private RectTransform _strip;
+        private SoldierUnit _selected;
 
         // the manage tab
         private ArmyGroup _managed;
@@ -111,8 +104,7 @@ namespace CityBuilder.UI
             }
             else
             {
-                _columns[0].Group = army.Garrison;
-                _columns[1].Group = army.Squads.Count > 0 ? army.Squads[0] : null;
+                _selected = null;
                 ShowCreate();
             }
         }
@@ -162,19 +154,107 @@ namespace CityBuilder.UI
 
         // ---- the create tab ----
 
+        private const float ColumnW = 360f, ColumnH = 560f, ColumnGap = 22f;
+
         private void RefreshCreate()
         {
             var army = ArmyManager.Instance;
-            for (var c = 0; c < 2; c++)
+            if (_selected != null && GroupOf(_selected) == null) _selected = null;
+            var from = _selected != null ? GroupOf(_selected) : null;
+            var keepX = _strip.anchoredPosition.x;
+            for (var i = _strip.childCount - 1; i >= 0; i--) Destroy(_strip.GetChild(i).gameObject);
+            var n = 0;
+            BuildColumn(army.Garrison, n++, from);
+            foreach (var squad in army.Squads) BuildColumn(squad, n++, from);
+            if (army.Squads.Count < ArmyManager.MaxSquads) BuildNewColumn(n++, from != null);
+            _strip.sizeDelta = new Vector2(n * (ColumnW + ColumnGap) + ColumnGap, ColumnH);
+            _strip.anchoredPosition = new Vector2(keepX, 0f);
+        }
+
+        private void BuildColumn(ArmyGroup group, int index, ArmyGroup from)
+        {
+            var army = ArmyManager.Instance;
+            var target = from != null && from != group;
+            var col = Panel(_strip, "Group", cardSprite, target ? new Color(1f, 0.82f, 0.42f, 1f) : new Color(0.97f, 0.62f, 0.3f, 1f));
+            var rect = (RectTransform)col.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
+            rect.anchoredPosition = new Vector2(ColumnGap + index * (ColumnW + ColumnGap), 0f);
+            rect.sizeDelta = new Vector2(ColumnW, ColumnH);
+            col.AddComponent<Button>().onClick.AddListener(() => TapGroup(group));
+            var crest = Img(col.transform, "Crest", Color.white, group.IsSquad ? ArmyBar.CrestSprite(group.Crest) ?? shieldSprite : homeSprite,
+                new Vector2(-126f, 226f), new Vector2(78f, 78f));
+            crest.preserveAspect = true;
+            crest.raycastTarget = false;
+            Label(col.transform, army.SquadName(group), 26, TextAnchor.MiddleLeft, new Vector2(40f, 242f), new Vector2(220f, 36f), UiTheme.Ink, UiTheme.Heavy)
+                .resizeTextForBestFit = true;
+            Label(col.transform, Localization.Format("#squads_count", group.Count), 21, TextAnchor.MiddleLeft, new Vector2(40f, 210f), new Vector2(220f, 28f), UiTheme.InkSoft, UiTheme.Bold);
+            if (group.IsSquad)
             {
-                var column = _columns[c];
-                if (column.Group != null && !column.Group.IsGarrison && !Contains(army.Squads, column.Group)) column.Group = null;
-                var group = column.Group;
-                column.Name.text = group != null ? army.SquadName(group) : Localization.Get("#squads_pick");
-                column.Pencil.SetActive(group != null && group.IsSquad);
-                column.Bin.SetActive(group != null && group.IsSquad);
-                FillCards(column.List, column.Empty, group, c);
+                var pencil = IconButton(col.transform, pencilSprite, "Aa", new Vector2(70f, 210f), () => RenameGroup(group));
+                ((RectTransform)pencil.transform).sizeDelta = new Vector2(48f, 48f);
+                var bin = IconButton(col.transform, binSprite, "X", new Vector2(130f, 210f), () => DeleteGroup(group));
+                ((RectTransform)bin.transform).sizeDelta = new Vector2(48f, 48f);
             }
+            var list = ScrollGrid(col.transform, new Vector2(0f, -20f), new Vector2(ColumnW - 20f, 400f), 1, out var empty);
+            list.parent.parent.gameObject.AddComponent<Button>().onClick.AddListener(() => TapGroup(group));
+            FillCards(list, empty, group, 0);
+            if (target)
+                Label(col.transform, Localization.Get("#squads_move_here"), 21, TextAnchor.MiddleCenter, new Vector2(0f, -248f), new Vector2(ColumnW - 30f, 40f), UiTheme.Ink, UiTheme.Bold);
+        }
+
+        private void BuildNewColumn(int index, bool target)
+        {
+            var col = Panel(_strip, "NewSquad", cardSprite, target ? new Color(1f, 0.9f, 0.6f, 1f) : new Color(1f, 0.95f, 0.82f, 1f));
+            var rect = (RectTransform)col.transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 0.5f);
+            rect.anchoredPosition = new Vector2(ColumnGap + index * (ColumnW + ColumnGap), 0f);
+            rect.sizeDelta = new Vector2(ColumnW, ColumnH);
+            col.AddComponent<Button>().onClick.AddListener(TapNewSquad);
+            var plus = Img(col.transform, "Plus", UiTheme.Gold, circleSprite, new Vector2(0f, 50f), new Vector2(120f, 120f));
+            plus.raycastTarget = false;
+            Label(plus.transform, "+", 80, TextAnchor.MiddleCenter, new Vector2(0f, 4f), new Vector2(120f, 120f), Color.white, UiTheme.Heavy);
+            Label(col.transform, Localization.Get("#squads_new"), 30, TextAnchor.MiddleCenter, new Vector2(0f, -50f), new Vector2(ColumnW - 30f, 40f), UiTheme.Ink, UiTheme.Heavy);
+            Label(col.transform, Localization.Format("#squads_limit", ArmyManager.MaxSquads), 21, TextAnchor.MiddleCenter, new Vector2(0f, -90f), new Vector2(ColumnW - 30f, 30f), UiTheme.InkSoft, UiTheme.Bold);
+        }
+
+        private ArmyGroup GroupOf(SoldierUnit unit)
+        {
+            if (unit == null) return null;
+            var army = ArmyManager.Instance;
+            if (Has(army.Garrison, unit)) return army.Garrison;
+            foreach (var squad in army.Squads)
+                if (Has(squad, unit)) return squad;
+            return null;
+        }
+
+        private static bool Has(ArmyGroup group, SoldierUnit unit)
+        {
+            for (var i = 0; i < group.Count; i++)
+                if (group.Members[i] == unit) return true;
+            return false;
+        }
+
+        private void TapGroup(ArmyGroup group)
+        {
+            ClosePopups();
+            if (_selected == null || GroupOf(_selected) == group) return;
+            MoveSelected(group);
+        }
+
+        private void TapNewSquad()
+        {
+            ClosePopups();
+            var squad = ArmyManager.Instance.CreateSquad();
+            if (squad != null && _selected != null) MoveSelected(squad);
+            else RefreshCreate();
+        }
+
+        private void MoveSelected(ArmyGroup to)
+        {
+            var blocker = ArmyManager.Instance.PlayerMove(_selected, to);
+            if (blocker != null) ShowHint(blocker);
+            _selected = null;
+            RefreshCreate();
         }
 
         private void FillCards(RectTransform list, Text empty, ArmyGroup group, int column)
@@ -190,51 +270,26 @@ namespace CityBuilder.UI
                 var card = SoldierCard(list, unit);
                 if (column < 0) continue;
                 var button = card.AddComponent<Button>();
-                var from = column;
-                button.onClick.AddListener(() => TapSoldier(unit, from));
+                button.onClick.AddListener(() => TapSoldier(unit));
+                if (unit == _selected) card.GetComponent<Image>().color = new Color(1f, 0.9f, 0.45f, 1f);
             }
         }
 
-        private void TapSoldier(SoldierUnit unit, int column)
+        private void TapSoldier(SoldierUnit unit)
         {
-            var army = ArmyManager.Instance;
-            var to = _columns[1 - column].Group;
-            if (to == null)
+            ClosePopups();
+            if (_selected == unit) _selected = null;
+            else if (_selected != null && GroupOf(_selected) != GroupOf(unit))
             {
-                ShowHint(Localization.Get("#squads_pick_hint"));
+                MoveSelected(GroupOf(unit));
                 return;
             }
-            var blocker = army.PlayerMove(unit, to);
-            if (blocker != null) ShowHint(blocker);
+            else _selected = unit;
             RefreshCreate();
         }
 
-        private void PickFor(int column)
+        private void RenameGroup(ArmyGroup group)
         {
-            var army = ArmyManager.Instance;
-            var options = new List<(string, Action)>();
-            options.Add((Localization.Get("#army_garrison"), () => SetColumn(column, army.Garrison)));
-            foreach (var squad in army.Squads)
-            {
-                var s = squad;
-                options.Add((army.SquadName(s), () => SetColumn(column, s)));
-            }
-            if (army.Squads.Count < ArmyManager.MaxSquads)
-                options.Add((Localization.Get("#squads_new"), () => SetColumn(column, army.CreateSquad())));
-            OpenPopup(_columns[column].Name.transform.parent as RectTransform, options);
-        }
-
-        private void SetColumn(int column, ArmyGroup group)
-        {
-            // the same group on both sides: they swap
-            if (group != null && _columns[1 - column].Group == group) _columns[1 - column].Group = _columns[column].Group;
-            _columns[column].Group = group;
-            RefreshCreate();
-        }
-
-        private void RenameColumn(int column)
-        {
-            var group = column >= 0 ? _columns[column].Group : _managed;
             if (group == null || !group.IsSquad) return;
             ClosePopups();
             _rename.gameObject.SetActive(true);
@@ -250,10 +305,9 @@ namespace CityBuilder.UI
             _rename.ActivateInputField();
         }
 
-        private void DeleteColumn(int column)
+        private void DeleteGroup(ArmyGroup group)
         {
             var army = ArmyManager.Instance;
-            var group = _columns[column].Group;
             if (group == null || !group.IsSquad) return;
             var blocker = army.TransferBlocker(group, army.Garrison);
             if (blocker != null)
@@ -262,7 +316,7 @@ namespace CityBuilder.UI
                 return;
             }
             army.DeleteSquad(group);
-            _columns[column].Group = column == 0 ? army.Garrison : null;
+            _selected = null;
             RefreshCreate();
         }
 
@@ -479,29 +533,35 @@ namespace CityBuilder.UI
             info.GetComponent<Image>().color = UiTheme.Gold;
 
             _hint = Label(card.transform, string.Empty, 24, TextAnchor.MiddleCenter, new Vector2(0f, -330f), new Vector2(1300f, 40f), UiTheme.Ink, UiTheme.Regular);
-            TextButton(card.transform, Localization.Get("#ui_close"), new Vector2(0f, -392f), new Vector2(300f, 66f), 28, Close);
+            // «Закрыть» as an underlined word, like the newer windows
+            var close = Label(card.transform, Localization.Get("#ui_close"), 32, TextAnchor.MiddleCenter, new Vector2(0f, -395f), new Vector2(300f, 56f), UiTheme.Ink, UiTheme.Heavy);
+            close.raycastTarget = true;
+            close.gameObject.AddComponent<Button>().onClick.AddListener(Close);
+            var under = Img(close.transform, "Underline", UiTheme.Ink, null, new Vector2(0f, -20f), new Vector2(Mathf.Min(260f, close.preferredWidth + 8f), 3f));
+            under.raycastTarget = false;
 
             // «Создание отрядов»
             _createView = Group(card.transform, "CreateView");
-            for (var c = 0; c < 2; c++)
-            {
-                var x = c == 0 ? -360f : 360f;
-                var column = _columns[c];
-                var index = c;
-                var pick = TextButton(_createView.transform, string.Empty, new Vector2(x - 40f, 270f), new Vector2(330f, 66f), 26, () => PickFor(index));
-                column.Name = pick.GetComponentInChildren<Text>();
-                Label(pick.transform, "v", 22, TextAnchor.MiddleRight, new Vector2(-14f, 0f), new Vector2(300f, 60f), UiTheme.Ink, UiTheme.Heavy);
-                column.Pencil = IconButton(_createView.transform, pencilSprite, "Aa", new Vector2(x + 172f, 270f), () => RenameColumn(index));
-                column.Bin = IconButton(_createView.transform, binSprite, "X", new Vector2(x + 250f, 270f), () => DeleteColumn(index));
-                column.List = ScrollGrid(_createView.transform, new Vector2(x, -20f), new Vector2(640f, 500f), 2, out column.Empty);
-            }
+            var stripFrame = Img(_createView.transform, "Strip", new Color(1f, 1f, 1f, 0.01f), null, new Vector2(0f, -15f), new Vector2(1440f, ColumnH + 20f));
+            stripFrame.gameObject.AddComponent<RectMask2D>();
+            var stripScroll = stripFrame.gameObject.AddComponent<ScrollRect>();
+            var strip = new GameObject("Columns", typeof(RectTransform));
+            strip.transform.SetParent(stripFrame.transform, false);
+            _strip = (RectTransform)strip.transform;
+            _strip.anchorMin = _strip.anchorMax = _strip.pivot = new Vector2(0f, 0.5f);
+            stripScroll.content = _strip;
+            stripScroll.viewport = stripFrame.rectTransform;
+            stripScroll.horizontal = true;
+            stripScroll.vertical = false;
+            stripScroll.movementType = ScrollRect.MovementType.Clamped;
+            stripScroll.scrollSensitivity = 30f;
 
             // «Управление отрядами»
             _manageView = Group(card.transform, "ManageView");
             var manPick = TextButton(_manageView.transform, string.Empty, new Vector2(-120f, 270f), new Vector2(380f, 66f), 26, PickManaged);
             _manageName = manPick.GetComponentInChildren<Text>();
             Label(manPick.transform, "v", 22, TextAnchor.MiddleRight, new Vector2(-14f, 0f), new Vector2(350f, 60f), UiTheme.Ink, UiTheme.Heavy);
-            IconButton(_manageView.transform, pencilSprite, "Aa", new Vector2(120f, 270f), () => RenameColumn(-1));
+            IconButton(_manageView.transform, pencilSprite, "Aa", new Vector2(120f, 270f), () => RenameGroup(_managed));
             var crestButton = Img(_manageView.transform, "Crest", Color.white, shieldSprite, new Vector2(-600f, 270f), new Vector2(96f, 96f));
             crestButton.preserveAspect = true;
             crestButton.gameObject.AddComponent<Button>().onClick.AddListener(TapCrest);
