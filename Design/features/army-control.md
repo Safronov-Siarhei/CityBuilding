@@ -134,3 +134,16 @@ checks the mode in Start, not Awake (MeshMapApplier decides it in its Awake; the
 changed the Awake order and turned the tutorial off).
 
 - 2026-11-17: a PLAYER's move order (ArmyOrderInput) breaks off any fight: each member `Disengage`s (Retreat to the spot, striking nobody till there). Bots, campaign and heroes' own moves use the old `OrderMoveTo(dest)` and keep fighting.
+
+## Garrison v2 (decided 2026-12-13, the user's playtest: «гарнизон умирает втупую»; NOT BUILT)
+- Zone: the WHOLE town -- any player building on the main island plus a few cells round it (grows with the town),
+  instead of `garrison_defend_cells` 30 from the hall. No chasing outside it.
+- Peace: all stand on the ring round the Town Hall (posts at the hall, not at the barracks).
+- An attack: the Garrison GATHERS at a point between the enemy and the town, then strikes together -- melee in front,
+  shooters behind. It waits for 3/4 of the men or 6 s at most; an enemy that runs into the gathering point is fought at once.
+- Walls and towers: shooters go up the walls (lvl3+, walkable walls), melee hold the gates and gaps; they do not
+  run out past the walls.
+- The wounded: below 30% health a soldier leaves the fight for the Town Hall, heals there by himself (~2%/s, sheet),
+  and goes back in at 80%; monks nearby heal faster.
+- Numbers to the sheet («Армия и отряды»): zone margin cells, gather wait 6 s, gather share 0,75, retreat 0,3,
+  back 0,8, heal %/s.
