@@ -703,6 +703,7 @@ namespace CityBuilder.Core
         // the boosters tab's keys («Песочница (Лавка): Бустеры», the user 2026-11-12)
         [SerializeField] private int boosterSlots = 4;
         [SerializeField] private float boosterSlotRechargeSeconds = 900f;
+        [SerializeField] private float boosterSlotRerollSeconds = 600f;
         [SerializeField] private float hintFadeSeconds = 8f;
         [SerializeField] private float hintRepeatSeconds = 600f;
         [SerializeField] private float hintGraceSeconds = 420f;
@@ -1711,6 +1712,8 @@ namespace CityBuilder.Core
         public float ShopAdStubSeconds => shopAdStubSeconds;
         public int BoosterSlots => Mathf.Max(1, boosterSlots);
         public float BoosterSlotRechargeSeconds => Mathf.Max(1f, boosterSlotRechargeSeconds);
+        /// <summary>Every this many real seconds the shop's untaken places get new boosters; 0 = never.</summary>
+        public float BoosterSlotRerollSeconds => Mathf.Max(0f, boosterSlotRerollSeconds);
         public float HintFadeSeconds => Mathf.Max(1f, hintFadeSeconds);
         public float HintRepeatSeconds => hintRepeatSeconds;
         public float HintGraceSeconds => hintGraceSeconds;
@@ -3243,6 +3246,7 @@ namespace CityBuilder.Core
             shopAdStubSeconds = Read(economy, "shop_ad_stub_seconds", shopAdStubSeconds);
             boosterSlots = Mathf.RoundToInt(Read(economy, "booster_slots", boosterSlots));
             boosterSlotRechargeSeconds = Read(economy, "booster_slot_recharge_sec", boosterSlotRechargeSeconds);
+            boosterSlotRerollSeconds = Read(economy, "booster_slot_reroll_sec", boosterSlotRerollSeconds);
             hintFadeSeconds = Read(economy, "hint_fade_sec", hintFadeSeconds);
             hintRepeatSeconds = Read(economy, "hint_repeat_sec", hintRepeatSeconds);
             hintGraceSeconds = Read(economy, "hint_grace_sec", hintGraceSeconds);

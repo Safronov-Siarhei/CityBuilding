@@ -18,3 +18,4 @@ More items from this playtest will follow in the same discussion -- append them 
 
 2. Squad window: concept A BUILT (columns strip); then squads limited to 3 (+ Garrison = 4 columns, all fit). Not built after the limit change -- the user wants one general build after more fixes.
 3. Chosen squad button looked off-style (flat yellow disc covering the wooden button): now a gold rim (select_ring.png) in SetupProjectHud.RingBehind. Not built (general build later; Editor code -> setup twice).
+4. Booster shop: untaken places auto-reroll every 10 min (booster_slot_reroll_sec 600, BoosterShop.Update). No countdown shown. Not built.

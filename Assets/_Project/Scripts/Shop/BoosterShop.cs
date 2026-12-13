@@ -33,6 +33,8 @@ namespace CityBuilder.Shop
         /// <summary>The place whose ad is playing, or -1.</summary>
         public int AdPlayingSlot { get; private set; } = -1;
         public double Now => Time.realtimeSinceStartupAsDouble;
+        /// <summary>Real time (Now) the untaken places get new boosters (the user, 2026-12-13: no useless boosters hanging).</summary>
+        public double NextRerollAt { get; private set; }
 
         private System.Random _random;
 
@@ -54,6 +56,7 @@ namespace CityBuilder.Shop
             _random = new System.Random(Environment.TickCount);
             var count = Mathf.Min(BalanceConfig.Sandbox.BoosterSlots, Boosters.All.Count);
             for (var i = 0; i < count; i++) Slots.Add(new Slot { Id = Pick(null) });
+            NextRerollAt = Now + BalanceConfig.Sandbox.BoosterSlotRerollSeconds;
             Changed?.Invoke();
         }
 
@@ -70,6 +73,17 @@ namespace CityBuilder.Shop
                 slot.Id = Pick(slot.Id);
                 slot.Taken = false;
                 changed = true;
+            }
+            var reroll = BalanceConfig.Sandbox.BoosterSlotRerollSeconds;
+            if (reroll > 0f && now >= NextRerollAt && AdPlayingSlot < 0)
+            {
+                NextRerollAt = now + reroll;
+                foreach (var slot in Slots)
+                {
+                    if (slot.Taken) continue;
+                    slot.Id = Pick(slot.Id);
+                    changed = true;
+                }
             }
             if (changed) Changed?.Invoke();
         }
