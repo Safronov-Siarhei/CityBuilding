@@ -119,6 +119,14 @@ foreach ($step in $Steps) {
             Write-Output "=== campaign$i exit $code ($([int]((Get-Date) - $started).TotalSeconds) s)"
             Write-LogProblems $log
         }
+        'locfit' {
+            # does every language's text fit its box? (Editor/LocalizationFitCheck) -> RunLogs/locfit.tsv
+            $log = "$logs/locfit_run.log"
+            $code = Invoke-Unity "locfit$i" @('-batchmode', '-quit', '-projectPath', $project,
+                '-executeMethod', 'CityBuilder.EditorTools.LocalizationFitCheck.Run', '-logFile', $log)
+            Write-Output "=== locfit$i exit $code ($([int]((Get-Date) - $started).TotalSeconds) s)"
+            Write-LogProblems $log
+        }
         'uishot' {
             # a game window rendered for the user (Editor/UiPhotos) into RunLogs/ui/ -- needs graphics
             $log = "$logs/uishot_run.log"

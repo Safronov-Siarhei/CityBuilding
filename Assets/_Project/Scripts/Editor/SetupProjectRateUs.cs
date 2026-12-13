@@ -149,6 +149,10 @@ namespace CityBuilder.EditorTools
             text.raycastTarget = false;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
+            // a longer language shrinks instead of being cut off (fit check 2026-12-13)
+            text.resizeTextForBestFit = true;
+            text.resizeTextMaxSize = size;
+            text.resizeTextMinSize = Mathf.Max(10, Mathf.RoundToInt(size * 0.7f));
             return text;
         }
 

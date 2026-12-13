@@ -190,7 +190,7 @@ namespace CityBuilder.EditorTools
             name.font = UiTheme.Bold;
             SkinInk(name, HudInk.OnCard);
             name.resizeTextForBestFit = true;
-            name.resizeTextMinSize = 13;
+            name.resizeTextMinSize = 9;   // German/French names are long: shrink rather than cut (fit check 2026-12-13)
             name.resizeTextMaxSize = 18;
 
             // The price under the name: two per row, a third on a second row (the user, 2026-10-24);

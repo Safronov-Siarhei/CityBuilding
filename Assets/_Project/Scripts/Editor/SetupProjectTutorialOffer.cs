@@ -188,7 +188,6 @@ namespace CityBuilder.EditorTools
             Place(plaque.rectTransform, TextRect("Plaque"));
             var label = Words(plaque.transform, "Label", "#devgift_label", 28, UiTheme.Bold, new Color(0.24f, 0.43f, 0.1f));
             label.alignment = TextAnchor.MiddleCenter;
-            label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.rectTransform.anchorMin = label.rectTransform.anchorMax = label.rectTransform.pivot = new Vector2(0.5f, 0.5f);
             label.rectTransform.sizeDelta = new Vector2(440f, 44f);
 

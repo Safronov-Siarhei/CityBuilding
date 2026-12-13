@@ -343,6 +343,11 @@ namespace CityBuilder.EditorTools
             startPiece.raycastTarget = true;
             var start = startPiece.gameObject.AddComponent<Button>();
             var startText = HallText(startPiece.transform, layout, "StartText", "#sandbox_start", 46, HubCream, new Color(0.4f, 0.22f, 0.02f));
+            // «Commencer» is wider than the plaque at 46: shrink instead of breaking the word (fit check 2026-12-13)
+            startText.verticalOverflow = VerticalWrapMode.Truncate;
+            startText.resizeTextForBestFit = true;
+            startText.resizeTextMaxSize = 46;
+            startText.resizeTextMinSize = 28;
             var startBox = HallFind(layout.pieces, "Start");
             var textBox = HallFind(layout.texts, "StartText");
             if (startBox != null && textBox != null)

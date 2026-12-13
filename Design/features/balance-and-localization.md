@@ -1,5 +1,20 @@
 # Balance and localization pipeline
 
+> **2026-12-13 -- ALL TEXTS IN 9 LANGUAGES** (ru en + de fr es pt it pl tr, the user: «делай переводы и проверку
+> попадания в блоки»). localization.csv header `key,ru,en,comment,de,fr,es,pt,it,pl,tr`; on the 10 «Тексты: …» tabs
+> the new columns are E..K (header notes say the language). Per-row text tables carry `<prefix><lang>` columns read
+> by `BalanceImporter.LangCells`: boosters name_/desc_, bundles name_, diplomacy text_, piggytasks name_, news
+> title_/text_ (added on their tabs right of the old columns). An empty cell falls back to en, then the first column
+> (`LocalizationConfig`). 32 language-neutral keys (numbers, «×{0}», glyphs) are blank on purpose. Tools:
+> `Tools/loc/merge_translations.py` (TSV -> localization.csv, checks placeholders, \n and tags; `--check` sweeps all),
+> `Tools/loc/merge_table_translations.py` (the other tables), `Tools/loc/glossary.md` (term choices per language --
+> keep using them). Brazilian Portuguese (você), informal «du/tu» etc. for the player.
+> **Fit check:** `run.ps1 -Steps locfit` (`Editor/LocalizationFitCheck.cs`) lays every LocalizedText of every scene
+> and prefab out in every language against its own rect -> `RunLogs/locfit.tsv`. First run 50 problems (card names,
+> ribbon titles, banners, Invasion end rows); fixed by best-fit shrinking (card name min 9, `Words` best-fit 0.7,
+> diplomacy baked text 0.45, shop/daily ribbon titles 34-72, sandbox «Start» 28-46). TRAP: it cannot see texts that
+> code writes at run time (counters, windows built from code: mini-games, TdHud...) -- those need eyes on the phone.
+>
 > **2026-11-12 (the user): the sandbox's buildings are SEVEN tabs by build-menu kind** -- «Песочница: Здания (Город)»
 > 2000071, «(Склады)» 2000072, «(Производство)» 2000073, «(Еда)» 2000074, «(Оборона)» 2000075, «(Водные)» 2000076,
 > «(Декор)» 2000077 (the old «Песочница: здания» 2000051 hidden as «СТАРЫЙ … (не править)»). Each keeps its OWN

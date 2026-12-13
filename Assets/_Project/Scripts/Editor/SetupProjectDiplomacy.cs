@@ -192,7 +192,7 @@ namespace CityBuilder.EditorTools
             // a longer language shrinks instead of spilling out of its box
             text.resizeTextForBestFit = true;
             text.resizeTextMaxSize = size;
-            text.resizeTextMinSize = Mathf.Max(10, Mathf.RoundToInt(size * 0.6f));
+            text.resizeTextMinSize = Mathf.Max(10, Mathf.RoundToInt(size * 0.45f));
             foreach (var shadow in text.GetComponents<Shadow>()) Object.DestroyImmediate(shadow);
             if (!string.IsNullOrEmpty(item.rim)) Rim(text, Hex(item.rim), Mathf.Max(2f, size / 18f));
             return text;

@@ -237,7 +237,7 @@ namespace CityBuilder.EditorTools
                     }
                     if (bundle.goods.Count > 0) result.Bundles.Add(bundle);
                 }
-                result.Names["#bundle_" + first] = new Dictionary<string, string> { ["ru"] = Cell("name_ru"), ["en"] = Cell("name_en") };
+                result.Names["#bundle_" + first] = LangCells(header, row, "name_");
             }
             return result;
         }
@@ -294,8 +294,8 @@ namespace CityBuilder.EditorTools
                     priceCrystals = Mathf.Max(0, Mathf.RoundToInt(ToFloat(Cell("price_crystals")))),
                     ad = Cell("ad") != "0",
                 });
-                result.Names["#booster_" + first] = new Dictionary<string, string> { ["ru"] = Cell("name_ru"), ["en"] = Cell("name_en") };
-                result.Names["#booster_desc_" + first] = new Dictionary<string, string> { ["ru"] = Cell("desc_ru"), ["en"] = Cell("desc_en") };
+                result.Names["#booster_" + first] = LangCells(header, row, "name_");
+                result.Names["#booster_desc_" + first] = LangCells(header, row, "desc_");
             }
             return result;
         }
@@ -362,7 +362,23 @@ namespace CityBuilder.EditorTools
                     id = key, kind = Cell(kind), target = Mathf.Max(1, n), reward = Mathf.Max(0, r),
                     difficulty = Cell(Col("difficulty")), mode = string.IsNullOrEmpty(mode) ? "any" : mode,
                 });
-                names["#piggy_task_" + key] = new Dictionary<string, string> { ["ru"] = Cell(Col("name_ru")), ["en"] = Cell(Col("name_en")) };
+                names["#piggy_task_" + key] = LangCells(header, row, "name_");
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Every `&lt;prefix&gt;&lt;lang&gt;` column of a row as language -> text (name_ru, name_en, name_de ...): a new
+        /// language is a new column on the tab, no code (translations 2026-12-13).
+        /// </summary>
+        private static Dictionary<string, string> LangCells(List<string> header, List<string> row, string prefix)
+        {
+            var result = new Dictionary<string, string>();
+            for (var c = 0; c < header.Count; c++)
+            {
+                var h = header[c].Trim();
+                if (!h.StartsWith(prefix) || h.Length <= prefix.Length) continue;
+                result[h.Substring(prefix.Length)] = c < row.Count ? row[c].Trim().Replace("\\n", "\n") : string.Empty;
             }
             return result;
         }
@@ -475,7 +491,7 @@ namespace CityBuilder.EditorTools
                     minHall = Mathf.Max(1, hall), weight = Mathf.Max(0f, weight), rare = rare == "1" || rare == "да" || rare == "true",
                 });
                 if (k == "help")
-                    names["#diplomacy_ask_" + key] = new Dictionary<string, string> { ["ru"] = Cell(Col("text_ru")), ["en"] = Cell(Col("text_en")) };
+                    names["#diplomacy_ask_" + key] = LangCells(header, row, "text_");
             }
             return result;
         }

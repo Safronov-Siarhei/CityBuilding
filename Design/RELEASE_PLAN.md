@@ -145,7 +145,9 @@ legal), **C** = Claude (code, builds, texts, images in the repo).
 - [x] One general test run (EditMode), fix what fails -- 466/466 on 2026-11-28 (62a5a888e).
 - [ ] A release AAB/APK on the phones of the fleet: sandbox, campaign to the prologue, Invasion -- end to end.
 - [ ] Performance on the weakest phone.
-- [ ] Translations last: en ru de fr es pt it pl tr, then a check that every text fits its box.
+- [~] Translations last: en ru de fr es pt it pl tr, then a check that every text fits its box. 2026-12-13: every text
+      translated (localization + shop/booster/piggy/diplomacy/news tables), sheet == repo; fit check `run.ps1 -Steps locfit`
+      run and its finds fixed (card balance-and-localization.md). LEFT: texts written by code at run time -- look on the phone.
 
 ### E. Store listing (C drafts, U approves and uploads)
 - [~] Name, short description (80 chars), full description (4000): ASO version 2026-12-07 in `Design/store/ASO.md` (waiting for the user), older drafts in `Design/store/listing.md`

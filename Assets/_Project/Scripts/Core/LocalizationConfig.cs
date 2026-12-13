@@ -55,8 +55,10 @@ namespace CityBuilder.Core
                     if (!string.IsNullOrEmpty(value)) return value;
                 }
 
-                // Untranslated cell: fall back to the first language rather than to nothing, so a
-                // half-finished English column shows Russian instead of holes.
+                // Untranslated cell: English first (the base language, the user 2026-11-14), then the
+                // first column, so a half-translated language never shows Russian to a German player.
+                var en = IndexOfLanguage("en");
+                if (en >= 0 && en < entry.values.Count && !string.IsNullOrEmpty(entry.values[en])) return entry.values[en];
                 return entry.values.Count > 0 ? entry.values[0] : null;
             }
             return null;

@@ -88,6 +88,12 @@ namespace CityBuilder.EditorTools
             var title = ShopText(window, "Title", "#daily_title", 72, UiTheme.Heavy, new Color(1f, 0.94f, 0.78f), TextAnchor.MiddleCenter);
             PlaceIn(title.rectTransform, screenRect, shop.title);
             Rim(title, new Color(0.35f, 0.05f, 0.06f), 4f);
+            // a longer language shrinks on the ribbon instead of running off it (fit check 2026-12-13)
+            title.horizontalOverflow = HorizontalWrapMode.Wrap;
+            title.verticalOverflow = VerticalWrapMode.Truncate;
+            title.resizeTextForBestFit = true;
+            title.resizeTextMaxSize = 72;
+            title.resizeTextMinSize = 34;
 
             // the player's crystals, top right: the number left of the crystal (the shop's counter)
             var counter = new GameObject("Crystals", typeof(RectTransform)).GetComponent<RectTransform>();
