@@ -5,10 +5,10 @@ metadata:
   type: project
 ---
 
-Windows playtest 2026-12-13 (build with cheats, D:\Builds CB). Discussed only, NOTHING built yet.
+Windows playtest 2026-12-13 (build with cheats, D:\Builds CB).
 
 1. **Wood and stone are the bottleneck in the SANDBOX** -- the game stalls on them without spending crystals.
-   DECIDED (the user): halve every wood and stone cost of building AND upgrading, all levels, on the 7 sandbox
+   DONE 2026-12-13 (sheet + sandbox.csv, sheet == repo; setup not run yet): halve every wood and stone cost of building AND upgrading, all levels, on the 7 sandbox
    building tabs («Песочница: Здания (Город/Склады/Производство/Еда/Оборона/Водные/Декор)», gids 2000071-77), round up.
    Do NOT touch coins/iron/coal/bars, the Invasion/campaign tabs, lab crystal prices, or shop bundle prices.
    Then verify_sheet + setup. If the late game feels empty, raise only levels 4-5 later.
