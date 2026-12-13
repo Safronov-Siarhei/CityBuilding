@@ -25,3 +25,4 @@ More items from this playtest will follow in the same discussion -- append them 
 8. Crossbowman portrait re-shot (variant A approved), trimmed to the button disc. Done.
 9. Fire spread slowed: fire_spread_every_sec 10 -> 30 (sheet + economy.csv). Done.
 10. Garrison v2 IN THE CODE (GarrisonBrain.cs, SoldierUnitGarrison.cs; whole-town zone, hall ring in peace, gather then strike, wounded heal at hall, melee inside walls), sheet rows 8-15 of «Армия и отряды»; NOT compiled, not seen. Card army-control.md «Garrison v2».
+12. «Правки на лету» (live number patches from the sheet tab gid 2000100) IN THE CODE: Core/RemoteTweaks.cs + BalanceConfig PlayCopy/PatchEconomy; card balance-and-localization.md. Not compiled, not seen.

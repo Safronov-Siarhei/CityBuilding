@@ -382,6 +382,27 @@ namespace CityBuilder.Core
 
         private static BalanceConfig _instance;
         private static BalanceConfig _runInstance;
+        // in play the game runs on copies, so «Правки на лету» (RemoteTweaks) never write into the assets; these are the originals
+        private static BalanceConfig _instanceSource;
+        private static BalanceConfig _runSource;
+
+        /// <summary>New «Правки на лету» arrived: lay them again over both configs already in use.</summary>
+        public static void ReapplyTweaks()
+        {
+            if (_instance != null && _instanceSource != null) RemoteTweaks.ApplyTo(_instance, _instanceSource, false);
+            if (_runInstance != null && _runSource != null) RemoteTweaks.ApplyTo(_runInstance, _runSource, true);
+        }
+
+        private static BalanceConfig PlayCopy(BalanceConfig asset, bool run, out BalanceConfig source)
+        {
+            source = null;
+            if (asset == null || !Application.isPlaying) return asset;
+            source = asset;
+            var copy = Instantiate(asset);
+            copy.name = asset.name;
+            RemoteTweaks.ApplyTo(copy, source, run);
+            return copy;
+        }
 
         [Header("Units (units.csv)")]
         [SerializeField] private List<UnitBalance> units = new List<UnitBalance>();
@@ -2912,7 +2933,9 @@ namespace CityBuilder.Core
                 {
                     Debug.LogError($"BalanceConfig: no asset at Resources/{RunResourcePath} -- an Invasion run plays on the sandbox's numbers. Rebuild the config from the CSVs.");
                     _runInstance = Sandbox;
+                    return _runInstance;
                 }
+                _runInstance = PlayCopy(_runInstance, true, out _runSource);
                 return _runInstance;
             }
         }
@@ -2930,7 +2953,9 @@ namespace CityBuilder.Core
                     Debug.LogError($"BalanceConfig: no asset at Resources/{ResourcePath}. Running on built-in fallback values -- " +
                                    "regenerate it from Assets/_Project/Balance/*.csv (CityBuilder/Balance menu, or a full SetupProject run).");
                     _instance = CreateInstance<BalanceConfig>();
+                    return _instance;
                 }
+                _instance = PlayCopy(_instance, false, out _instanceSource);
                 return _instance;
             }
         }
@@ -2962,10 +2987,53 @@ namespace CityBuilder.Core
         }
 
         /// <summary>Editor-side entry point for the CSV importer -- see BalanceImporter.</summary>
+        // every key/value the import read, kept so a live patch (RemoteTweaks) can re-read the whole set with a few changed
+        [SerializeField] private List<string> economyKeys = new List<string>();
+        [SerializeField] private List<float> economyValues = new List<float>();
+
         public void OverwriteFrom(List<UnitBalance> importedUnits, List<BuildingBalance> importedBuildings, Dictionary<string, float> economy)
         {
             units = importedUnits;
             buildings = importedBuildings;
+            economyKeys = new List<string>(economy.Keys);
+            economyValues = new List<float>(economyKeys.Count);
+            foreach (var key in economyKeys) economyValues.Add(economy[key]);
+            ApplyEconomy(economy);
+        }
+
+        /// <summary>
+        /// The «Правки на лету» patch (RemoteTweaks): the imported key/values with `changes` laid over, read again into the
+        /// fields. Keys the import never had are ignored. False when this asset predates the stored set (rebuild it).
+        /// </summary>
+        public bool PatchEconomy(IReadOnlyDictionary<string, float> changes)
+        {
+            if (economyKeys == null || economyKeys.Count == 0 || economyValues == null || economyValues.Count != economyKeys.Count) return false;
+            var economy = new Dictionary<string, float>(economyKeys.Count);
+            for (var i = 0; i < economyKeys.Count; i++) economy[economyKeys[i]] = economyValues[i];
+            foreach (var pair in changes)
+                if (economy.ContainsKey(pair.Key)) economy[pair.Key] = pair.Value;
+            ApplyEconomy(economy);
+            return true;
+        }
+
+        /// <summary>A key the import read (RemoteTweaks skips any other).</summary>
+        public bool HasEconomyKey(string key) => economyKeys != null && economyKeys.Contains(key);
+
+        /// <summary>The import's value of a key, before any patch.</summary>
+        public bool TryImportedValue(string key, out float value)
+        {
+            value = 0f;
+            var i = economyKeys != null ? economyKeys.IndexOf(key) : -1;
+            if (i < 0 || economyValues == null || i >= economyValues.Count) return false;
+            value = economyValues[i];
+            return true;
+        }
+
+        /// <summary>The unit rows as they are (RemoteTweaks patches their numbers in place).</summary>
+        public List<UnitBalance> UnitRows => units;
+
+        private void ApplyEconomy(Dictionary<string, float> economy)
+        {
 
             armyMaxSize = (int)Read(economy, "army_max_size", armyMaxSize);
             armyMaxSquads = (int)Read(economy, "army_max_squads", armyMaxSquads);

@@ -92,3 +92,22 @@ languages — sweeps every row; no string starts with `= + - @`).
   the prices himself. Recruiting is coins only (recruit_ironbar/copperbar/wood emptied on «Юниты»).
 - `Tools/docs/reference.py` `price()` reads the slots too.
 
+
+## «Правки на лету» -- numbers changed after release without a build (2026-12-13; IN THE CODE, not compiled, not seen)
+- Sheet tab «Правки на лету» (gid 2000100, second tab, red; not in sheet_tabs.csv -- no repo CSV, verify_sheet ignores it):
+  key | value | режим (все / песочница / нашествие) | версии (empty = all, else «1.0.3, 1.0.4») | вкл (да / нет) | comment.
+  A key starting with `#` is an example and skipped.
+- `Core/RemoteTweaks.cs`: at start downloads the published tab (15 s timeout, cache-buster), saves it to
+  persistentDataPath/remote_tweaks.csv, uses the saved copy offline. New data on Splash/MainMenu is in force at once,
+  otherwise from the next scene load (never mid-fight).
+- Keys: any key of the economy set (every key/value tab merged by the importer: economy, sandbox overlay keys, tutorial),
+  or `unit.<id>.<column>[.<level>]` for max_health, attack_damage, attack_interval_sec, walk_speed, recruit_coins,
+  upkeep_coins_per_day, attack_range_units, attack_range_structures, engage_radius. NOT covered: the buildings table
+  (costs, times), mini-game tabs (minigametd), boosters, texts.
+- Safety: not a number, or more than x10 / less than /10 of the built-in value, or the opposite sign -> skipped
+  with a warning. A row removed from the tab restores the built-in number (each apply starts from the asset).
+- How: `BalanceConfig` in play works on `Instantiate` copies of its assets (`PlayCopy`; the originals are never
+  written), `OverwriteFrom` now stores every imported key/value (`economyKeys/economyValues`) so `PatchEconomy`
+  re-reads the whole set with the changes; `ReapplyTweaks()` lays new data over both configs in use. An asset
+  built before this change has no stored set: economy tweaks are skipped with a warning (unit tweaks still work).
+- After the next build carries a tweak in the normal tabs, switch it off here (вкл = нет).
