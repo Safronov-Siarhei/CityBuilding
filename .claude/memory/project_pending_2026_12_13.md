@@ -24,4 +24,4 @@ More items from this playtest will follow in the same discussion -- append them 
 7. Sandbox soldier cap: % of people set in «Жители» (−/+, step 5, default 20, max 50); hire takes idle then a worker; excess cheapest soldiers go back to work. BUILT in code, not built.
 8. Crossbowman portrait re-shot (variant A approved), trimmed to the button disc. Done.
 9. Fire spread slowed: fire_spread_every_sec 10 -> 30 (sheet + economy.csv). Done.
-10. Garrison v2 DECIDED (whole-town zone, hall ring in peace, gather 3/4 or 6 s then strike together melee front/shooters back, shooters on walls/melee at gates, wounded <30% retreat to hall, heal ~2%/s, back at 80%). Card army-control.md «Garrison v2». NOT BUILT.
+10. Garrison v2 IN THE CODE (GarrisonBrain.cs, SoldierUnitGarrison.cs; whole-town zone, hall ring in peace, gather then strike, wounded heal at hall, melee inside walls), sheet rows 8-15 of «Армия и отряды»; NOT compiled, not seen. Card army-control.md «Garrison v2».
