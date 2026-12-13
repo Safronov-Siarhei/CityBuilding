@@ -101,6 +101,15 @@ namespace CityBuilder.UI
 
         // ---- buttons ----
 
+        /// <summary>The corner «✕» (the user, 2026-12-13, like a hero's): lets go of any squad and puts the row away.</summary>
+        public static void CloseRow()
+        {
+            if (_instance == null) return;
+            ArmyManager.Instance?.SelectGroup(null);
+            _instance._open = false;
+            _instance._refreshIn = 0f;
+        }
+
         /// <summary>The army icon: whatever was selected is let go, the row opens (a second tap closes it).</summary>
         public void TapArmy()
         {

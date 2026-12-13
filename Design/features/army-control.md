@@ -96,6 +96,7 @@ Tap a soldier = select (gold card); the other columns turn gold with «Нажм�
 Texts `#squads_count`, `#squads_move_here`, `#squads_limit` (9 languages); `#squads_hint_tap` reworded. Manage tab unchanged.
 Known gap: a drag that starts on a column's soldier list scrolls the list, not the strip (drag the header to scroll sideways).
 2026-12-13: the chosen squad/machine/formation button is marked by a gold RIM over the wooden button (`UI/Skin/select_ring.png`, Tools/ui/make_select_ring.py; install pack, a few KB), no longer a flat yellow disc that hid the button. Not built yet.
+2026-12-13: the bottom-right round «✕» (SelectionBadgeController cancelRoot) also shows while the army row is open and puts it away (`ArmyBar.CloseRow`: drops the squad, closes the row), like a hero's. Not built yet.
 2026-12-13 later: the user cut the squad limit to 3 (`army_max_squads` 3), so Garrison + 3 = 4 columns fit (ColumnW 350, gap 12, strip 1460). Not built yet (the user: one general build later). User not seen.
 
 ## Code (stage 3, behaviours and formations)

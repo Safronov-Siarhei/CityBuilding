@@ -58,7 +58,8 @@ namespace CityBuilder.UI
             // one round cancel button for every selection, a citizen's too (the user, 2026-11-10:
             // the old «Выбран житель ✕» badge is gone); the badge stays built but unused
             var visible = false;
-            var round = (hasGroup || hasCitizen) && !ModalGate.IsBlocked;
+            // the army row open counts too: its «✕» puts it away (the user, 2026-12-13)
+            var round = (hasGroup || hasCitizen || ArmyBar.Showing) && !ModalGate.IsBlocked;
             if (cancelRoot != null && cancelRoot.activeSelf != round) cancelRoot.SetActive(round);
 
             if (badgeRoot != null && badgeRoot.activeSelf != visible) badgeRoot.SetActive(visible);
@@ -71,6 +72,11 @@ namespace CityBuilder.UI
         public void ClearSelection()
         {
             var army = ArmyManager.Instance;
+            if (ArmyBar.Showing)
+            {
+                ArmyBar.CloseRow();
+                return;
+            }
             if (army != null && army.SelectedGroup != null)
             {
                 army.SelectGroup(null);
