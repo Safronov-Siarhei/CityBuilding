@@ -246,3 +246,13 @@ siege model changes; machines have one model for all levels. A new unit: a row i
 
 - **Hire cost: coins only for every soldier** (the user, 2026-11-28: «только монеты»; the sheet had already dropped the
   ingots). SoldierTierTests.EverySoldierCostsCoinsOnly guards it (replaced the old «every tier above militia costs metal»).
+
+## Combat feel (decided 2026-12-13, the user's playtest: «солдаты и герои дерутся очень скучно»; NOT BUILT)
+The user picked (from a menu): no feeling of a blow + heroes fight like infantry. To add, sandbox first:
+- Hit reaction: the one struck flashes white for a moment and is jolted back a little; sparks off armour, dust otherwise.
+- Damage numbers over the struck (pooled, capped on screen; crits big).
+- Critical blows: a share of blows (sheet, ~10%) strike x2 with a big flash, a big number and a sound.
+- Death: the fallen drops backwards with a puff of dust, the weapon flies off, then the body fades.
+- Heroes: every 3rd blow of the King / Captain is a wide swing in an arc -- hits 2-3 enemies near, knocks them back,
+  a visible blade trail; the Queen's 3rd shot pierces through.
+- NOT chosen: knockback from heavy blows in general, camera shake, slow-motion, line/charge tactics, special orcs.
