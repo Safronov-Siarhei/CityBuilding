@@ -124,7 +124,7 @@ namespace CityBuilder.Combat
             public bool Grow, Live;
         }
 
-        private struct Number
+        private struct NumberSlot
         {
             public Text Label;
             public RectTransform Rect;
@@ -143,7 +143,7 @@ namespace CityBuilder.Combat
 
         private readonly Mote[] _motes = new Mote[MoteCount];
         private int _nextMote;
-        private Number[] _numbers = new Number[0];
+        private NumberSlot[] _numbers = new NumberSlot[0];
         private MaterialPropertyBlock _block;
         private Canvas _canvas;
         private static string[] _digits, _critDigits;
@@ -266,7 +266,7 @@ namespace CityBuilder.Combat
                 _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
                 _canvas.sortingOrder = -20;   // under every window and the HUD
             }
-            var grown = new Number[max];
+            var grown = new NumberSlot[max];
             System.Array.Copy(_numbers, grown, _numbers.Length);
             for (var i = _numbers.Length; i < max; i++)
             {
@@ -282,7 +282,7 @@ namespace CityBuilder.Combat
                 outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
                 outline.effectDistance = new Vector2(2f, -2f);
                 go.SetActive(false);
-                grown[i] = new Number { Label = label, Rect = (RectTransform)go.transform };
+                grown[i] = new NumberSlot { Label = label, Rect = (RectTransform)go.transform };
             }
             _numbers = grown;
         }

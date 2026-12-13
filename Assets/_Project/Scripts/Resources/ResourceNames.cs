@@ -1,11 +1,24 @@
 ﻿using System;
+using CityBuilder.Core;
 
 namespace CityBuilder.Resources
 {
-    /// <summary>A resource as the sheet writes it: the Russian dropdown name («Дерево», «Медный слиток») or the enum name.
-    /// The balance importer and «Правки на лету» (RemoteTweaks) both read names through it.</summary>
+    /// <summary>
+    /// What a resource is called in the UI.
+    ///
+    /// The name itself lives in the localization sheet under `#resource_<type>` -- the key is
+    /// derived from the enum rather than stored anywhere, so a new resource needs one row in the
+    /// sheet and no code at all. An untranslated one shows its key, which is the point: a blank
+    /// label would be a bug nobody notices.
+    /// </summary>
     public static class ResourceNames
     {
+        public static string Of(ResourceType type) => Localization.Get(KeyFor(type));
+
+        public static string KeyFor(ResourceType type) => "#resource_" + type.ToString().ToLowerInvariant();
+
+        /// <summary>A resource as the sheet writes it: the Russian dropdown name («Дерево», «Медный слиток») or the enum name.
+        /// The balance importer and «Правки на лету» (RemoteTweaks) both read names through it.</summary>
         public static bool TryParse(string name, out ResourceType type)
         {
             switch ((name ?? string.Empty).Trim().ToLowerInvariant())

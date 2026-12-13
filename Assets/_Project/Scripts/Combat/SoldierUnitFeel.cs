@@ -24,6 +24,8 @@ namespace CityBuilder.Combat
             return _heroBlows % b.HeroSwingEvery == 0;
         }
 
+        private const float KnockSeconds = 0.2f;
+
         private static float Cell => GridManager.Instance != null ? GridManager.Instance.CellSize : 2f;
 
         private void HeroSwing(IDamageTarget struck, int blow)
@@ -36,7 +38,7 @@ namespace CityBuilder.Combat
             var forward = transform.forward;
             forward.y = 0f;
             HitFx.Trail(transform, reach, arc);
-            if (struck is OrcUnit first && first != null && first.CurrentHealth > 0) first.Knock(Away(me, first.transform.position, forward) * knock);
+            if (struck is OrcUnit first && first != null && first.CurrentHealth > 0) first.Knock(Away(me, first.transform.position, forward) * knock, KnockSeconds);
 
             var left = b.HeroSwingTargets - 1;
             if (left <= 0) return;
@@ -53,7 +55,7 @@ namespace CityBuilder.Combat
                 if (enemy is OrcUnit orc)
                 {
                     orc.TakeDamage(blow, this);
-                    if (orc != null && orc.CurrentHealth > 0) orc.Knock(Away(me, at.position, forward) * knock);
+                    if (orc != null && orc.CurrentHealth > 0) orc.Knock(Away(me, at.position, forward) * knock, KnockSeconds);
                 }
                 else enemy.TakeDamage(blow);
             }

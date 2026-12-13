@@ -584,32 +584,8 @@ namespace CityBuilder.Combat
             BusyFor = Mathf.Max(BusyFor, _knockLeft);
         }
 
-        // a hero's swing throws it back (HitFx / SoldierUnitFeel, the user 2026-12-13)
-        private const float KnockSeconds = 0.18f;
-        private Vector3 _knockVelocity;
-        private float _knockLeft;
-
-        /// <summary>Thrown back by `offset` (flat) over a moment, whatever it is doing.</summary>
-        public void Knock(Vector3 offset)
-        {
-            offset.y = 0f;
-            _knockVelocity = offset / KnockSeconds;
-            _knockLeft = KnockSeconds;
-        }
-
-        private void TickKnock()
-        {
-            if (_knockLeft <= 0f) return;
-            var dt = Mathf.Min(Time.deltaTime, _knockLeft);
-            _knockLeft -= dt;
-            var step = _knockVelocity * dt;
-            if (_controller != null && _controller.enabled) _controller.Move(step);
-            else transform.position += step;
-        }
-
         private void Update()
         {
-            TickKnock();
             using var _pm = PerfMarks.OrcUpdate.Auto();
             if (Steered || Asleep) return;
             if (_knockLeft > 0f)
