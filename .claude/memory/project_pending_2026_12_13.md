@@ -23,3 +23,4 @@ More items from this playtest will follow in the same discussion -- append them 
 6. Building «+/−» = wanted workers, shown «3 (2)»; empty-radius gatherers take nobody (wanted kept). Not built.
 7. Sandbox soldier cap: % of people set in «Жители» (−/+, step 5, default 20, max 50); hire takes idle then a worker; excess cheapest soldiers go back to work. BUILT in code, not built.
 8. Crossbowman portrait re-shot (variant A approved), trimmed to the button disc. Done.
+9. Fire spread slowed: fire_spread_every_sec 10 -> 30 (sheet + economy.csv). Done.

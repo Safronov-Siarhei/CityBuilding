@@ -222,3 +222,5 @@ EditMode `SicknessAndFireTests`; PlayMode `HazardTests`.
 ## Playtest 2026-12-09 (built, setup x2 green, not seen)
 - A fire goes out (with the «потушен» notice) once the building is upgraded to its `fireproofLevel` (BuildingFire.Update).
 - A ruin restored (BuildingRuin.TryRestore) gets `BuildingInstance.NoFireUntil` = build time + `fire_restore_grace_sec` (300); `FireRules.Burns` refuses it till then. Not saved.
+
+- 2026-12-13 (the user's playtest): `fire_spread_every_sec` 10 -> 30 (a touching neighbour catches ~28% in a minute instead of ~62%; `fire_spread_chance` stays 0,15).
