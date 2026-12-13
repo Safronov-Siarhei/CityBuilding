@@ -611,6 +611,8 @@ namespace CityBuilder.Saving
         public int assignedWorkers;
         /// <summary>The player took workers off this self-staffing building (ProductionBuilding.WorkersCapped).</summary>
         public bool workersCapped;
+        /// <summary>How many the player wants here (ProductionBuilding.WantedWorkers; the user, 2026-12-13); -1 in an older save.</summary>
+        public int wantedWorkers = -1;
 
         /// <summary>
         /// Which recipe the building was set to, by its stable id -- empty for the great majority

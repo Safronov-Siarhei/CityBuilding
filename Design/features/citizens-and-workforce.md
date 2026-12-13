@@ -151,3 +151,13 @@ EditMode `CitizenManagerTests`, `SettlementTierManagerTests`, `CitizenNamesTests
   .TheHouses_MakeThePeople_NotTheTownHall checks cap = places + hall and people <= cap (the hall regrows beside a house).
 
 **2026-11-19 (the user):** a worker with nothing to do outside (no tree/rock, no field/shore -- the Laboratory's scientists, offices, a gatherer whose radius is empty) goes INTO his workplace: `CitizenAgent.SetInside` hides his figure when he arrives at the building; any walk (`WalkTo`, `Teleport`) brings him out. Not seen.
+
+## 2026-12-13: «+/−» set the WANTED count (the user's playtest)
+- The card's and the workforce panel's «+/−» change `WantedWorkers` (`ProductionBuilding.RaiseWanted/LowerWanted`), not the
+  people at work: «+» works with nobody free (the next free person comes by himself, `CitizenManager.RefillWantedJobs`),
+  «−» lowers the wanted count and sends anyone over it home. Shown as «wanted (at work)», e.g. «3 (2)». Wanted below the
+  max caps a self-staffing building (`WorkersCapped`), at the max it staffs itself again. Saved (`wantedWorkers`, -1 = old save).
+- A gatherer with nothing in its radius (`EmptyReach`, NothingLeftInReach cached 2 s) takes nobody and has no shortage mark;
+  `StandDownForEmptyRadius` sends its people home but KEEPS the wanted count, so they come back once the forest regrows.
+  (Was: wanted set to 0, and a sawmill with no trees could still hold 2 workers.)
+- The Laboratory's own panel (ResearchPanelController) keeps the old «+/−» (scientists). Not built yet.

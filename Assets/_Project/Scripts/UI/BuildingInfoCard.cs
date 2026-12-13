@@ -413,10 +413,11 @@ namespace CityBuilder.UI
         {
             if (_workers == null || _work == null) return;
             var idle = CitizenManager.Instance != null ? CitizenManager.Instance.IdlePopulation : 0;
-            _workers.text = $"{_work.AssignedWorkers} / {_work.MaxWorkers}";
+            // the wanted count, the ones at work now in brackets (the user, 2026-12-13)
+            _workers.text = $"{_work.WantedWorkers} ({_work.AssignedWorkers})";
             _free.text = Localization.Format("#building_free", idle);
-            if (_plus != null) _plus.interactable = _work.AssignedWorkers < _work.MaxWorkers && idle > 0;
-            if (_minus != null) _minus.interactable = _work.AssignedWorkers > 0;
+            if (_plus != null) _plus.interactable = _work.WantedWorkers < _work.MaxWorkers;
+            if (_minus != null) _minus.interactable = _work.WantedWorkers > 0;
             if (makes == null && !converts) return;   // the half-second tick: the line stays what the last full refresh said
 
             var empty = _work.NothingLeftInReach;

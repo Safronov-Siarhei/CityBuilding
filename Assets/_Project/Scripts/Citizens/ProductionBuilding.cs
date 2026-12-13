@@ -70,7 +70,7 @@ namespace CityBuilder.Citizens
         /// <summary>Wanting hands it does not have: the worker-shortage mark goes up over it (WorkerShortageMarks).</summary>
         /// A self-staffing building the player emptied by hand keeps the mark too (the user, 2026-11-13:
         /// «над зданием висит иконка нет рабочих»), though nobody is sent to it.
-        public bool ShortOfWorkers => Instance != null && Instance.IsOperational
+        public bool ShortOfWorkers => Instance != null && Instance.IsOperational && !EmptyReach
             && (AssignedWorkers < WantedWorkers || (AutoStaffed && WorkersCapped && AssignedWorkers == 0 && MaxWorkers > 0));
 
         private int? _island;
@@ -581,9 +581,64 @@ namespace CityBuilder.Citizens
             return Mathf.Lerp(1f, BalanceConfig.Instance.MinDecayProductionMultiplier, t);
         }
 
+        /// <summary>
+        /// NothingLeftInReach, looked at no more than every 2 s (it scans the nodes; RefillWantedJobs asks often).
+        /// A gatherer with nothing in reach takes nobody (the user, 2026-12-13: a sawmill with no trees kept 2 workers);
+        /// its wanted count stays, so the people come back by themselves once the forest has grown back.
+        /// </summary>
+        public bool EmptyReach
+        {
+            get
+            {
+                if (!GathersFromNodes) return false;
+                if (Time.time >= _emptyCheckAt)
+                {
+                    _emptyCheckAt = Time.time + 2f;
+                    _emptyCached = NothingLeftInReach;
+                }
+                return _emptyCached;
+            }
+        }
+
+        private float _emptyCheckAt = -1f;
+        private bool _emptyCached;
+
+        /// <summary>
+        /// The card's «+» (the user, 2026-12-13): one more WANTED worker, whether or not anyone is free now --
+        /// the next free person comes here by himself (CitizenManager.RefillWantedJobs). Takes one at once if it can.
+        /// </summary>
+        public void RaiseWanted()
+        {
+            SetWantedByHand(Mathf.Min(MaxWorkers, WantedWorkers + 1));
+            var homes = HousePeople.Instance;
+            if (AssignedWorkers < WantedWorkers && !EmptyReach && (homes == null || homes.IdleOn(Island) > 0)) TryAssignWorker();
+        }
+
+        /// <summary>The card's «−»: one fewer wanted; a worker over that goes back to the town.</summary>
+        public void LowerWanted()
+        {
+            SetWantedByHand(Mathf.Max(0, WantedWorkers - 1));
+            while (AssignedWorkers > WantedWorkers && LayOffWorker()) { }
+        }
+
+        /// <summary>Save/load: the wanted count as it was (the people come back by RefillWantedJobs).</summary>
+        public void RestoreWanted(int count)
+        {
+            _wanted = Mathf.Clamp(count, 0, MaxWorkers);
+            _scientistsSetByHand = true;
+        }
+
+        private void SetWantedByHand(int count)
+        {
+            _wanted = Mathf.Clamp(count, 0, MaxWorkers);
+            _scientistsSetByHand = true;
+            if (AutoStaffed) WorkersCapped = _wanted < MaxWorkers;
+        }
+
         public bool TryAssignWorker()
         {
             if (AssignedWorkers >= MaxWorkers) return false;
+            if (EmptyReach) return false;
             // only the residents of its own island work here (the user, 2026-11-12)
             var homes = HousePeople.Instance;
             if (homes != null && homes.IdleOn(Island) <= 0)
@@ -623,10 +678,10 @@ namespace CityBuilder.Citizens
         /// </summary>
         public void StandDownForEmptyRadius()
         {
+            // the wanted count stays (the user, 2026-12-13): nobody comes while the radius is bare (EmptyReach),
+            // and they come back by themselves once something grows there again
+            _emptyCheckAt = -1f;
             while (LayOffWorker()) { }
-            _wanted = 0;
-            _scientistsSetByHand = true;
-            if (AutoStaffed) WorkersCapped = true;
         }
 
         /// <summary>A worker taken off without the player's say (the town ran short of people): the place stays wanted.</summary>

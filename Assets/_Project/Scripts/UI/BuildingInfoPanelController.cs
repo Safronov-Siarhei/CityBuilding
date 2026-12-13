@@ -233,13 +233,13 @@ namespace CityBuilder.UI
 
         public void AssignWorker()
         {
-            _currentProduction?.TryAssignWorker();
+            _currentProduction?.RaiseWanted();
             Refresh();
         }
 
         public void UnassignWorker()
         {
-            _currentProduction?.TryUnassignWorker();
+            _currentProduction?.LowerWanted();
             Refresh();
         }
 

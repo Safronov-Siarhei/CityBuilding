@@ -253,14 +253,14 @@ namespace CityBuilder.UI
         public void AssignTo(ProductionBuilding building)
         {
             if (building == null) return;
-            building.TryAssignWorker();
+            building.RaiseWanted();
             Refresh();
         }
 
         public void RemoveFrom(ProductionBuilding building)
         {
             if (building == null) return;
-            building.TryUnassignWorker();
+            building.LowerWanted();
             Refresh();
         }
 
@@ -322,7 +322,8 @@ namespace CityBuilder.UI
                 var assigned = row.Building.AssignedWorkers;
                 var max = row.Building.MaxWorkers;
 
-                row.Count.text = $"{assigned} / {max}";
+                var wanted = row.Building.WantedWorkers;
+                row.Count.text = $"{wanted} ({assigned})";   // wanted, at work now in brackets (the user, 2026-12-13)
                 row.Background.color = assigned > 0 ? RowColor : IdleRowColor;
                 // A gatherer with an empty radius says so INSTEAD of what it makes: "даёт Дерево"
                 // is a promise the building cannot keep, and this panel is where the player comes
@@ -333,8 +334,8 @@ namespace CityBuilder.UI
                     ? Localization.Format("#building_nothing_in_reach", ResourceNames.Of(row.Building.ProducesResource))
                     : DescribeWork(row.Building);
                 row.Detail.color = assigned > 0 && !stranded ? UiTheme.InkSoft : StarvedTextColor;
-                row.Add.interactable = assigned < max && idle > 0;
-                row.Remove.interactable = assigned > 0;
+                row.Add.interactable = wanted < max;
+                row.Remove.interactable = wanted > 0;
             }
 
             if (lostABuilding) Populate();

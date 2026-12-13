@@ -400,6 +400,7 @@ namespace CityBuilder.Saving
                     // the very first tick after the load.
                     production.SelectRecipeById(entry.selectedRecipeId);
                     if (entry.assignedWorkers > 0 || entry.workersCapped) production.SetAssignedWorkers(entry.assignedWorkers, entry.workersCapped);
+                    if (entry.wantedWorkers >= 0) production.RestoreWanted(entry.wantedWorkers);
                 }
             }
 
@@ -1152,6 +1153,7 @@ namespace CityBuilder.Saving
                     cellY = instance.OriginCell.y,
                     assignedWorkers = production != null ? production.AssignedWorkers : 0,
                     workersCapped = production != null && production.WorkersCapped,
+                    wantedWorkers = production != null ? production.WantedWorkers : -1,
                     selectedRecipeId = production != null && production.SelectedRecipe != null ? production.SelectedRecipe.id : string.Empty,
                     level = instance.Level,
                     currentHealth = instance.CurrentHealth,
