@@ -114,3 +114,5 @@ does not scroll through everything. Concepts (`Tools/ui/lab_concepts.py`): Desig
 - «Завершить N [crystal]» under the running research: research_instant_crystals 1 (ResearchManager.FinishNow,
   ResearchPanelController); short of crystals -> the shop.
 - One Laboratory only: BuildingIds.OnlyOne; the build card shows «1/1» (BuildingCategoryPanel.ShowLimit).
+- One-only buildings in the town (the user, 2026-12-18): Town Hall, Tax House, Diplomacy Hall, Crystal Mine, Laboratory
+  (BuildingIds.OnlyOne; the bot's buildings are not counted).

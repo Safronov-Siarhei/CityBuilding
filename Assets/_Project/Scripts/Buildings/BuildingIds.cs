@@ -75,7 +75,7 @@
         /// 2026-11-14: one Crystal Mine a map; 2026-12-18: one Laboratory, its card says «1/1» once it stands).</summary>
         public const string Laboratory = "Laboratory";
 
-        public static readonly System.Collections.Generic.HashSet<string> OnlyOne = new System.Collections.Generic.HashSet<string> { TaxHouse, DiplomacyHall, CrystalMine, Laboratory };
+        public static readonly System.Collections.Generic.HashSet<string> OnlyOne = new System.Collections.Generic.HashSet<string> { TownHall, TaxHouse, DiplomacyHall, CrystalMine, Laboratory };   // + Town Hall (the user, 2026-12-18)
 
         /// <summary>Buildings an ISLAND may have only one of (the user, 2026-11-21: one Hunter's Hut an island).</summary>
         public static readonly System.Collections.Generic.HashSet<string> OnePerIsland = new System.Collections.Generic.HashSet<string> { HunterHut, BuilderHouse };
