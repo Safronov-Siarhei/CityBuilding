@@ -191,8 +191,9 @@ namespace CityBuilder.UI
         public string DemolishWarning()
         {
             if (_currentInstance == null) return string.Empty;
+            // a cemetery's price is the number and the crystal under the text, not a sentence (the user, 2026-12-18)
             var text = DemolishCrystals(_currentInstance) > 0
-                ? Localization.Format("#demolish_confirm_crystals", _currentInstance.Data.LocalizedName, DemolishCrystals(_currentInstance))
+                ? _currentInstance.Data.LocalizedName
                 : Localization.Format("#demolish_confirm", _currentInstance.Data.LocalizedName, DescribeRefund());
             var lost = DescribeStoreLoss();
             if (lost.Length > 0) text += "\n<color=#FF8A70>" + Localization.Format("#demolish_store_loss", lost) + "</color>";
@@ -200,6 +201,8 @@ namespace CityBuilder.UI
         }
 
         /// <summary>What pulling this building down costs in crystals (the sandbox's Кладбище), 0 for anything else.</summary>
+        public int CurrentDemolishCrystals => _currentInstance != null ? DemolishCrystals(_currentInstance) : 0;
+
         private static int DemolishCrystals(BuildingInstance instance) =>
             Citizens.Remains.Active && Citizens.Remains.IsCemetery(instance) ? BalanceConfig.Instance.CemeteryDemolishCrystals : 0;
 

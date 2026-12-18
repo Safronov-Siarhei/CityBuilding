@@ -114,6 +114,7 @@ namespace CityBuilder.Citizens
 
         private void Update()
         {
+            FoodStaffing.Tick(Time.time);
             _refillIn -= Time.deltaTime;
             if (_refillIn > 0f) return;
             _refillIn = RefillEverySeconds;

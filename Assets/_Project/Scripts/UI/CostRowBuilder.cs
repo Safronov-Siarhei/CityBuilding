@@ -88,6 +88,20 @@ namespace CityBuilder.UI
             live.Refresh();
         }
 
+        /// <summary>A price in crystals as the number and the crystal (the user, 2026-12-18: not in words).</summary>
+        public static void BuildCrystals(Transform row, int crystals, Sprite crystal)
+        {
+            if (row == null) return;
+            for (var i = row.childCount - 1; i >= 0; i--) Object.Destroy(row.GetChild(i).gameObject);
+            var live = row.GetComponent<CostRowLive>();
+            if (live != null) live.Clear();
+            var text = CreateChipText(row, crystals.ToString());
+            text.fontSize = 30;
+            text.font = UiTheme.Bold;
+            text.alignment = TextAnchor.MiddleRight;
+            CreateChipIcon(row, crystal);
+        }
+
         private static void CreateChipIcon(Transform parent, Sprite sprite)
         {
             var go = new GameObject("Icon", typeof(RectTransform), typeof(Image));

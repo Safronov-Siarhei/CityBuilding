@@ -2304,6 +2304,9 @@ namespace CityBuilder.Core
         public int InstantBuildCrystals => instantBuildCrystals;
         [SerializeField] private int researchInstantCrystals = 1;
         [SerializeField] private float cameraSensitivityMin = 0.5f, cameraSensitivityMax = 2.5f;
+        [SerializeField] private float foodReassignEverySec = 5f;
+        /// <summary>Sandbox: how often one worker moves to a food building while food runs short (0 = never).</summary>
+        public float FoodReassignEverySec => foodReassignEverySec;
         public float CameraSensitivityMin => Mathf.Max(0.1f, cameraSensitivityMin);
         public float CameraSensitivityMax => Mathf.Max(CameraSensitivityMin, cameraSensitivityMax);
         /// <summary>Crystals to finish a research under way at once (economy `research_instant_crystals`).</summary>
@@ -3311,6 +3314,7 @@ namespace CityBuilder.Core
             researchInstantCrystals = Mathf.Max(0, Mathf.RoundToInt(Read(economy, "research_instant_crystals", researchInstantCrystals)));
             cameraSensitivityMin = Read(economy, "camera_sensitivity_min", cameraSensitivityMin);
             cameraSensitivityMax = Read(economy, "camera_sensitivity_max", cameraSensitivityMax);
+            foodReassignEverySec = Read(economy, "food_reassign_every_sec", foodReassignEverySec);
             instantBuildStepSeconds = Mathf.Max(1f, Read(economy, "instant_build_step_sec", instantBuildStepSeconds));
             moveBuildingCrystals = Mathf.Max(0, Mathf.RoundToInt(Read(economy, "move_building_crystals", moveBuildingCrystals)));
             crystalMineNoticeRepeatSeconds = Read(economy, "crystal_mine_notice_repeat_sec", crystalMineNoticeRepeatSeconds);

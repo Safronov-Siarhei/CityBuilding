@@ -108,3 +108,9 @@ does not scroll through everything. Concepts (`Tools/ui/lab_concepts.py`): Desig
 ## Playtest 2026-12-09 (built, setup x2 green, not seen)
 - `UI/LabBubble.cs` (wired in SetupProjectCityScene with Icons/Laboratory.png): a round bubble over the player's Laboratory while research runs -- green ring fills with progress (grey when paused), lab icon, time left; tap opens the lab window. Hidden under ModalGate and for the bot's lab.
 - «В лаборатории нет лесопилки и каменоломни» NOT reproduced (fresh archipelago sandbox shows them); the user: probably a very old save -- closed, reopen only if it repeats in a new game.
+
+## 2026-12-18 (the user's phone playtest; in code, not built)
+- Research times: research_sec 10 / 20 / 30 / 45 / 60 s for levels 1-5 (buildings.csv, units.csv, sheet «Здания», «Юниты»).
+- «Завершить N [crystal]» under the running research: research_instant_crystals 1 (ResearchManager.FinishNow,
+  ResearchPanelController); short of crystals -> the shop.
+- One Laboratory only: BuildingIds.OnlyOne; the build card shows «1/1» (BuildingCategoryPanel.ShowLimit).

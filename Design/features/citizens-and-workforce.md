@@ -170,3 +170,9 @@ EditMode `CitizenManagerTests`, `SettlementTierManagerTests`, `CitizenNamesTests
   with the most on that island (`ArmyManager.FreeWorkersFor`; its wanted count stays, it calls a new one later).
 - More soldiers than the cap (the town shrank, or the cap went down): every 2 s the CHEAPEST soldier (recruit cost sum) is
   disbanded and goes back to work (`TickPeopleCap`). Not built yet.
+
+## 2026-12-18 (in code, not built)
+- Food short (day's food made < eaten): every food_reassign_every_sec 5 s one worker moves from the busiest non-food
+  building of a hungry food building's island to it (Citizens/FoodStaffing.cs, sandbox only, log #log_workers_to_food).
+  The donor keeps its wanted count. A food building the player emptied by hand is left alone. No on/off switch yet.
+- A sawmill/quarry with nothing in reach lets its workers go every time (ProductionBuilding.Update), not only once.

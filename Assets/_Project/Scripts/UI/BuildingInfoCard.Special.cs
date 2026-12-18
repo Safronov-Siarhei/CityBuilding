@@ -261,7 +261,6 @@ namespace CityBuilder.UI
             {
                 Label(Row(24f), Localization.Format("#card_body_sickness", Mathf.RoundToInt(config.RemainsSicknessPerBody * 100f)), 19, Warn, 46f, BodyWidth - 46f, TextAnchor.MiddleLeft);
                 Label(Row(26f), Localization.Get("#card_bodies_self"), 19, Soft, 0f, BodyWidth, TextAnchor.MiddleLeft);
-                Label(Row(26f), Localization.Format("#card_cemetery_demolish", config.CemeteryDemolishCrystals), 19, Soft, 0f, BodyWidth, TextAnchor.MiddleLeft);
             }
         }
 

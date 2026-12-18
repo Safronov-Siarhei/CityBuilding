@@ -224,3 +224,7 @@ EditMode `SicknessAndFireTests`; PlayMode `HazardTests`.
 - A ruin restored (BuildingRuin.TryRestore) gets `BuildingInstance.NoFireUntil` = build time + `fire_restore_grace_sec` (300); `FireRules.Burns` refuses it till then. Not saved.
 
 - 2026-12-13 (the user's playtest): `fire_spread_every_sec` 10 -> 30 (a touching neighbour catches ~28% in a minute instead of ~62%; `fire_spread_chance` stays 0,15).
+
+## 2026-12-18: cemetery demolish 25
+cemetery_demolish_crystals 25; the demolish dialog shows «Цена 25 [crystal]» (CostRowBuilder.BuildCrystals), no
+sentence; the card's small «Снести кладбище — N кристаллов» line is gone. Its early role: not changed.

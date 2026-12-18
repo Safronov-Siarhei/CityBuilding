@@ -95,3 +95,6 @@ herd and the hut's levels (more hunters) matter. The same day the user dropped t
 
 ## Playtest 2026-12-09 (built, setup x2 green, not seen)
 - «Не вижу охотника»: a probe (archipelago, hut + 8 residents) shows the hut gets its worker and one Hunter figure walks; the figure exists only while the hut has a worker (AssignedWorkers). Nothing changed; ask the user if it repeats.
+
+## 2026-12-18: nothing of a herd under the fog
+Animals are FogCulled (radius 1) and the herd sign shows only where FogCulling.Seen(centre, 2) (Hunting.cs).

@@ -551,8 +551,10 @@ namespace CityBuilder.UI
             dialogText.gameObject.SetActive(true);
             dialogText.color = Ink;
             dialogText.text = owner.DemolishWarning();
-            dialogPriceCaption.text = Localization.Get("#card_refund");
-            CostRowBuilder.Build(dialogCostRow, b.GetDemolishRefund(), iconLibrary);
+            var crystals = owner.CurrentDemolishCrystals;
+            dialogPriceCaption.text = Localization.Get(crystals > 0 ? "#card_price" : "#card_refund");
+            if (crystals > 0) CostRowBuilder.BuildCrystals(dialogCostRow, crystals, crystalIcon);
+            else CostRowBuilder.Build(dialogCostRow, b.GetDemolishRefund(), iconLibrary);
             dialogTime.gameObject.SetActive(false);
             Confirm("#lab_demolish_confirm", new Color(0.78f, 0.22f, 0.16f));
         }

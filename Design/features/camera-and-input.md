@@ -43,3 +43,8 @@
 ## Tests
 Gesture recognition, pan and zoom have NO automated coverage (batchmode can't reach them); the
 9-point checklist in `Tools/research/build_notes.txt` is the phone verification. Fence-line snap has tests.
+
+## 2026-12-18: «Скорость камеры» in settings
+Main-menu settings slider (GameSettings.CameraSpeedSlider, pref settings.camera_speed): the drag pans as if the finger
+travelled camera_sensitivity_min..max (0,5..2,5) times as far, still world-anchored (RTSCameraController.HandleDragMoved).
+Default = x1. Text #settings_camera.
