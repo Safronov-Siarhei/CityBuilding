@@ -14,6 +14,8 @@ namespace CityBuilder.UI
     {
         private const string LastPref = "daily.last_claim";
         private const string StreakPref = "daily.streak";
+        // 1 while the current chain is the very first one, whose day 1 paid daily_bonus_first (the calendar shows it)
+        private const string FirstChainPref = "daily.first_chain";
         public const int Days = 10;
 
         /// <summary>Today's bonus is waiting.</summary>
@@ -41,7 +43,10 @@ namespace CityBuilder.UI
         {
             // the very first claim ever is bigger (daily_bonus_first, the user 2026-11-19: «пусть он попробует и поймёт,
             // что с ними играть легче»); a chain started again later begins with daily_bonus_1
-            if (index == 0 && string.IsNullOrEmpty(Last) && BalanceConfig.Sandbox != null && BalanceConfig.Sandbox.DailyBonusFirst > 0)
+            // -- and the calendar keeps showing that bigger first day for as long as that first chain runs (the user,
+            // 2026-12-18: it said 10 for a day that paid 25)
+            var firstDay = string.IsNullOrEmpty(Last) || (PlayerPrefs.GetInt(FirstChainPref, 0) == 1 && Taken > 0);
+            if (index == 0 && firstDay && BalanceConfig.Sandbox != null && BalanceConfig.Sandbox.DailyBonusFirst > 0)
                 return BalanceConfig.Sandbox.DailyBonusFirst;
             var list = BalanceConfig.Sandbox != null ? BalanceConfig.Sandbox.DailyBonusCrystals : null;
             return list != null && index >= 0 && index < list.Length ? list[index] : 0;
@@ -53,6 +58,7 @@ namespace CityBuilder.UI
             if (!Due) return 0;
             var index = TodayIndex;
             var amount = Reward(index);
+            if (index == 0) CityBuilder.Core.Prefs.SetInt(FirstChainPref, string.IsNullOrEmpty(Last) ? 1 : 0);
             if (doubled) amount = Mathf.RoundToInt(amount * (BalanceConfig.Sandbox.DailyBonusAdMultiplier));
             Wallet.UpgradeCrystals += amount;
             CityBuilder.Core.Prefs.SetString(LastPref, Key(DateTime.Now));

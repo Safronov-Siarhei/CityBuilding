@@ -379,6 +379,21 @@ namespace CityBuilder.Research
             OnResearchChanged?.Invoke();
         }
 
+        /// <summary>Crystals to finish a research under way at once (`research_instant_crystals`, the user 2026-12-18).</summary>
+        public static int FinishNowCrystals => BalanceConfig.Instance != null ? BalanceConfig.Instance.ResearchInstantCrystals : 1;
+
+        /// <summary>Finishes a research under way at once for FinishNowCrystals. False: not under way, or not enough crystals.</summary>
+        public bool FinishNow(ResearchTopic topic)
+        {
+            var index = IndexOf(topic);
+            var cost = FinishNowCrystals;
+            if (index < 0 || Wallet.UpgradeCrystals < cost) return false;
+            Wallet.UpgradeCrystals -= cost;
+            Core.SandboxAnalytics.Log("sb_instant_research", "topic", topic.Id, ("crystals", cost));
+            Complete(index);
+            return true;
+        }
+
         private void Complete(int index)
         {
             var finished = _running[index].Topic;

@@ -277,6 +277,8 @@ namespace CityBuilder.EditorTools
             // the loudness of the music and of the sounds, first (the user, 2026-11-17)
             var musicSlider = CreateVolumeSlider(rows, "MusicVolume", "#settings_music");
             var sfxSlider = CreateVolumeSlider(rows, "SfxVolume", "#settings_sfx");
+            // how fast the map flies under the finger (the user, 2026-12-18)
+            var cameraSlider = CreateVolumeSlider(rows, "CameraSpeed", "#settings_camera");
 
             // concept A: the caption on the left, its buttons to the right on the same line
             var languageRowRect = SettingsLine(rows, "Language", "#settings_language", out _);
@@ -337,6 +339,7 @@ namespace CityBuilder.EditorTools
             controllerSO.FindProperty("cardImage").objectReferenceValue = card;
             controllerSO.FindProperty("musicSlider").objectReferenceValue = musicSlider;
             controllerSO.FindProperty("sfxSlider").objectReferenceValue = sfxSlider;
+            controllerSO.FindProperty("cameraSlider").objectReferenceValue = cameraSlider;
             controllerSO.FindProperty("buttonSprite").objectReferenceValue = SkinSprite("pill_parchment") ?? panelSprite;
             var tabsProp = controllerSO.FindProperty("tabs");
             var pagesProp = controllerSO.FindProperty("pages");
@@ -354,6 +357,7 @@ namespace CityBuilder.EditorTools
             UnityEventTools.AddPersistentListener(backButton.onClick, controller.ClosePanel);
             UnityEventTools.AddPersistentListener(musicSlider.onValueChanged, controller.SetMusicVolume);
             UnityEventTools.AddPersistentListener(sfxSlider.onValueChanged, controller.SetSfxVolume);
+            UnityEventTools.AddPersistentListener(cameraSlider.onValueChanged, controller.SetCameraSpeed);
             if (openButton != null) UnityEventTools.AddPersistentListener(openButton.onClick, controller.OpenPanel);
 
             panelRoot.SetActive(false);

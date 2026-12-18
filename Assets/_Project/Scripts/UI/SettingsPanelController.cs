@@ -37,6 +37,7 @@ namespace CityBuilder.UI
         [SerializeField] private Image cardImage;
         // the loudness of the music and of every other sound (the user, 2026-11-17), GameSettings
         [SerializeField] private Slider musicSlider;
+        [SerializeField] private Slider cameraSlider;
         [SerializeField] private Slider sfxSlider;
         // the tabs and their pages: 0 «Игра» (the scroll above), 1 «Аккаунт», 2 «Помощь»
         [SerializeField] private Image[] tabs = new Image[0];
@@ -99,6 +100,7 @@ namespace CityBuilder.UI
             if (panelRoot != null) panelRoot.SetActive(true);
             if (musicSlider != null) musicSlider.SetValueWithoutNotify(GameSettings.MusicVolume);
             if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(GameSettings.SfxVolume);
+            if (cameraSlider != null) cameraSlider.SetValueWithoutNotify(GameSettings.CameraSpeedSlider);
             BuildGraphicsDetails();
             HighlightSelected();
             ShowTab(_tab);
@@ -108,6 +110,8 @@ namespace CityBuilder.UI
         public void SetMusicVolume(float value) => GameSettings.MusicVolume = value;
 
         public void SetSfxVolume(float value) => GameSettings.SfxVolume = value;
+
+        public void SetCameraSpeed(float value) => GameSettings.CameraSpeedSlider = value;
 
         public void ClosePanel()
         {

@@ -290,7 +290,7 @@ namespace CityBuilder.UI
                                : building.category == category
                            && (!Invasion.InvasionRules.Active || Invasion.InvasionRules.Allows(building)));   // a run's nine
                 buildingButton.gameObject.SetActive(show);
-                if (show && (Invasion.InvasionRules.Active || Tutorial.TutorialMode.IsActive)) ShowLimit(buildingButton);
+                if (show) ShowLimit(buildingButton);
                 if (show) ShowLock(buildingButton);
             }
 
@@ -326,7 +326,11 @@ namespace CityBuilder.UI
         /// </summary>
         private static void ShowLimit(HotbarButtonHandler card)
         {
-            var max = Tutorial.TutorialMode.IsActive ? Tutorial.TutorialRules.LimitOf(card.Building) : Invasion.InvasionRules.LimitOf(card.Building);
+            // the sandbox's one-only buildings (BuildingIds.OnlyOne: Tax House, Diplomacy Hall, Crystal Mine, Laboratory) say
+            // «1/1» too once one stands (the user, 2026-12-18: two laboratories could be built)
+            var max = Tutorial.TutorialMode.IsActive ? Tutorial.TutorialRules.LimitOf(card.Building)
+                : Invasion.InvasionRules.Active ? Invasion.InvasionRules.LimitOf(card.Building)
+                : card.Building != null && Buildings.BuildingIds.OnlyOne.Contains(card.Building.buildingName) ? 1 : 0;
             var shade = card.transform.Find("LimitShade");
             if (max <= 0)
             {

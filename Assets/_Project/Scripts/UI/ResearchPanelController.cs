@@ -102,6 +102,7 @@ namespace CityBuilder.UI
         [SerializeField] private Sprite[] icons = new Sprite[0];
 
         private static readonly Color AvailableColor = UiTheme.Rgb(0x8ee06a);
+        private static readonly Color FinishColor = UiTheme.Rgb(0xf3d27a);
         private static readonly Color LockedColor = UiTheme.RowLocked;
         private static readonly Color CancelColor = UiTheme.Rgb(0xf0b8a8);
         private static readonly Color DimmedIcon = new Color(1f, 1f, 1f, 0.45f);
@@ -126,6 +127,8 @@ namespace CityBuilder.UI
             public Image ActionImage;
             public Text ActionLabel;
             public Vector2 ActionHome;
+            public GameObject Finish;
+            public Text FinishLabel;
         }
 
         private readonly List<Cell> _cells = new List<Cell>();
@@ -653,6 +656,19 @@ namespace CityBuilder.UI
 
             cell.Price = CreatePrice(row, new Vector2(at.x, at.y - 88f), topic);
 
+            // while it runs, where the price stood: finish it at once for crystals (the user, 2026-12-18)
+            var finish = NewImage(row, $"Finish{level}", buttonSprite, FinishColor, new Vector2(at.x, at.y - 88f), new Vector2(190f, 34f));
+            finish.type = Image.Type.Sliced;
+            var finishButton = finish.gameObject.AddComponent<Button>();
+            finishButton.targetGraphic = finish;
+            finishButton.onClick.AddListener(() => FinishNow(captured));
+            cell.FinishLabel = NewText(finish.transform, "Label", string.Empty, 18, TextAnchor.MiddleCenter, new Vector2(-14f, 0f), new Vector2(150f, 32f), UiTheme.Ink, UiTheme.Bold);
+            var gem = NewImage(finish.transform, "Crystal", crystalIcon, Color.white, new Vector2(74f, 0f), new Vector2(26f, 26f));
+            gem.preserveAspect = true;
+            gem.raycastTarget = false;
+            cell.Finish = finish.gameObject;
+            cell.Finish.SetActive(false);
+
             cell.ActionHome = new Vector2(at.x, at.y - 130f);
             var action = NewImage(row, $"Action{level}", buttonSprite, AvailableColor, cell.ActionHome, new Vector2(190f, 50f));
             action.type = Image.Type.Sliced;
@@ -707,6 +723,19 @@ namespace CityBuilder.UI
                 return;
             }
             StartResearch(cell.Topic);
+        }
+
+        private void FinishNow(Cell cell)
+        {
+            var research = ResearchManager.Instance;
+            if (research == null || cell.Topic == null || !research.IsRunning(cell.Topic)) return;
+            if (Wallet.UpgradeCrystals < ResearchManager.FinishNowCrystals)
+            {
+                Shop.OfferShopWindow.Show();
+                return;
+            }
+            research.FinishNow(cell.Topic);
+            RefreshCell(cell, research);
         }
 
         private Cell CellOf(ResearchTopic topic)
@@ -931,6 +960,7 @@ namespace CityBuilder.UI
             cell.Bar.SetActive(running);
             cell.Price.SetActive(!done && !running);
             cell.Action.gameObject.SetActive(!done);
+            if (cell.Finish != null) cell.Finish.SetActive(running && ResearchManager.FinishNowCrystals > 0);
             cell.Icon.color = done || running ? Color.white : DimmedIcon;
             if (done) return;
 
@@ -941,6 +971,7 @@ namespace CityBuilder.UI
                 cell.BarFill.fillAmount = total > 0f ? 1f - left / total : 0f;
                 cell.BarText.text = research.IsPaused(topic) ? "—" : Clock(left);
                 cell.ActionLabel.text = Localization.Get("#research_cancel_short");
+                if (cell.FinishLabel != null) cell.FinishLabel.text = Localization.Format("#research_finish_now", ResearchManager.FinishNowCrystals);
                 cell.ActionImage.color = CancelColor;
                 cell.Action.interactable = true;
                 return;

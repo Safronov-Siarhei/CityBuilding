@@ -418,6 +418,8 @@ namespace CityBuilder.Maps
             }
             var ring = Ring(root, at + Vector3.up * 0.03f, kind == Kind.Hare ? 0.22f : 0.4f, 0.72f);
             ring.gameObject.SetActive(false);
+            // nothing of a herd under the fog (the user, 2026-12-18: the animals' places showed through the clouds)
+            FogCulling.Cull(root.gameObject, 1);
             return new Animal { Kind = kind, Root = root, Animator = animator, Ring = ring, Timer = Random.Range(1f, 5f) };
         }
 
@@ -567,6 +569,8 @@ namespace CityBuilder.Maps
             foreach (var herd in _herds)
             {
                 if (herd.Sign == null) continue;
+                // the sign only where the fog is open over the herd (the user, 2026-12-18)
+                if (!FogCulling.Seen(herd.Centre, 2)) { herd.Sign.localScale = Vector3.zero; continue; }
                 var screen = camera.WorldToScreenPoint(herd.Centre + Vector3.up * SignHeight);
                 if (screen.z <= 0f) { herd.Sign.localScale = Vector3.zero; continue; }
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRect, screen, null, out var local);

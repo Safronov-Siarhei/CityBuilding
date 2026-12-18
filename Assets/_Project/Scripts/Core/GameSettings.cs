@@ -126,6 +126,25 @@ namespace CityBuilder.Core
         private const string SfxVolumeKey = "settings.sfx_volume";
         private static float? _musicVolume, _sfxVolume;
 
+        // how far the map flies under a dragging finger (the user, 2026-12-18: «чувствительность касаний для полёта камеры»):
+        // the slider 0..1 spans camera_sensitivity_min..max, 1 = the ground stays under the finger
+        private const string CameraSpeedKey = "settings.camera_speed";
+        private static float? _cameraSpeed;
+
+        /// <summary>The «Скорость камеры» slider, 0..1 (its default is the place of x1).</summary>
+        public static float CameraSpeedSlider
+        {
+            get => _cameraSpeed ??= Mathf.Clamp01(PlayerPrefs.GetFloat(CameraSpeedKey, SliderFor(1f)));
+            set { _cameraSpeed = Mathf.Clamp01(value); CityBuilder.Core.Prefs.SetFloat(CameraSpeedKey, _cameraSpeed.Value); }
+        }
+
+        /// <summary>How many times faster than the finger the map moves when dragged.</summary>
+        public static float CameraSensitivity => Mathf.Lerp(CameraMin, CameraMax, CameraSpeedSlider);
+
+        private static float CameraMin => BalanceConfig.Instance != null ? BalanceConfig.Instance.CameraSensitivityMin : 0.5f;
+        private static float CameraMax => BalanceConfig.Instance != null ? BalanceConfig.Instance.CameraSensitivityMax : 2.5f;
+        private static float SliderFor(float factor) => CameraMax > CameraMin ? Mathf.Clamp01((factor - CameraMin) / (CameraMax - CameraMin)) : 0.5f;
+
         /// <summary>The «Музыка» slider: multiplies the sheet's music loudness (MusicPlayer, the campaign's music).</summary>
         public static float MusicVolume
         {

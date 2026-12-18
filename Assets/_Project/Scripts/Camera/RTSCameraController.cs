@@ -386,12 +386,18 @@ namespace CityBuilder.CameraControl
             _panVelocity = Vector3.zero;
             _lastStepTime = Time.unscaledTime;
             _hasGrab = TryGroundPoint(screenPosition, out _grabPoint);
+            _dragStartScreen = screenPosition;
         }
+
+        // the settings' «Скорость камеры» (the user, 2026-12-18): the grabbed point follows a virtual finger that
+        // travels GameSettings.CameraSensitivity times as far as the real one -- still anchored, so no jitter
+        private Vector2 _dragStartScreen;
 
         private void HandleDragMoved(Vector2 screenPosition)
         {
             if (!OwnsSingleDrag() || !_hasGrab) return;
-            PanToKeepGrabUnder(screenPosition);
+            var factor = Core.GameSettings.CameraSensitivity;
+            PanToKeepGrabUnder(Mathf.Approximately(factor, 1f) ? screenPosition : _dragStartScreen + (screenPosition - _dragStartScreen) * factor);
         }
 
         private void HandleDragEnded(bool completed)

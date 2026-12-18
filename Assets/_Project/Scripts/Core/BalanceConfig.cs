@@ -2302,6 +2302,12 @@ namespace CityBuilder.Core
 
         public float CrystalMineNoticeShare => crystalMineNoticeShare;
         public int InstantBuildCrystals => instantBuildCrystals;
+        [SerializeField] private int researchInstantCrystals = 1;
+        [SerializeField] private float cameraSensitivityMin = 0.5f, cameraSensitivityMax = 2.5f;
+        public float CameraSensitivityMin => Mathf.Max(0.1f, cameraSensitivityMin);
+        public float CameraSensitivityMax => Mathf.Max(CameraSensitivityMin, cameraSensitivityMax);
+        /// <summary>Crystals to finish a research under way at once (economy `research_instant_crystals`).</summary>
+        public int ResearchInstantCrystals => Mathf.Max(0, researchInstantCrystals);
         public float InstantBuildStepSeconds => instantBuildStepSeconds;
         public int MoveBuildingCrystals => moveBuildingCrystals;
         public float CrystalMineNoticeRepeatSeconds => crystalMineNoticeRepeatSeconds;
@@ -3302,6 +3308,9 @@ namespace CityBuilder.Core
             for (var l = 0; l < crystalMineCap.Length; l++) crystalMineCap[l] = (int)Read(economy, $"crystal_mine_cap_{l + 1}", crystalMineCap[l]);
             crystalMineNoticeShare = Read(economy, "crystal_mine_notice_share", crystalMineNoticeShare);
             instantBuildCrystals = Mathf.Max(0, Mathf.RoundToInt(Read(economy, "instant_build_crystals", instantBuildCrystals)));
+            researchInstantCrystals = Mathf.Max(0, Mathf.RoundToInt(Read(economy, "research_instant_crystals", researchInstantCrystals)));
+            cameraSensitivityMin = Read(economy, "camera_sensitivity_min", cameraSensitivityMin);
+            cameraSensitivityMax = Read(economy, "camera_sensitivity_max", cameraSensitivityMax);
             instantBuildStepSeconds = Mathf.Max(1f, Read(economy, "instant_build_step_sec", instantBuildStepSeconds));
             moveBuildingCrystals = Mathf.Max(0, Mathf.RoundToInt(Read(economy, "move_building_crystals", moveBuildingCrystals)));
             crystalMineNoticeRepeatSeconds = Read(economy, "crystal_mine_notice_repeat_sec", crystalMineNoticeRepeatSeconds);

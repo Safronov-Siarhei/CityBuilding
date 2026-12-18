@@ -72,8 +72,10 @@
         public const string Treasury = "Treasury";
 
         /// <summary>Buildings a town may have only one of (the user, 2026-11-02: one Tax House; 2026-11-03: one Diplomacy Hall;
-        /// 2026-11-14: one Crystal Mine a map).</summary>
-        public static readonly System.Collections.Generic.HashSet<string> OnlyOne = new System.Collections.Generic.HashSet<string> { TaxHouse, DiplomacyHall, CrystalMine };
+        /// 2026-11-14: one Crystal Mine a map; 2026-12-18: one Laboratory, its card says «1/1» once it stands).</summary>
+        public const string Laboratory = "Laboratory";
+
+        public static readonly System.Collections.Generic.HashSet<string> OnlyOne = new System.Collections.Generic.HashSet<string> { TaxHouse, DiplomacyHall, CrystalMine, Laboratory };
 
         /// <summary>Buildings an ISLAND may have only one of (the user, 2026-11-21: one Hunter's Hut an island).</summary>
         public static readonly System.Collections.Generic.HashSet<string> OnePerIsland = new System.Collections.Generic.HashSet<string> { HunterHut, BuilderHouse };

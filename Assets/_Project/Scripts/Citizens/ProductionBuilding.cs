@@ -290,6 +290,9 @@ namespace CityBuilder.Citizens
                 if (FoodOutput.IsProducer(data.buildingName)) TickFood();
                 return;
             }
+            // a sawmill or quarry with nothing left in reach keeps nobody (the user, 2026-12-18: it still held 2 workers --
+            // the one-time report in CitizenVisualsManager could miss it); EmptyReach rescans at most every 2 s
+            if (GathersFromNodes && AssignedWorkers > 0 && EmptyReach) StandDownForEmptyRadius();
             var working = data != null && AssignedWorkers > 0 && IntervalSeconds > 0f
                 && (_buildingInstance == null || _buildingInstance.IsOperational);   // not while built or upgraded (ConstructionSite)
             if (!working)

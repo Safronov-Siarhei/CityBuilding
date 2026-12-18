@@ -89,6 +89,13 @@ namespace CityBuilder.Combat
             if (SelectedGroup == group) return;
             // the tutorial hands the King and the soldier over only at the steps that ask for them (the user, 2026-11-06)
             if (group != null && Tutorial.TutorialMode.IsActive && !Tutorial.TutorialRules.MaySelect(group)) return;
+            // a hero or a squad taken while a building is being placed: the placement is cancelled, or the build bar and the
+            // army's buttons lie over each other (the user, 2026-12-18) -- never the Town Hall / a chain the start requires
+            if (group != null)
+            {
+                var placer = FindAnyObjectByType<BuildingPlacer>();
+                if (placer != null && placer.IsSelecting && !placer.IsPlacingMandatoryBuilding) placer.ClearSelection();
+            }
             SelectedGroup = group;
             OnSelectionChanged?.Invoke();
         }
