@@ -417,3 +417,11 @@ joins a squad, not the Garrison (army control by squads, [army-control](army-con
   reward and freedom; glove + everything but the step's button closed; raids/fires/bot held during the steps; the old
   tutorial map stays in the menu as an optional battle/ships lesson.
 - Open: the step list, a skip button, which map, what happens to the old tutorial.
+- Step clips (the user, 2026-12-19: «гифки с показыванием механик»): a looping 3-5 s clip of the game itself in a small
+  parchment window beside the step's hint. Shot by `Tests/PlayMode/TutorialClips.cs` ([Explicit], `run.ps1 -Steps
+  playmode -Filter TutorialClips -Graphics`, frames to playtest_shots/clips/<name>/, 640x400, 12 fps), assembled by
+  `Tools/ui/tutorial_clip.py <name>` (GIF preview + sprite sheet), mock-up by `Tools/ui/tutorial_clip_mock.py`.
+  Format chosen: sprite sheets (not mp4: Android VideoPlayer stalls / black first frame), in the download pack.
+  Trial clip: Lighthouse (archipelago seed 1: Town Hall, the lighthouse pops up beside it, its light circle grows over
+  the fog while the camera pulls back) -> Design/concepts/tutorial-clips/lighthouse.gif + Lighthouse_Window.png.
+  Waiting for the user's verdict. Sheet at 320 px wide = ~0,5 MB per clip (60 frames): to shrink (fewer frames/smaller).
