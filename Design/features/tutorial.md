@@ -424,4 +424,5 @@ joins a squad, not the Garrison (army control by squads, [army-control](army-con
   Format chosen: sprite sheets (not mp4: Android VideoPlayer stalls / black first frame), in the download pack.
   Trial clip: Lighthouse (archipelago seed 1: Town Hall, the lighthouse pops up beside it, its light circle grows over
   the fog while the camera pulls back) -> Design/concepts/tutorial-clips/lighthouse.gif + Lighthouse_Window.png.
-  Waiting for the user's verdict. Sheet at 320 px wide = ~0,5 MB per clip (60 frames): to shrink (fewer frames/smaller).
+  The user disliked the parchment panel (2026-12-19): 4 frame concepts Frame_A..D (wood frame + plaque, round medallion
+  + red ribbon, scroll with rods, clean rounded + gold edge) by Tools/ui/tutorial_clip_frames.py, waiting. Sheet at 320 px wide = ~0,5 MB per clip (60 frames): to shrink (fewer frames/smaller).
