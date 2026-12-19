@@ -427,3 +427,6 @@ joins a squad, not the Garrison (army control by squads, [army-control](army-con
   The user disliked the parchment panel (2026-12-19): 4 frame concepts Frame_A..D (wood frame + plaque, round medallion
   + red ribbon, scroll with rods, clean rounded + gold edge) by Tools/ui/tutorial_clip_frames.py. CHOSEN: Г (Frame_D, no frame:
   rounded corners, thin gold edge, soft shadow, white outlined caption on the clip). Sheet at 320 px wide = ~0,5 MB per clip (60 frames): to shrink (fewer frames/smaller).
+- Buildings after the start chain (the user, 2026-12-19): Лачуга, Колодец, Лесопилка, Каменоломня, Пожарная бригада,
+  Лечебница, Лаборатория, Кладбище, Поле (Farm). Order proposed: Hovel -> Well -> Sawmill -> Quarry -> Farm ->
+  FireBrigade -> HealerHouse -> Laboratory -> Cemetery. Barracks + first raid: not in his list (asked).
