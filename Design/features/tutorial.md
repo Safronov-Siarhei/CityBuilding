@@ -408,3 +408,12 @@ joins a squad, not the Garrison (army control by squads, [army-control](army-con
   `Design/shipyard_levels.png` to compare; the user: «с верфью всё ок» -- nothing to do.
 
 **2026-11-19 (found in the Windows player's log):** `TutorialOfferBanner` read the old `UnityEngine.Input` class. The project is «Input System only», so it threw every frame in the sandbox and the in-game tutorial offer NEVER came. That is probably why it did not show on the Pixel either. It now reads the Input System devices. `NewsWindow`'s Escape had the same problem and is fixed too.
+
+## Hard tutorial in the first sandbox (decided 2026-12-19, the user; nothing built)
+- First launch: no mode choice -- the player is dropped straight into a sandbox game with hints for a good start.
+- It starts with the ordinary start chain (Town Hall -> Lighthouse -> stores...), then guided steps follow.
+- It lives INSIDE the first sandbox (the user chose it over extending the separate tutorial map): the town stays his.
+- Proposed (not yet confirmed): steps houses -> sawmill + quarry -> food -> barracks + soldier -> a first small raid ->
+  reward and freedom; glove + everything but the step's button closed; raids/fires/bot held during the steps; the old
+  tutorial map stays in the menu as an optional battle/ships lesson.
+- Open: the step list, a skip button, which map, what happens to the old tutorial.
