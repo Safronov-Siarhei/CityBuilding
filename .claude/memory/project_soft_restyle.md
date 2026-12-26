@@ -1,0 +1,13 @@
+---
+name: project-soft-restyle
+description: Restyle of the whole game to soft/cartoon/juicy, started 2026-12-26; building pilot rendered, waiting for approval
+metadata:
+  type: project
+---
+
+The user (2026-12-26): people repeatedly called the graphics not pretty; the style must become soft, cartoon, juicy («мягкий, мультяшный, сочный»). They chose to agree the style on a few building models first.
+
+Pilot (Hovel, Sawmill, Tower lvl 1) rendered in Design/concepts/soft-style, script Tools/blender/soft_pilot.py; waiting for the user's word, nothing in the game.
+
+**Why:** outside feedback on the look.
+**How to apply:** read «Restyle» in Design/features/art-pipeline.md first; triangles must drop before anything enters the game. See [[feedback-approve-models-first]], [[feedback-cheap-means-detail]].

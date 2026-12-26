@@ -7,6 +7,17 @@
 > and `archive/project_orc_faction.md`.
 > **Read with:** [performance-mobile](performance-mobile.md) (triangle budget), [buildings-catalog](buildings-catalog.md).
 
+## Restyle: soft, cartoon, juicy (started 2026-12-26, the user: players call the graphics ugly; «мягкий, мультяшный, сочный»)
+- Style is agreed on a few BUILDING models first. PILOT, WAITING for the user's word: Hovel, Sawmill, Tower (level 1) by
+  `Tools/blender/soft_pilot.py -- <out> [new|old|all]` (render only, saves no .blend) + `Tools/ui/soft_pilot_sheet.py <out>` ->
+  `Design/concepts/soft-style/`. Nothing is in the game.
+- Pilot language: swooping sagging roofs of fat scalloped tiles in 3 tones, thick ridge + cream barge boards, fat round
+  logs with pale ends, lilac round stones, oversized arched doors, warm lit windows, warm sun + lilac ambient, light rim.
+- Not solved: 4.7-6.5k tris against 0.5-1k now (must come down before the game; phones + install < 99 MB); the new light
+  is Blender's, the game needs it in BuildingDetail.shader + the scene's light.
+- Seen in the game's own frames: hard-edged grass patches, flat water, faceted thin trees, near-black hard shadows; no
+  post in the city, HDR off. Proposed order: light/colour -> ground/water -> trees/rocks -> buildings -> figures.
+
 ## The user's brief
 Do NOT copy Kingdoms & Castles: take its SIMPLICITY and JUICY saturated colour. Mobile first. Chunky
 blocks with small chamfers, ribbed roofs of geometry, dark timber on cream walls, flat colour + a soft
