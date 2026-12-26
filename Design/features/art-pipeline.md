@@ -16,6 +16,9 @@
   straighter roofs + black line; 3 = shapes of 2, thick black line, two-tone cel shading. WAITING for the pick. The line is an
   inverted hull (a second draw of the mesh = about twice the triangles in the game); small gaps at the tiles' tips and the
   footing are to be cleaned on the chosen one. The Sawmill's roof went from blue back to grey-blue (blue = defence).
+- Round 3 (the user: «предложи ещё стили, хочу больше выбора»): styles 4 toy plastic, 5 hand-painted tale, 6 crooked houses, 7 pastel,
+  8 clean minimalism (3.1-3.6k tris, half of the others) by `soft_pilot.py -- <out>/v<N> new <N>` + `Tools/ui/soft_pilot_styles.py <out>` ->
+  Styles_Rows/Close.png. WAITING for the pick among 1-8 and the first pilot (mixing is offered).
 - Pilot language: swooping sagging roofs of fat scalloped tiles in 3 tones, thick ridge + cream barge boards, fat round
   logs with pale ends, lilac round stones, oversized arched doors, warm lit windows, warm sun + lilac ambient, light rim.
 - Not solved: 4.7-6.5k tris against 0.5-1k now (must come down before the game; phones + install < 99 MB); the new light

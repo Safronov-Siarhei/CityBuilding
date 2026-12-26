@@ -2,11 +2,13 @@
 Sawmill and the Tower rebuilt with puffy curved roofs, fat logs, rounded edges, oversized doors.
 Renders only -- never saves a .blend, touches nothing in the game.
 
-    blender --background Blender/Buildings-Size1-Models.blend --python Tools/blender/soft_pilot.py -- <out_dir> [new|old|all] [soft|1|2|3]
+    blender --background Blender/Buildings-Size1-Models.blend --python Tools/blender/soft_pilot.py -- <out_dir> [new|old|all] [soft|1..8]
 
 Styles (the user, 2026-12-26: «меньше скруглений и добавить чёрные линии обводки»): soft = the first pilot;
 1 = the same shapes + a thin dark outline; 2 = hewn beams, chamfers, straighter roofs + a black outline;
 3 = the shapes of 2, a thick black outline and two-tone cel shading. The outline is an inverted hull.
+Round 3 («хочу больше выбора»): 4 = toy plastic, 5 = hand-painted tale (bright worn edges, brush tone),
+6 = crooked fairy tale (leaning, top-heavy), 7 = pastel, 8 = clean minimalism (plain walls and roofs).
 """
 import math
 import os
@@ -20,9 +22,10 @@ from mathutils import Matrix, Vector
 argv = sys.argv[sys.argv.index("--") + 1:]
 OUT, WHAT = argv[0], (argv[1] if len(argv) > 1 else "all")
 STYLE = argv[2] if len(argv) > 2 else "soft"
-HEWN = STYLE in "23"
+HEWN = STYLE in "2358"
+TOY, PAINT, CROOKED, PASTEL, PLAIN = (STYLE == k for k in "45678")
 CEL = STYLE == "3"
-LINE = {"soft": 0, "1": .011, "2": .014, "3": .021}[STYLE]
+LINE = {"soft": 0, "1": .011, "2": .014, "3": .021, "6": .009}.get(STYLE, 0)
 os.makedirs(OUT, exist_ok=True)
 OLD = {n: bpy.data.objects.get(n + "1-lvl1") for n in ("Hovel", "Sawmill", "Tower")}
 sc = bpy.context.scene
@@ -37,6 +40,29 @@ COL = dict(
     stone="CFC6D2", stone2="B9AFC2", cream="FFE9BF", door="A6552F", glass="FFD766", gold="FFC63D",
     steel="E4ECF5", iron="6B6A86", leaf="5CBF4A", leaf2="7BD45A", leaf3="47A846", sand="F3D58C",
     sand2="E9C574", red="F0524F", pink="FF9EB5", white="FFFFFF", water="5CCBF2", line="140D14", line1="4A2A22", grass="8FD456")
+
+COL.update({
+    "4": dict(log="FFB03B", log2="FF9F2E", log3="FFC057", logend="FFE7A6", dark="C2571F", dark2="8E3B1A", door="E0531F",
+              roof="FF4B4B", roof2="F53C44", roof3="FF6A5E", roofd="C9213A", slate="37C3C9", slate2="29B2BD", slate3="5AD6D6",
+              slated="16838F", blue="3D7BFF", blue2="2F69F2", blue3="5C95FF", blued="2347B5", stone="D9D6EE", stone2="BFBBE0",
+              cream="FFF6E0", leaf="3ECF5A", leaf2="66E36B", leaf3="2FB64F", grass="84DB5B"),
+    "5": dict(log="B5713A", log2="9F5F30", log3="C98547", logend="E2AE6C", dark="6B3B24", dark2="4A2618", door="7F3F22",
+              roof="D9502B", roof2="BF3F25", roof3="EC6F3A", roofd="8E2A20", slate="5F7C95", slate2="4F6A85", slate3="7A98AC",
+              slated="34475F", blue="3A6FCB", blue2="2D5AB2", blue3="5489DE", blued="1F3C80", stone="A8A7B5", stone2="8C8BA0",
+              cream="E8CF9C", glass="FFC94A", leaf="4C9A3A", leaf2="6CB547", leaf3="3B7F35", sand="D9B06C", grass="7DBB4B"),
+    "6": dict(log="A8705A", log2="96604F", log3="BC8468", logend="EBC39B", dark="5E3A4C", dark2="462A3C", door="8C3F4E",
+              roof="8B5BD6", roof2="7A4AC6", roof3="A274E6", roofd="54309A", slate="3FAE9C", slate2="339C8C", slate3="5CC4AF",
+              slated="1F6E68", blue="3F74DE", blue2="3263CB", blue3="5D8FF0", blued="27459A", stone="B9AED0", stone2="9F94BC",
+              cream="FFE2B0", glass="FFDC5E", grass="86CF62"),
+    "7": dict(log="EBC49C", log2="E2B78E", log3="F3D2AF", logend="FFF0D6", dark="BC8F78", dark2="9C7468", door="D99A84",
+              roof="FF9E8F", roof2="F88F84", roof3="FFB5A4", roofd="DE7470", slate="A9C6DE", slate2="9BB9D4", slate3="BCD5E8",
+              slated="7D9CBC", blue="8DB4F5", blue2="7FA6EC", blue3="A6C6FB", blued="6285CC", stone="E2DCEB", stone2="D2CAE0",
+              cream="FFFAEE", glass="FFEDB0", leaf="93D3A2", leaf2="AFE2B4", leaf3="7DC394", sand="F8E6C2", sand2="F0D9AC",
+              red="FF9A9E", steel="F2F6FB", iron="A5A4BC", water="A4DFF5", gold="FFDD8C", grass="B7E3A0"),
+    "8": dict(wall="FFE8C4", log="D08A50", log2="C07A44", log3="DD9C62", logend="F6C98A", dark="A8623C", dark2="7A4530", door="C46A3A",
+              roof="FF6B4A", roofd="E04E36", slate="7C97BA", slated="5C7598", blue="4A8DF8", blued="2F68CE",
+              stone="C9C5D8", stone2="C9C5D8", cream="FFFFFF", grass="96DB62"),
+}.get(STYLE, {}))
 
 
 def lin(h):
@@ -63,11 +89,33 @@ def mat(name, height=1.6):
     ramp.inputs["From Max"].default_value = 0.55
     ramp.interpolation_type = 'SMOOTHSTEP'
     mul.data_type = 'RGBA'
-    c = lin(COL[name])
+    c = lin(COL[name.replace("_hi", "")])
+    if name.endswith("_hi"):      # a painted highlight along the worn edge
+        c = tuple(min(1, x * 1.35 + .09) for x in c[:3]) + (1,)
     mul.inputs["A"].default_value = (c[0] * .62, c[1] * .55, c[2] * .72, 1)
     mul.inputs["B"].default_value = c
     L(ramp.outputs["Result"], mul.inputs["Factor"])
     L(mul.outputs["Result"], p.inputs["Base Color"])
+    if TOY:
+        p.inputs["Roughness"].default_value, p.inputs["Specular IOR Level"].default_value = .22, .6
+    if PLAIN:
+        ramp.inputs["From Max"].default_value = 1.7 if name in ("roof", "slate") else 2.6 if name == "blue" else .8
+        mul.inputs["A"].default_value = (c[0] * .72, c[1] * .55, c[2] * .66, 1)
+    if PASTEL:
+        mul.inputs["A"].default_value = (c[0] * .84, c[1] * .76, c[2] * .9, 1)
+    if PAINT and name not in ("glass", "gold"):      # broad brush tone, warm lights and cool darks
+        tc, mp, nz, cr, mx = (N("ShaderNodeTexCoord"), N("ShaderNodeMapping"), N("ShaderNodeTexNoise"),
+                              N("ShaderNodeMapRange"), N("ShaderNodeMix"))
+        mp.inputs["Scale"].default_value = (1, 1, .55)
+        nz.inputs["Scale"].default_value, nz.inputs["Detail"].default_value = 5, 2
+        nz.inputs["Distortion"].default_value = .3
+        cr.inputs["From Min"].default_value, cr.inputs["From Max"].default_value = .36, .66
+        mx.data_type = 'RGBA'
+        mx.inputs["A"].default_value = (c[0] * .72, c[1] * .68, c[2] * .84, 1)
+        mx.inputs["B"].default_value = (min(1, c[0] * 1.22), min(1, c[1] * 1.16), c[2] * 1.02, 1)
+        L(tc.outputs["Object"], mp.inputs[0]); L(mp.outputs[0], nz.inputs["Vector"])
+        L(nz.outputs[0], cr.inputs["Value"]); L(cr.outputs[0], mx.inputs["Factor"])
+        L(mx.outputs["Result"], mul.inputs["B"])
     lw, pw = N("ShaderNodeLayerWeight"), N("ShaderNodeMath")
     pw.operation = 'MULTIPLY_ADD'
     lw.inputs["Blend"].default_value = 0.25
@@ -145,13 +193,19 @@ class Model:
     def rbox(self, c, half, color, r=0.04, top=1.0, seg=2, rot=None):
         """A box with fat rounded edges; `top` scales its upper face."""
         if HEWN:
-            r, seg = r * .42, 1
+            r, seg = r * (.62 if PAINT else .42), 1
+        if TOY:
+            r, seg = r * 1.5, 3
         bm = bmesh.new()
         bmesh.ops.create_cube(bm, size=2)
         for v in bm.verts:
             k = top if v.co.z > 0 else 1.0
             v.co = Vector((v.co.x * half[0] * k, v.co.y * half[1] * k, v.co.z * half[2]))
-        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=min(r, min(half) * .95), segments=seg, profile=.5, affect='EDGES')
+        ev = bmesh.ops.bevel(bm, geom=bm.edges[:], offset=min(r, min(half) * .95), segments=seg, profile=.5, affect='EDGES')
+        if PAINT:
+            for f in ev['faces']:
+                f.material_index = 1
+            color = [color, color + "_hi"]
         mx = Matrix.Translation(c)
         if rot:
             mx = mx @ Matrix.Rotation(math.radians(rot[1]), 4, rot[0])
@@ -215,7 +269,11 @@ class Model:
         moved = [v for v in top if isinstance(v, bmesh.types.BMVert)]
         bmesh.ops.translate(bm, verts=moved, vec=(0, -depth, 0))
         ed = [e for e in bm.edges if e.verts[0] in moved and e.verts[1] in moved]
-        bmesh.ops.bevel(bm, geom=ed, offset=r, segments=2, profile=.5, affect='EDGES')
+        ev = bmesh.ops.bevel(bm, geom=ed, offset=r, segments=1 if PAINT else 2, profile=.5, affect='EDGES')
+        if PAINT and r > .004:
+            for f in ev['faces']:
+                f.material_index = 1
+            color = [color, color + "_hi"]
         turn = {'-y': 0, '+x': 90, '+y': 180, '-x': -90}[normal]
         c = {'-y': (0, plane, 0), '+y': (0, plane, 0), '+x': (plane, 0, 0), '-x': (plane, 0, 0)}[normal]
         return self.add(bm, color, smooth=not HEWN, line=r > (.0036 if HEWN else .006),
@@ -225,6 +283,16 @@ class Model:
         """Rows of fat scalloped tiles over the surface P(u 0..1, v 0..1); v runs down the roof."""
         bm = bmesh.new()
         k = 4
+        if PLAIN:      # one clean surface, the colour runs from the ridge to the eave
+            n = 24 if closed else 8
+            grid = [[bm.verts.new(P(i / n, j / 6) + Vector((0, 0, .035))) for i in range(n if closed else n + 1)] for j in range(7)]
+            for a, b in zip(grid, grid[1:]):
+                for i in range(n):
+                    j = (i + 1) % len(a)
+                    bm.faces.new((a[i], a[j], b[j], b[i]))
+            return self.add(bm, colors[0])
+        if TOY:
+            t, tiles, rows = t * 1.5, max(5, int(tiles * .75)), max(3, rows - 1)
 
         def lift(u, v, h):
             e = 1e-3
@@ -345,6 +413,10 @@ def barrel(m, x, y, r=.12, h=.27, top='water'):
 
 def stones(m, x0, x1, y0, y1, h=.13, r=.1):
     """A footing of fat round stones along the walls."""
+    if PLAIN:
+        m.rbox(((x0 + x1) / 2, (y0 + y1) / 2, h * .5), ((x1 - x0) / 2 + .07, (y1 - y0) / 2 + .07, h * .6), 'stone', .06)
+        return
+
     def row(p, q):
         d = Vector(q) - Vector(p)
         n = max(2, round(d.length / (r * 1.75)))
@@ -361,6 +433,13 @@ def stones(m, x0, x1, y0, y1, h=.13, r=.1):
 
 def log_walls(m, x0, x1, y0, y1, z0, n, r):
     """Fat round logs, their pale ends crossing at the corners."""
+    if PLAIN:
+        top = z0 + r + (n - 1) * r * 1.72 + r
+        m.rbox(((x0 + x1) / 2, (y0 + y1) / 2, (z0 + top) / 2), ((x1 - x0) / 2 + .05, (y1 - y0) / 2 + .05, (top - z0) / 2), 'wall', .06)
+        for x in (x0 - .03, x1 + .03):
+            for y in (y0 - .03, y1 + .03):
+                m.rbox((x, y, (z0 + top) / 2), (.055, .055, (top - z0) / 2), 'dark', .04)
+        return top
     for i in range(n):
         z = z0 + r + i * r * 1.72
         c = ('log', 'log2', 'log3')[(i * 2) % 3]
@@ -466,6 +545,9 @@ def tower():
     for i in range(n):
         s = -.345 + i * .23
         pos += [(s, -.345), (s, .345)] + ([(-.345, s), (.345, s)] if 0 < i < n - 1 else [])
+    if PLAIN:
+        m.rbox((0, 0, h / 2), (.44, .44, h / 2), 'wall', .08, top=.93)
+        pos = []
     for i, (x, y) in enumerate(pos):
         k = 1.04
         if HEWN:
@@ -537,6 +619,20 @@ def finish(m, x, y=0.0):
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in m.parts if not o.name.split('.')[0].endswith('_line'))
     old = OLD.get(m.name)
     print("MODEL", m.name, "tris=%d" % tris, "old=%d" % sum(len(p.vertices) - 2 for p in old.data.polygons))
+    if CROOKED:      # wider at the shoulders, leaning, the roof's tip nodding over
+        k = {"Tower": .55}.get(m.name, 1.0)
+        for o in m.parts:
+            o.data.transform(o.matrix_basis)
+            o.matrix_basis = Matrix()
+            for v in o.data.vertices:
+                c, z = v.co, max(v.co.z, 0) * k
+                if max(abs(c.x), abs(c.y)) < 1.2:
+                    f = .9 + .17 * min(z, .9)
+                    twist = .1 * z
+                    px, py = c.x * f, c.y * f
+                    c.x = px * math.cos(twist) - py * math.sin(twist) + .13 * z * z * (1 if m.name != "Sawmill" else -1)
+                    c.y = px * math.sin(twist) + py * math.cos(twist)
+                    c.z = c.z * (1 + .1 * z)
     root = bpy.data.objects.new(m.name + "_root", None)
     sc.collection.objects.link(root)
     for o in m.parts:
@@ -596,7 +692,9 @@ def shoot(kind, look, dist, w, h, pitch, yaw, file):
     sd.energy, sd.angle = (3.0, math.radians(9)) if soft else (2.4, math.radians(1))
     sd.color = (1, .93, .8) if soft else (1, .957, .839)
     bg.inputs[0].default_value = (.62, .66, 1, 1) if soft else (.55, .72, .95, 1)
-    bg.inputs[1].default_value = .62 if soft else .4
+    bg.inputs[1].default_value = (.85 if PASTEL else .5 if PAINT else .62) if soft else .4
+    if soft and PASTEL:
+        sd.energy = 2.3
     cd.lens = 50
     sc.render.resolution_x, sc.render.resolution_y = w, h
     p, y = math.radians(pitch), math.radians(yaw)
