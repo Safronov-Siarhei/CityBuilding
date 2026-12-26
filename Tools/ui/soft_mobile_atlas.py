@@ -1,5 +1,5 @@
 """One texture for every building, in four skins (mobile-first style concepts, 2026-12-26).
-6x6 cells; the same cell order in soft_mobile.py (CELLS). Writes atlas_<skin>.png (1536 px master, 512-1024 in a game).
+7x7 cells; the same cell order in soft_mobile.py (CELLS). Writes atlas_<skin>.png (1536 px master, 512-1024 in a game).
 Usage: soft_mobile_atlas.py <out dir>"""
 import math
 import os
@@ -10,11 +10,11 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
-C, N = 256, 6
+C, N = 256, 7
 S = 2                 # supersampling
 W = C * S
 CELLS = ("roof slate blue wall palis door gate window stone plank logend ridge_r ridge_s ridge_b trim gable "
-         "leaf sand steel gold dark iron water flower wood corner red slit blade lid violet crimson ridge_v ridge_c plaster castle").split()
+         "leaf sand steel gold dark iron water flower wood corner red slit blade lid violet crimson ridge_v ridge_c plaster castle straw ridge_y rock void lawn ember white pink crystal copper").split()
 PAL = dict(
     paint=dict(roof="DD5630", slate="66849E", blue="3D74D2", log="BC7840", logend="E6B676", dark="6B3B24", door="8A4626", stone="C9C1B4",
                trim="EBD3A2", rr="9C3322", rs="3B5069", rb="234491", leaf="55A440", sand="DDB673", glass="FFCB4E", line=None),
@@ -42,7 +42,7 @@ class Skin:
         self.ink = self.p["line"] is not None
         self.soft = name in ("soft", "paint")
         v, c = {"paint": ("7E4CC0", "B8323A"), "cel": ("7F62B8", "B8434A")}.get(name, ("8F5CF0", "E23B4A"))
-        self.p.update(violet=rgb(v), crimson=rgb(c), rv=tone(rgb(v), .68), rc=tone(rgb(c), .7))
+        self.p.update(violet=rgb(v), crimson=rgb(c), rv=tone(rgb(v), .68), rc=tone(rgb(c), .7), straw=(255, 200, 74) if name == "flat" else (232, 176, 66), ry=(214, 146, 40))
         self.lw = {"ink": 9, "cel": 6}.get(name, 0) * S // 2
 
     def new(self, c):
@@ -123,8 +123,8 @@ class Skin:
 
     def cell(self, n):
         p = self.p
-        if n in ("roof", "slate", "blue", "violet", "crimson"):
-            return self.tiles(p[n], p[{"roof": "rr", "slate": "rs", "blue": "rb", "violet": "rv", "crimson": "rc"}[n]], seed=len(n))
+        if n in ("roof", "slate", "blue", "violet", "crimson", "straw"):
+            return self.tiles(p[n], p[{"roof": "rr", "slate": "rs", "blue": "rb", "violet": "rv", "crimson": "rc", "straw": "ry"}[n]], seed=len(n))
         if n == "wall":
             return self.new(p["log"]) if self.name == "flat" else self.bars(p["log"], 5)
         if n == "palis":
@@ -236,7 +236,8 @@ class Skin:
                 d = ImageDraw.Draw(im)
                 d.arc([(x - .09) * W, (y - .07) * W, (x + .09) * W, (y + .1) * W], 20, 160, fill=tone(p["leaf"], .8 if rnd.random() < .5 else 1.18), width=7 * S)
             return im
-        c = {"ridge_r": p["rr"], "ridge_s": p["rs"], "ridge_b": p["rb"], "ridge_v": p["rv"], "ridge_c": p["rc"], "trim": p["trim"], "leaf": p["leaf"], "sand": p["sand"],
+        c = {"ridge_r": p["rr"], "ridge_s": p["rs"], "ridge_b": p["rb"], "ridge_v": p["rv"], "ridge_c": p["rc"], "ridge_y": p["ry"], "rock": tone(p["stone"], .84), "void": (52, 44, 66), "lawn": tone(p["leaf"], 1.04, 8),
+             "ember": (255, 138, 44), "white": (250, 247, 242), "pink": (255, 178, 172), "crystal": (164, 92, 255), "copper": (240, 124, 62), "trim": p["trim"], "leaf": p["leaf"], "sand": p["sand"],
              "steel": (226, 235, 246), "gold": (255, 200, 66), "dark": p["dark"], "iron": (104, 104, 136), "water": (92, 203, 242),
              "red": (240, 82, 79)}[n]
         im = self.new(c)

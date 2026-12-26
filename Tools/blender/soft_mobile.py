@@ -14,8 +14,8 @@ from mathutils import Matrix, Vector
 OUT, ATLAS, SKIN = sys.argv[sys.argv.index("--") + 1:][:3]
 os.makedirs(OUT, exist_ok=True)
 CELLS = ("roof slate blue wall palis door gate window stone plank logend ridge_r ridge_s ridge_b trim gable "
-         "leaf sand steel gold dark iron water flower wood corner red slit blade lid violet crimson ridge_v ridge_c plaster castle").split()
-N = 6
+         "leaf sand steel gold dark iron water flower wood corner red slit blade lid violet crimson ridge_v ridge_c plaster castle straw ridge_y rock void lawn ember white pink crystal copper").split()
+N = 7
 CHUNKY = SKIN == "flat"      # no drawing in the texture: the big tiles and logs are geometry
 sc = bpy.context.scene
 OLD = {n: bpy.data.objects.get(n + "1-lvl1") for n in ("Hovel", "Sawmill", "Tower", "Tree")}
@@ -188,10 +188,10 @@ def house(m, x0, x1, y0, y1, top):
                 m.box((x, y, (top - .06) / 2), (.1, .1, (top - .26) / 2), 'corner')      # stops under the eave
 
 
-def gables(m, yc, hw, x, z0, zr, hs, ze):
+def gables(m, yc, hw, x, z0, zr, hs, ze, cell='gable'):
     for s, n in ((1, '+x'), (-1, '-x')):
         pts = [(-hw, z0), (hw, z0)] + [(hw * k, ze + (zr - ze) * g(abs(k) * hw / hs) - .05) for k in (1, .5, 0, -.5, -1)]
-        m.slab([(p + yc * s, z) for p, z in pts], s * x, .03, 'gable', n)
+        m.slab([(p + yc * s, z) for p, z in pts], s * x, .03, cell, n)
 
 
 def door(m, s, z, y, w, h, cell='door'):

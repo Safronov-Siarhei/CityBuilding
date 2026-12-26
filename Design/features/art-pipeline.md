@@ -31,6 +31,12 @@
   5 = the `paint` atlas skin on the lean meshes (the first pilot of 5 was 5-8k tris, too heavy). `Tools/blender/soft_town.py -- <out>
   <atlas dir> paint|flat|old` on Map-3-Summer.blend -> `Tools/ui/soft_town_sheet.py <out>` -> Town_Wide/Near/Kinds.png.
   Town of 30: now 32 957 tris, style 5 16 282, style 11 26 550 (one pass, level 1). WAITING: 5, 11 or a mix. Not measured on a phone.
+- Round 6 (the user: «покажи мне первый уровень всех зданий в стиле 11»): all 57 level-1 buildings the player can place, modelled in
+  `Tools/blender/soft_buildings.py` (table `ALL`: id, function, Russian name, by group); not done: Windmill, Barn, BigBarn, WaterMill,
+  Dock (hidden in the game), the orc buildings, the fence's corner/T/cross, levels 2-5. `Tools/blender/soft_all.py -- <out> <atlas dir>
+  flat|paint <part> <parts> [names]` + `Tools/ui/soft_all_sheet.py <out> flat` -> All_flat_1..5.png. Atlas now 7x7 cells.
+  Total 69 522 tris against 75 063 now; heavier than now: BigTreasury 3767 (1394), FortifiedGate 2838 (886), FortifiedTower 2012 (715),
+  Church 2620 (1337), FireBrigade 1922 (1177) -- the corner stones and pyramid tiles; thin them before the game. WAITING for approval.
 - Pilot language: swooping sagging roofs of fat scalloped tiles in 3 tones, thick ridge + cream barge boards, fat round
   logs with pale ends, lilac round stones, oversized arched doors, warm lit windows, warm sun + lilac ambient, light rim.
 - Not solved: 4.7-6.5k tris against 0.5-1k now (must come down before the game; phones + install < 99 MB); the new light
