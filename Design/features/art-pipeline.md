@@ -19,6 +19,13 @@
 - Round 3 (the user: «предложи ещё стили, хочу больше выбора»): styles 4 toy plastic, 5 hand-painted tale, 6 crooked houses, 7 pastel,
   8 clean minimalism (3.1-3.6k tris, half of the others) by `soft_pilot.py -- <out>/v<N> new <N>` + `Tools/ui/soft_pilot_styles.py <out>` ->
   Styles_Rows/Close.png. WAITING for the pick among 1-8 and the first pilot (mixing is offered).
+- Round 4, MOBILE-FIRST (the user: «ещё стили, которые бы подошли под мобильную игру, учитывая оптимизацию»): tiles, logs, doors and
+  lines are PAINTED in one shared texture, the mesh stays simple: Hovel 602 / Sawmill 626 / Tower 381 tris (now 1046 / 1010 / 482),
+  one mesh + one material a building. `Tools/ui/soft_mobile_atlas.py <dir>` (6x6 cells, skins ink/soft/flat/cel) ->
+  `Tools/blender/soft_mobile.py -- <out> <dir> <skin|old>` -> `Tools/ui/soft_mobile_sheet.py <out>` -> Mobile_Rows/Town.png.
+  9 = black lines in the texture, 10 = soft painting, 11 = big geometry tiles, no drawing (993/1002/750), 12 = brown lines + two-tone
+  light. WAITING for the pick. A skin swap = another texture, same meshes (building skins, seasons). Not measured on a phone;
+  the texture must be packed for real (1536 px master) and needs mip care for the thin lines.
 - Pilot language: swooping sagging roofs of fat scalloped tiles in 3 tones, thick ridge + cream barge boards, fat round
   logs with pale ends, lilac round stones, oversized arched doors, warm lit windows, warm sun + lilac ambient, light rim.
 - Not solved: 4.7-6.5k tris against 0.5-1k now (must come down before the game; phones + install < 99 MB); the new light
