@@ -2,7 +2,11 @@
 Sawmill and the Tower rebuilt with puffy curved roofs, fat logs, rounded edges, oversized doors.
 Renders only -- never saves a .blend, touches nothing in the game.
 
-    blender --background Blender/Buildings-Size1-Models.blend --python Tools/blender/soft_pilot.py -- <out_dir> [new|old|all]
+    blender --background Blender/Buildings-Size1-Models.blend --python Tools/blender/soft_pilot.py -- <out_dir> [new|old|all] [soft|1|2|3]
+
+Styles (the user, 2026-12-26: «меньше скруглений и добавить чёрные линии обводки»): soft = the first pilot;
+1 = the same shapes + a thin dark outline; 2 = hewn beams, chamfers, straighter roofs + a black outline;
+3 = the shapes of 2, a thick black outline and two-tone cel shading. The outline is an inverted hull.
 """
 import math
 import os
@@ -15,6 +19,10 @@ from mathutils import Matrix, Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 OUT, WHAT = argv[0], (argv[1] if len(argv) > 1 else "all")
+STYLE = argv[2] if len(argv) > 2 else "soft"
+HEWN = STYLE in "23"
+CEL = STYLE == "3"
+LINE = {"soft": 0, "1": .011, "2": .014, "3": .021}[STYLE]
 os.makedirs(OUT, exist_ok=True)
 OLD = {n: bpy.data.objects.get(n + "1-lvl1") for n in ("Hovel", "Sawmill", "Tower")}
 sc = bpy.context.scene
@@ -24,11 +32,11 @@ for ob in sc.objects:
 COL = dict(
     log="D98F4E", log2="CC7F42", log3="E3A05F", logend="F3CC8E", dark="8A4F33", dark2="75412C",
     roof="F2683C", roof2="E9582F", roof3="F97F4F", roofd="C2432B",
-    slate="6C8FC4", slate2="5F81B8", slate3="7DA0D2", slated="465F96",
+    slate="7F93AE", slate2="7286A2", slate3="8FA3BD", slated="51627F",
     blue="3F86F0", blue2="3576DF", blue3="5A9BFA", blued="2A56B8",
     stone="CFC6D2", stone2="B9AFC2", cream="FFE9BF", door="A6552F", glass="FFD766", gold="FFC63D",
     steel="E4ECF5", iron="6B6A86", leaf="5CBF4A", leaf2="7BD45A", leaf3="47A846", sand="F3D58C",
-    sand2="E9C574", red="F0524F", pink="FF9EB5", white="FFFFFF", water="5CCBF2", grass="8FD456")
+    sand2="E9C574", red="F0524F", pink="FF9EB5", white="FFFFFF", water="5CCBF2", line="140D14", line1="4A2A22", grass="8FD456")
 
 
 def lin(h):
@@ -69,6 +77,30 @@ def mat(name, height=1.6):
     L(lw.outputs["Facing"], pw.inputs[0])
     L(mul.outputs["Result"], p.inputs["Emission Color"])
     L(pw.outputs[0], p.inputs["Emission Strength"])
+    if CEL:      # light or shade, nothing between; the shade is the colour itself, cooler
+        d, rgb, step, mix, em = (N("ShaderNodeBsdfDiffuse"), N("ShaderNodeShaderToRGB"), N("ShaderNodeValToRGB"),
+                                 N("ShaderNodeMix"), N("ShaderNodeEmission"))
+        step.color_ramp.interpolation = 'CONSTANT'
+        step.color_ramp.elements[1].position = .52
+        mix.data_type = 'RGBA'
+        mix.inputs["A"].default_value = (c[0] * .5, c[1] * .44, c[2] * .66, 1)
+        mix.inputs["B"].default_value = tuple(min(1, x * 1.06) for x in c[:3]) + (1,)
+        L(d.outputs[0], rgb.inputs[0]); L(rgb.outputs[0], step.inputs[0])
+        L(step.outputs[0], mix.inputs["Factor"]); L(mix.outputs["Result"], em.inputs[0])
+        L(em.outputs[0], nt.nodes["Material Output"].inputs[0])
+    return m
+
+
+def line_mat():
+    m = bpy.data.materials.get("SoftLine")
+    if not m:
+        m = bpy.data.materials.new("SoftLine")
+        m.use_nodes = True
+        nt = m.node_tree
+        e = nt.nodes.new("ShaderNodeEmission")
+        e.inputs[0].default_value = lin(COL["line1" if STYLE == "1" else "line"])
+        nt.links.new(e.outputs[0], nt.nodes["Material Output"].inputs[0])
+        m.use_backface_culling = True
     return m
 
 
@@ -76,10 +108,28 @@ class Model:
     def __init__(self, name):
         self.name, self.parts, self.rnd = name, [], random.Random(name)
 
-    def add(self, bm, colors, smooth=True, matrix=None):
+    def add(self, bm, colors, smooth=True, matrix=None, line=True):
         if matrix is not None:
             bm.transform(matrix)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        if LINE and line:
+            hull = bm.copy()
+            hull.normal_update()
+            for v, n in [(v, v.normal.copy()) for v in hull.verts]:
+                # a sharp corner's averaged normal is pushed further, so the line keeps its width round it
+                k = min((abs(n.dot(f.normal)) for f in v.link_faces), default=1)
+                v.co += n * LINE / max(k, .55)
+            bmesh.ops.reverse_faces(hull, faces=hull.faces)
+            hm = bpy.data.meshes.new(self.name + "_line")
+            for f in hull.faces:
+                f.material_index = 0
+            hull.to_mesh(hm)
+            hull.free()
+            hm.materials.append(line_mat())
+            ho = bpy.data.objects.new(self.name + "_line", hm)
+            ho.visible_shadow = False
+            sc.collection.objects.link(ho)
+            self.parts.append(ho)
         me = bpy.data.meshes.new(self.name)
         for f in bm.faces:
             f.smooth = smooth
@@ -94,6 +144,8 @@ class Model:
 
     def rbox(self, c, half, color, r=0.04, top=1.0, seg=2, rot=None):
         """A box with fat rounded edges; `top` scales its upper face."""
+        if HEWN:
+            r, seg = r * .42, 1
         bm = bmesh.new()
         bmesh.ops.create_cube(bm, size=2)
         for v in bm.verts:
@@ -103,7 +155,7 @@ class Model:
         mx = Matrix.Translation(c)
         if rot:
             mx = mx @ Matrix.Rotation(math.radians(rot[1]), 4, rot[0])
-        return self.add(bm, color, matrix=mx)
+        return self.add(bm, color, smooth=not HEWN, matrix=mx)
 
     def lathe(self, prof, color, sides=10, at=(0, 0, 0), axis='z', caps=None):
         """prof = [(r, h)...]; caps = colour of the two end faces."""
@@ -120,6 +172,14 @@ class Model:
         return self.add(bm, [color, caps] if caps else color, matrix=Matrix.Translation(at) @ turn)
 
     def log(self, at, axis, half, r, color, sides=9):
+        if HEWN:      # a squared beam, its sawn end pale
+            h = {'x': (half, r * .86, r * .86), 'y': (r * .86, half, r * .86)}[axis]
+            self.rbox(at, h, color, r * .7)
+            for k in (-1, 1):
+                c = Vector(at) + Vector((half * k, 0, 0) if axis == 'x' else (0, half * k, 0))
+                e = (.006, r * .58, r * .58) if axis == 'x' else (r * .58, .006, r * .58)
+                self.rbox(c, e, 'logend', .004)
+            return
         e = r * .35
         self.lathe([(r * .72, -half), (r, -half + e), (r, half - e), (r * .72, half)], color, sides, at, axis,
                    caps='logend')
@@ -151,13 +211,15 @@ class Model:
         bm = bmesh.new()
         f = bm.faces.new([bm.verts.new((s, 0, z)) for s, z in pts])
         top = bmesh.ops.extrude_face_region(bm, geom=[f])['geom']
+        r = r * .6 if HEWN else r
         moved = [v for v in top if isinstance(v, bmesh.types.BMVert)]
         bmesh.ops.translate(bm, verts=moved, vec=(0, -depth, 0))
         ed = [e for e in bm.edges if e.verts[0] in moved and e.verts[1] in moved]
         bmesh.ops.bevel(bm, geom=ed, offset=r, segments=2, profile=.5, affect='EDGES')
         turn = {'-y': 0, '+x': 90, '+y': 180, '-x': -90}[normal]
         c = {'-y': (0, plane, 0), '+y': (0, plane, 0), '+x': (plane, 0, 0), '-x': (plane, 0, 0)}[normal]
-        return self.add(bm, color, matrix=Matrix.Translation(c) @ Matrix.Rotation(math.radians(turn), 4, 'Z'))
+        return self.add(bm, color, smooth=not HEWN, line=r > (.0036 if HEWN else .006),
+                        matrix=Matrix.Translation(c) @ Matrix.Rotation(math.radians(turn), 4, 'Z'))
 
     def shingles(self, P, rows, tiles, colors, t=.04, closed=False, dip=.3):
         """Rows of fat scalloped tiles over the surface P(u 0..1, v 0..1); v runs down the roof."""
@@ -196,10 +258,12 @@ class Model:
 
 def g(v):
     """The roof's fall: steep at the ridge, swooping out at the eave."""
-    return .42 * (1 - v) + .58 * (1 - v) ** 2
+    return .8 * (1 - v) + .2 * (1 - v) ** 2 if HEWN else .42 * (1 - v) + .58 * (1 - v) ** 2
 
 
 def swoop_roof(m, yc, hl, hs, ze, zr, tones, dark, rows=5, tiles=7, board='cream', sag=.09):
+    sag = sag * .35 if HEWN else sag
+
     def surf(side):
         def P(u, v):
             x = (2 * u - 1)
@@ -229,6 +293,9 @@ def swoop_roof(m, yc, hl, hs, ze, zr, tones, dark, rows=5, tiles=7, board='cream
 
 def arch(w, h, n=8):
     r = w / 2
+    if HEWN:      # a door with its upper corners cut
+        c = w * .24
+        return [(-r, 0), (r, 0), (r, h - c), (r - c, h), (-r + c, h), (-r, h - c)]
     pts = [(-r, 0), (r, 0)]
     for i in range(n + 1):
         a = math.pi * i / n
@@ -284,7 +351,11 @@ def stones(m, x0, x1, y0, y1, h=.13, r=.1):
         for i in range(n + 1):
             c = Vector(p) + d * i / n
             k = m.rnd.uniform(.85, 1.12)
-            m.blob((c.x, c.y, h * .35), r * k, 'stone' if m.rnd.random() < .6 else 'stone2', .85, 1)
+            tone = 'stone' if m.rnd.random() < .6 else 'stone2'
+            if HEWN:
+                m.rbox((c.x, c.y, h * .42), (r * .8 * k, r * .8 * k, h * .5 * k), tone, .06)
+            else:
+                m.blob((c.x, c.y, h * .35), r * k, tone, .85, 1)
     row((x0, y0), (x1, y0)); row((x0, y0), (x0, y1)); row((x1, y0), (x1, y1)); row((x0, y1), (x1, y1))
 
 
@@ -397,6 +468,9 @@ def tower():
         pos += [(s, -.345), (s, .345)] + ([(-.345, s), (.345, s)] if 0 < i < n - 1 else [])
     for i, (x, y) in enumerate(pos):
         k = 1.04
+        if HEWN:
+            m.rbox((x * k, y * k, h / 2), (r * .93, r * .93, h / 2), ('log', 'log2', 'log3')[i * 2 % 3], .06, top=.96)
+            continue
         pts = [(x * k * (1.06 - .14 * t), y * k * (1.06 - .14 * t), h * t) for t in (0, .33, .66, 1)]
         m.tube(pts, [r * 1.05, r * 1.02, r, r * .97], ('log', 'log2', 'log3')[i * 2 % 3], 9)
     m.rbox((0, 0, .66), (.33, .33, .66), 'log2', .02, seg=1)
@@ -460,8 +534,7 @@ def tower():
 def finish(m, x, y=0.0):
     for o in m.parts:
         o.select_set(False)
-    dg = bpy.context.evaluated_depsgraph_get()
-    tris = sum(sum(len(p.vertices) - 2 for p in o.evaluated_get(dg).data.polygons) for o in m.parts)
+    tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in m.parts if not o.name.split('.')[0].endswith('_line'))
     old = OLD.get(m.name)
     print("MODEL", m.name, "tris=%d" % tris, "old=%d" % sum(len(p.vertices) - 2 for p in old.data.polygons))
     root = bpy.data.objects.new(m.name + "_root", None)

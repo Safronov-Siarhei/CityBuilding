@@ -11,6 +11,11 @@
 - Style is agreed on a few BUILDING models first. PILOT, WAITING for the user's word: Hovel, Sawmill, Tower (level 1) by
   `Tools/blender/soft_pilot.py -- <out> [new|old|all]` (render only, saves no .blend) + `Tools/ui/soft_pilot_sheet.py <out>` ->
   `Design/concepts/soft-style/`. Nothing is in the game.
+- Round 2 (the user: «ещё варианты, возможно меньше скруглений и добавить чёрные линии обводки»): `soft_pilot.py -- <out> new 1|2|3`
+  + `Tools/ui/soft_pilot_variants.py` -> Variants_Rows/Close.png. 1 = soft shapes + thin dark-brown line; 2 = hewn beams, chamfers,
+  straighter roofs + black line; 3 = shapes of 2, thick black line, two-tone cel shading. WAITING for the pick. The line is an
+  inverted hull (a second draw of the mesh = about twice the triangles in the game); small gaps at the tiles' tips and the
+  footing are to be cleaned on the chosen one. The Sawmill's roof went from blue back to grey-blue (blue = defence).
 - Pilot language: swooping sagging roofs of fat scalloped tiles in 3 tones, thick ridge + cream barge boards, fat round
   logs with pale ends, lilac round stones, oversized arched doors, warm lit windows, warm sun + lilac ambient, light rim.
 - Not solved: 4.7-6.5k tris against 0.5-1k now (must come down before the game; phones + install < 99 MB); the new light
