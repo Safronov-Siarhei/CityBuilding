@@ -37,6 +37,12 @@
   flat|paint <part> <parts> [names]` + `Tools/ui/soft_all_sheet.py <out> flat` -> All_flat_1..5.png. Atlas now 7x7 cells.
   Total 69 522 tris against 75 063 now; heavier than now: BigTreasury 3767 (1394), FortifiedGate 2838 (886), FortifiedTower 2012 (715),
   Church 2620 (1337), FireBrigade 1922 (1177) -- the corner stones and pyramid tiles; thin them before the game. WAITING for approval.
+- Round 7 (the user: «предложи в целом новые модели для каких-нибудь 5 зданий, я хочу сравнить твоё моделирование на опус 5.5 и 5.6»):
+  new DESIGNS, not repaints: Town Hall (clock tower, arcade, jettied hall), Laboratory (crooked round tower, orangery, still), Tavern
+  (half of it a giant barrel with a terrace), Smelter (bottle kiln, iron channel, ore ramp), Fisher's Hut (upturned boat as the roof).
+  `Tools/blender/soft_five.py -- <out> <atlas dir> flat [names]` (round `shingles`, stone arches, shade baked into the vertex colours
+  by `Rich.bake`) + `Tools/ui/soft_five_sheet.py <out>` -> Five_1/2.png. TOO HEAVY as they are: 12 300 / 9 395 / 3 523 / 4 380 / 1 979 tris
+  against 4 207 / 3 084 / 1 304 / 1 407 / 832; most of it is the shingles, which can be painted. WAITING for the user's word.
 - Pilot language: swooping sagging roofs of fat scalloped tiles in 3 tones, thick ridge + cream barge boards, fat round
   logs with pale ends, lilac round stones, oversized arched doors, warm lit windows, warm sun + lilac ambient, light rim.
 - Not solved: 4.7-6.5k tris against 0.5-1k now (must come down before the game; phones + install < 99 MB); the new light
