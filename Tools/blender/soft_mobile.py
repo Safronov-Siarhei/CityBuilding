@@ -14,23 +14,28 @@ from mathutils import Matrix, Vector
 OUT, ATLAS, SKIN = sys.argv[sys.argv.index("--") + 1:][:3]
 os.makedirs(OUT, exist_ok=True)
 CELLS = ("roof slate blue wall palis door gate window stone plank logend ridge_r ridge_s ridge_b trim gable "
-         "leaf sand steel gold dark iron water flower wood corner red slit blade lid").split()
+         "leaf sand steel gold dark iron water flower wood corner red slit blade lid violet crimson ridge_v ridge_c plaster castle").split()
 N = 6
 CHUNKY = SKIN == "flat"      # no drawing in the texture: the big tiles and logs are geometry
 sc = bpy.context.scene
 OLD = {n: bpy.data.objects.get(n + "1-lvl1") for n in ("Hovel", "Sawmill", "Tower", "Tree")}
-for o in sc.objects:
-    o.hide_render = True
+MAIN = __name__ == "__main__"      # soft_town.py imports the models from here
+if MAIN:
+    for o in sc.objects:
+        o.hide_render = True
 V = Vector
 
 
 class Lean:
     def __init__(self, name):
-        self.name, self.bm = name, bmesh.new()
+        self.name, self.bm, self.M = name, bmesh.new(), Matrix()
         self.uv = self.bm.loops.layers.uv.new("UV")
 
+    def vert(self, p):
+        return self.bm.verts.new(self.M @ V(p))
+
     def face(self, pts, cell, uvs, smooth=False, verts=None):
-        f = self.bm.faces.new(verts or [self.bm.verts.new(p) for p in pts])
+        f = self.bm.faces.new(verts or [self.vert(p) for p in pts])
         i = CELLS.index(cell)
         for l, (u, v) in zip(f.loops, uvs):
             u, v = .012 + .976 * u, .012 + .976 * v
@@ -40,7 +45,7 @@ class Lean:
 
     def grid(self, P, nu, nv, cell, smooth=True, loop=False, uv=(0, 0, 1, 1)):
         """P(u, v): v = 0 the cell's top."""
-        vs = [[self.bm.verts.new(P(i / nu, j / nv)) for i in range(nu if loop else nu + 1)] for j in range(nv + 1)]
+        vs = [[self.vert(P(i / nu, j / nv)) for i in range(nu if loop else nu + 1)] for j in range(nv + 1)]
         for j in range(nv):
             for i in range(nu):
                 k = (i + 1) % len(vs[0])
@@ -74,7 +79,7 @@ class Lean:
             x = x.normalized() if x.length > .01 else V((1, 0, 0))
             y = t.cross(x)
             rings.append([q + (x * math.cos(a) + y * math.sin(a)) * rs[i] for a in (2 * math.pi * (k + .5) / sides for k in range(sides))])
-        vs = [[self.bm.verts.new(p) for p in ring] for ring in rings]
+        vs = [[self.vert(p) for p in ring] for ring in rings]
         for j in range(len(pts) - 1):
             for i in range(sides):
                 k = (i + 1) % sides
@@ -104,7 +109,7 @@ class Lean:
         for f in b.faces:
             if f.calc_center_median().z < -r * .55:
                 continue
-            q = [vs.get(v.index) or vs.setdefault(v.index, self.bm.verts.new(V((v.co.x, v.co.y, v.co.z * sq)) + V(c))) for v in f.verts]
+            q = [vs.get(v.index) or vs.setdefault(v.index, self.vert(V((v.co.x, v.co.y, v.co.z * sq)) + V(c))) for v in f.verts]
             self.face(None, cell, [(.5 + .45 * v.co.x / r, .5 + .45 * v.co.y / r) for v in f.verts], True, q)
         b.free()
 
@@ -141,16 +146,21 @@ def tiles3d(m, P, rows, cols, cell, dark, closed=False):
                 m.face([s, s - up * 1.1, w - up * 1.1, w], dark, t[:4])
 
 
-def roof(m, yc, hl, hs, ze, zr, cell, dark, sag=.06):
+def roof(m, yc, hl, hs, ze, zr, cell, dark, sag=.06, reps=1, rows=1):
     for side in (-1, 1):
         def P(u, v, side=side):
             x = (2 * u - 1) * (side if side < 0 else -1) * -1
             return V((x * hl * (1 + .05 * (1 - v)), yc + side * hs * v, ze + (zr - ze) * g(v) + sag * x * x))
         # an even u for both slopes, so the normals look out
         Q = P if side < 0 else (lambda u, v, P=P: P(1 - u, v))
-        m.grid(Q, 4, 3, dark if CHUNKY else cell)
+        if reps == rows == 1:
+            m.grid(Q, 4, 3, dark if CHUNKY else cell)
+        else:       # a long roof repeats the tiles instead of stretching them
+            for a in range(reps):
+                for b in range(rows):
+                    m.grid(lambda u, v, Q=Q: Q((a + u) / reps, (b + v) / rows), 2, 2, dark if CHUNKY else cell)
         if CHUNKY:
-            tiles3d(m, lambda u, v, Q=Q: Q(.03 + .94 * u, v), 3, 5, cell, dark)
+            tiles3d(m, lambda u, v, Q=Q: Q(.03 + .94 * u, v), 3 + (rows > 1), round(5 * hl / .84), cell, dark)
         m.grid(lambda u, v, Q=Q: Q(u, 1) - V((0, 0, .08 * v)), 4, 1, dark, uv=(.3, .4, .7, .6))
         for u in (0, 1):
             pts = [Q(u, v) + V((0, 0, .012)) for v in (0, .35, .7, 1.04)]
@@ -347,91 +357,96 @@ def material():
     return m
 
 
-models = {}
-if SKIN == "old":
-    models = {k: v for k, v in OLD.items() if v}
-else:
-    mt = material()
-    for fn in (hovel, sawmill, tower, tree):
-        b = fn()
-        me = bpy.data.meshes.new(b.name)
-        b.bm.to_mesh(me)
-        me.materials.append(mt)
-        ob = bpy.data.objects.new(b.name, me)
-        models[b.name] = ob
-        old = OLD.get(b.name)
-        print("MODEL", b.name, "tris=%d" % sum(len(p.vertices) - 2 for p in me.polygons),
-              "old=%s" % (sum(len(p.vertices) - 2 for p in old.data.polygons) if old else "-"))
-
-placed = []
-
-
-def put(name, x, y, rot=0, k=1):
-    if name not in models:
-        return
-    o = models[name].copy()
-    o.location, o.rotation_euler, o.scale, o.hide_render = (x, y, 0), (0, 0, math.radians(rot)), (k, k, k), False
-    sc.collection.objects.link(o)
-    placed.append(o)
-
-
-def clear():
-    for o in placed:
-        bpy.data.objects.remove(o)
-    placed.clear()
-
-
-bpy.ops.mesh.primitive_plane_add(size=90, location=(0, 0, -.002))
-ground = bpy.context.active_object
-gm = bpy.data.materials.new("Ground")
-gm.use_nodes = True
-gb = gm.node_tree.nodes["Principled BSDF"]
-gb.inputs["Roughness"].default_value, gb.inputs["Specular IOR Level"].default_value = 1, 0
-old = SKIN == "old"
-gb.inputs["Base Color"].default_value = (.42, .62, .16, 1) if old else (.28, .62, .1, 1) if SKIN != "cel" else (.32, .55, .13, 1)
-ground.data.materials.append(gm)
-sd = bpy.data.lights.new("Sun", 'SUN')
-sd.energy, sd.angle, sd.color = (2.4, .02, (1, .957, .839)) if old else (2.9, math.radians(6), (1, .93, .8))
-sun = bpy.data.objects.new("Sun", sd)
-sc.collection.objects.link(sun)
-sun.rotation_euler = (math.radians(45), 0, math.radians(-35))
-world = sc.world or bpy.data.worlds.new("W")
-sc.world = world
-world.use_nodes = True
-bg = world.node_tree.nodes.get("Background")
-bg.inputs[0].default_value, bg.inputs[1].default_value = ((.55, .72, .95, 1), .4) if old else ((.62, .66, 1, 1), .62)
-sc.render.engine = 'BLENDER_EEVEE'
-sc.view_settings.view_transform, sc.view_settings.look = 'Standard', 'None'
-sc.eevee.taa_render_samples = 24
-cd = bpy.data.cameras.new("Cam")
-cam = bpy.data.objects.new("Cam", cd)
-sc.collection.objects.link(cam)
-sc.camera = cam
-
-
-def shoot(look, dist, pitch, yaw, w, h, file, fov=None):
-    if fov:
-        cd.sensor_fit, cd.angle = 'VERTICAL', math.radians(fov)
+def main():
+    models = {}
+    placed = []
+    if SKIN == "old":
+        models = {k: v for k, v in OLD.items() if v}
     else:
-        cd.sensor_fit, cd.lens = 'AUTO', 50
-    sc.render.resolution_x, sc.render.resolution_y = w, h
-    p, y, look = math.radians(pitch), math.radians(yaw), V(look)
-    cam.location = look + V((math.sin(y) * math.cos(p), -math.cos(y) * math.cos(p), math.sin(p))) * dist
-    cam.rotation_euler = (look - cam.location).to_track_quat('-Z', 'Y').to_euler()
-    sc.render.filepath = os.path.join(OUT, "%s_%s.png" % (SKIN, file))
-    bpy.ops.render.render(write_still=True)
+        mt = material()
+        for fn in (hovel, sawmill, tower, tree):
+            b = fn()
+            me = bpy.data.meshes.new(b.name)
+            b.bm.to_mesh(me)
+            me.materials.append(mt)
+            ob = bpy.data.objects.new(b.name, me)
+            models[b.name] = ob
+            old = OLD.get(b.name)
+            print("MODEL", b.name, "tris=%d" % sum(len(p.vertices) - 2 for p in me.polygons),
+                  "old=%s" % (sum(len(p.vertices) - 2 for p in old.data.polygons) if old else "-"))
 
 
-put("Hovel", -2.1, 0), put("Sawmill", .15, 0), put("Tower", 2.1, 0)
-shoot((0, .1, .95), 11.9, 40, -14, 1920, 900, "row")
-clear()
-# the game's camera: 50 degrees down, FOV 60, 10 m (its zoom runs 5-25) -- a small town in a phone's frame
-for x, y, r in ((-6.2, 1.5, 0), (-3.7, 1.7, 0), (-1.2, 1.5, 0), (-6.4, -1.8, 0), (-3.8, -1.9, 0), (3.9, -1.9, 0), (6.4, -1.7, 0), (1.3, 5, 0), (-1.4, 5.1, 0)):
-    put("Hovel", x, y, r)
-for x, y in ((3.6, 1.6), (6.3, 1.9), (4.3, 5.1)):
-    put("Sawmill", x, y)
-for x, y in ((1.2, 1.4), (-8.6, 3.6), (8.7, -.2), (-.9, -2.2), (1.2, -2.2)):
-    put("Tower", x, y)
-for i, (x, y) in enumerate(((-8.4, .2), (-9, -1.6), (-5, 4.6), (-6.2, 5.3), (-3.6, 5.4), (8.4, 3.2), (9.2, 4), (7, 5.2), (-6.8, -4.4), (-5.4, -4.9), (6.4, -4.4), (7.6, -3.9), (2.8, -4.6), (-2.6, -4.6))):
-    put("Tree", x, y, i * 47, .9 + .12 * (i % 3))
-shoot((0, .9, 0), 10.2, 50, 0, 1920, 900, "town", 60)
+
+    def put(name, x, y, rot=0, k=1):
+        if name not in models:
+            return
+        o = models[name].copy()
+        o.location, o.rotation_euler, o.scale, o.hide_render = (x, y, 0), (0, 0, math.radians(rot)), (k, k, k), False
+        sc.collection.objects.link(o)
+        placed.append(o)
+
+
+    def clear():
+        for o in placed:
+            bpy.data.objects.remove(o)
+        placed.clear()
+
+
+    bpy.ops.mesh.primitive_plane_add(size=90, location=(0, 0, -.002))
+    ground = bpy.context.active_object
+    gm = bpy.data.materials.new("Ground")
+    gm.use_nodes = True
+    gb = gm.node_tree.nodes["Principled BSDF"]
+    gb.inputs["Roughness"].default_value, gb.inputs["Specular IOR Level"].default_value = 1, 0
+    old = SKIN == "old"
+    gb.inputs["Base Color"].default_value = (.42, .62, .16, 1) if old else (.28, .62, .1, 1) if SKIN != "cel" else (.32, .55, .13, 1)
+    ground.data.materials.append(gm)
+    sd = bpy.data.lights.new("Sun", 'SUN')
+    sd.energy, sd.angle, sd.color = (2.4, .02, (1, .957, .839)) if old else (2.9, math.radians(6), (1, .93, .8))
+    sun = bpy.data.objects.new("Sun", sd)
+    sc.collection.objects.link(sun)
+    sun.rotation_euler = (math.radians(45), 0, math.radians(-35))
+    world = sc.world or bpy.data.worlds.new("W")
+    sc.world = world
+    world.use_nodes = True
+    bg = world.node_tree.nodes.get("Background")
+    bg.inputs[0].default_value, bg.inputs[1].default_value = ((.55, .72, .95, 1), .4) if old else ((.62, .66, 1, 1), .62)
+    sc.render.engine = 'BLENDER_EEVEE'
+    sc.view_settings.view_transform, sc.view_settings.look = 'Standard', 'None'
+    sc.eevee.taa_render_samples = 24
+    cd = bpy.data.cameras.new("Cam")
+    cam = bpy.data.objects.new("Cam", cd)
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+
+
+    def shoot(look, dist, pitch, yaw, w, h, file, fov=None):
+        if fov:
+            cd.sensor_fit, cd.angle = 'VERTICAL', math.radians(fov)
+        else:
+            cd.sensor_fit, cd.lens = 'AUTO', 50
+        sc.render.resolution_x, sc.render.resolution_y = w, h
+        p, y, look = math.radians(pitch), math.radians(yaw), V(look)
+        cam.location = look + V((math.sin(y) * math.cos(p), -math.cos(y) * math.cos(p), math.sin(p))) * dist
+        cam.rotation_euler = (look - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        sc.render.filepath = os.path.join(OUT, "%s_%s.png" % (SKIN, file))
+        bpy.ops.render.render(write_still=True)
+
+
+    put("Hovel", -2.1, 0), put("Sawmill", .15, 0), put("Tower", 2.1, 0)
+    shoot((0, .1, .95), 11.9, 40, -14, 1920, 900, "row")
+    clear()
+    # the game's camera: 50 degrees down, FOV 60, 10 m (its zoom runs 5-25) -- a small town in a phone's frame
+    for x, y, r in ((-6.2, 1.5, 0), (-3.7, 1.7, 0), (-1.2, 1.5, 0), (-6.4, -1.8, 0), (-3.8, -1.9, 0), (3.9, -1.9, 0), (6.4, -1.7, 0), (1.3, 5, 0), (-1.4, 5.1, 0)):
+        put("Hovel", x, y, r)
+    for x, y in ((3.6, 1.6), (6.3, 1.9), (4.3, 5.1)):
+        put("Sawmill", x, y)
+    for x, y in ((1.2, 1.4), (-8.6, 3.6), (8.7, -.2), (-.9, -2.2), (1.2, -2.2)):
+        put("Tower", x, y)
+    for i, (x, y) in enumerate(((-8.4, .2), (-9, -1.6), (-5, 4.6), (-6.2, 5.3), (-3.6, 5.4), (8.4, 3.2), (9.2, 4), (7, 5.2), (-6.8, -4.4), (-5.4, -4.9), (6.4, -4.4), (7.6, -3.9), (2.8, -4.6), (-2.6, -4.6))):
+        put("Tree", x, y, i * 47, .9 + .12 * (i % 3))
+    shoot((0, .9, 0), 10.2, 50, 0, 1920, 900, "town", 60)
+
+
+if MAIN:
+    main()

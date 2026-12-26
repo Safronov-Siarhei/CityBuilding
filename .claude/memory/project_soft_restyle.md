@@ -11,3 +11,5 @@ Pilot (Hovel, Sawmill, Tower lvl 1) rendered in Design/concepts/soft-style, scri
 
 **Why:** outside feedback on the look.
 **How to apply:** read «Restyle» in Design/features/art-pipeline.md first; triangles must drop before anything enters the game. See [[feedback-approve-models-first]], [[feedback-cheap-means-detail]].
+
+2026-12-26: the user likes styles 5 (hand-painted tale) and 11 (big flat forms); eleven buildings in both shown on Map 3 (Town_*.png), waiting for 5 / 11 / a mix. **How to apply:** build on the lean one-texture meshes (soft_town.py), not the heavy first pilot.

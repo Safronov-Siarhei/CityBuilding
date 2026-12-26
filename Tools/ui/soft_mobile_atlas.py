@@ -14,13 +14,15 @@ C, N = 256, 6
 S = 2                 # supersampling
 W = C * S
 CELLS = ("roof slate blue wall palis door gate window stone plank logend ridge_r ridge_s ridge_b trim gable "
-         "leaf sand steel gold dark iron water flower wood corner red slit blade lid").split()
+         "leaf sand steel gold dark iron water flower wood corner red slit blade lid violet crimson ridge_v ridge_c plaster castle").split()
 PAL = dict(
+    paint=dict(roof="DD5630", slate="66849E", blue="3D74D2", log="BC7840", logend="E6B676", dark="6B3B24", door="8A4626", stone="C9C1B4",
+               trim="EBD3A2", rr="9C3322", rs="3B5069", rb="234491", leaf="55A440", sand="DDB673", glass="FFCB4E", line=None),
     ink=dict(roof="FF6B3D", slate="8199B8", blue="3F86F5", log="E09A55", logend="FFDFA6", dark="8A4E31", door="B65B31", stone="CBC3DA",
              trim="FFEFC9", rr="D6452E", rs="566A8C", rb="2A57BE", leaf="63C84E", sand="F3D58C", glass="FFDB62", line="1A1118"),
     soft=dict(roof="FF6F52", slate="6FB0C9", blue="4C8DFB", log="F2AE62", logend="FFE8BC", dark="A35C3A", door="D06A3C", stone="D6CFEA",
               trim="FFF6DF", rr="E04A40", rs="3F87A6", rb="3063D2", leaf="6FD25C", sand="F8DD9C", glass="FFE27A", line=None),
-    flat=dict(roof="FF6A45", slate="7E9CC0", blue="4289F7", log="E8A45C", logend="FFE0AA", dark="94532F", door="C4633A", stone="CFC8DE",
+    flat=dict(roof="FF6A45", slate="7E9CC0", blue="4289F7", log="E8A45C", logend="FFE0AA", dark="94532F", door="C4633A", stone="D9D4DA",
               trim="FFF3D6", rr="DC4933", rs="55709A", rb="2B5AC4", leaf="66CC50", sand="F5D994", glass="FFDE6A", line=None),
     cel=dict(roof="F2644A", slate="78A8A8", blue="4A7FD8", log="D99B62", logend="F7DDB0", dark="7C4A3C", door="A9553F", stone="C6BFCB",
              trim="FBEBCB", rr="B93F3B", rs="467A80", rb="30549F", leaf="7CBB55", sand="EDD49A", glass="FFE08A", line="5A2F2C"))
@@ -38,6 +40,9 @@ class Skin:
     def __init__(self, name):
         self.name, self.p = name, {k: (rgb(v) if v else None) for k, v in PAL[name].items()}
         self.ink = self.p["line"] is not None
+        self.soft = name in ("soft", "paint")
+        v, c = {"paint": ("7E4CC0", "B8323A"), "cel": ("7F62B8", "B8434A")}.get(name, ("8F5CF0", "E23B4A"))
+        self.p.update(violet=rgb(v), crimson=rgb(c), rv=tone(rgb(v), .68), rc=tone(rgb(c), .7))
         self.lw = {"ink": 9, "cel": 6}.get(name, 0) * S // 2
 
     def new(self, c):
@@ -50,16 +55,19 @@ class Skin:
         ys = [p[1] for p in pts]
         body = self.new(c)
         if self.name != "flat":
-            k = .07 * W if self.name == "soft" else .05 * W
+            k = .07 * W if self.soft else .05 * W
             inner = m.filter(ImageFilter.GaussianBlur(k))
             up = ImageChops.offset(inner, 0, int(-k * .9))
             dn = ImageChops.offset(inner, 0, int(k * .9))
-            if self.name == "soft":
+            if self.soft:
                 body = Image.composite(body, self.new(tone(c, shade, -6)), up.point(lambda v: min(255, int(v * 1.5))))
                 body = Image.composite(body, self.new(tone(c, light, 6)), dn.point(lambda v: min(255, int(v * 1.7))))
             else:
                 hard = ImageChops.offset(m, 0, int(-.035 * W))
                 body = Image.composite(body, self.new(tone(c, shade + .06)), hard)
+        if self.name == "paint":      # the worn lower lip catches the light
+            lip = ImageChops.subtract(m, ImageChops.offset(m, 0, int(-.022 * W))).filter(ImageFilter.GaussianBlur(2 * S))
+            body = Image.composite(self.new(tone(c, 1.32, 14)), body, lip.point(lambda v: int(v * .8)))
         im.paste(body, (0, 0), m)
         if self.ink:
             w = width or self.lw
@@ -93,7 +101,7 @@ class Skin:
                 pts += [(x0 + w / 2 + w / 2 * math.cos(a), y1 - w * .42 + w * .42 * math.sin(a))
                         for a in (math.pi * i / 8 for i in range(1, 8))] + [(x0, y1 - w * .42)]
                 self.shape(im, [(x * W, y * W) for x, y in pts], t)
-        if self.name == "soft":      # the ridge end a touch lighter: the light comes from the sky
+        if self.soft:      # the ridge end a touch lighter: the light comes from the sky
             g = Image.linear_gradient("L").resize((W, W))
             im = Image.composite(im, im.point(lambda v: min(255, int(v * 1.1))), g)
         return im
@@ -115,8 +123,8 @@ class Skin:
 
     def cell(self, n):
         p = self.p
-        if n in ("roof", "slate", "blue"):
-            return self.tiles(p[n], p[{"roof": "rr", "slate": "rs", "blue": "rb"}[n]], seed=len(n))
+        if n in ("roof", "slate", "blue", "violet", "crimson"):
+            return self.tiles(p[n], p[{"roof": "rr", "slate": "rs", "blue": "rb", "violet": "rv", "crimson": "rc"}[n]], seed=len(n))
         if n == "wall":
             return self.new(p["log"]) if self.name == "flat" else self.bars(p["log"], 5)
         if n == "palis":
@@ -156,6 +164,30 @@ class Skin:
                 for k in range(-1, 4):
                     x = (k + (.5 if r % 2 else 0)) / 3.5
                     self.rect(im, x + .012, r / 3 + .012, x + .275, (r + 1) / 3 - .012, tone(p["stone"], (.94, 1, 1.05)[(k + r) % 3]), r=.06)
+            return im
+        if n == "plaster":      # one bay of half-timbering, repeated along the wall
+            c = tone(p["trim"], 1.05)
+            im = self.new(c)
+            if self.name == "flat":
+                return im
+            if self.soft:
+                im = Image.composite(im, self.new(tone(c, .86)), Image.linear_gradient("L").resize((W, W)).transpose(Image.FLIP_TOP_BOTTOM))
+            b = p["dark"]
+            q = lambda *a: self.shape(im, [(x * W, y * W) for x, y in a], b)
+            q((.1, .8), (.2, .9), (.5, .22), (.4, .12))
+            q((.9, .8), (.8, .9), (.5, .22), (.6, .12))
+            for a in ((-.05, 0, .08, 1), (.92, 0, 1.05, 1), (-.05, -.03, 1.05, .11), (-.05, .88, 1.05, 1.04)):
+                self.rect(im, *a, b)
+            return im
+        if n == "castle":
+            c = tone(p["stone"], 1.06, 3)
+            if self.name == "flat":
+                return self.new(c)
+            im, rnd = self.new(tone(c, .74)), random.Random(4)
+            for r in range(5):
+                for k in range(-1, 4):
+                    x = (k + (.5 if r % 2 else 0)) / 3
+                    self.rect(im, x + .01, r / 5 + .01, x + .323, (r + 1) / 5 - .01, tone(c, rnd.choice((.94, 1, 1, 1.05))), r=.03)
             return im
         if n in ("logend", "lid"):
             im = self.new(tone(p["log"], .85) if n == "logend" else tone(p["dark"], .9))
@@ -204,18 +236,31 @@ class Skin:
                 d = ImageDraw.Draw(im)
                 d.arc([(x - .09) * W, (y - .07) * W, (x + .09) * W, (y + .1) * W], 20, 160, fill=tone(p["leaf"], .8 if rnd.random() < .5 else 1.18), width=7 * S)
             return im
-        c = {"ridge_r": p["rr"], "ridge_s": p["rs"], "ridge_b": p["rb"], "trim": p["trim"], "leaf": p["leaf"], "sand": p["sand"],
+        c = {"ridge_r": p["rr"], "ridge_s": p["rs"], "ridge_b": p["rb"], "ridge_v": p["rv"], "ridge_c": p["rc"], "trim": p["trim"], "leaf": p["leaf"], "sand": p["sand"],
              "steel": (226, 235, 246), "gold": (255, 200, 66), "dark": p["dark"], "iron": (104, 104, 136), "water": (92, 203, 242),
              "red": (240, 82, 79)}[n]
         im = self.new(c)
-        if self.name == "soft":
+        if self.soft:
             g = Image.linear_gradient("L").resize((W, W))
             im = Image.composite(self.new(tone(c, .9)), self.new(tone(c, 1.06)), g)
         return self.frame(im) if n.startswith("ridge") or n in ("trim", "dark") else im
 
 
+def brush(im, seed):
+    """Broad brush tone: warm lights, cool darks."""
+    rnd = random.Random(seed)
+    a = Image.new("L", (9, 6))
+    a.putdata([rnd.randrange(256) for _ in range(54)])
+    a = a.resize((W, W), Image.BICUBIC)
+    dark = im.convert("RGB", (.84, 0, 0, 0, 0, .82, 0, 0, 0, 0, .93, 0))
+    lite = im.convert("RGB", (1.13, 0, 0, 0, 0, 1.09, 0, 0, 0, 0, 1.0, 0))
+    return Image.composite(lite, dark, a)
+
+
 for skin in PAL:
     s = Skin(skin)
+    if skin == "paint":
+        s.cell = lambda n, f=s.cell: f(n) if n in ("window", "gold", "flower", "water") else brush(f(n), len(n))
     at = Image.new("RGB", (C * N, C * N))
     for i, n in enumerate(CELLS):
         at.paste(s.cell(n).resize((C, C), Image.LANCZOS), (C * (i % N), C * (i // N)))

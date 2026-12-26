@@ -26,6 +26,11 @@
   9 = black lines in the texture, 10 = soft painting, 11 = big geometry tiles, no drawing (993/1002/750), 12 = brown lines + two-tone
   light. WAITING for the pick. A skin swap = another texture, same meshes (building skins, seasons). Not measured on a phone;
   the texture must be packed for real (1536 px master) and needs mip care for the thin lines.
+- Round 5 (the user: «мне нравятся варианты 5 и 11», then «больше разных зданий ... сравнение на карте»): eleven kinds (+ Castle, Church,
+  Barracks, Cottage, Warehouse, Tavern, Well, Farm) in both looks on Map 3's start meadow, same light and camera, next to the current ones.
+  5 = the `paint` atlas skin on the lean meshes (the first pilot of 5 was 5-8k tris, too heavy). `Tools/blender/soft_town.py -- <out>
+  <atlas dir> paint|flat|old` on Map-3-Summer.blend -> `Tools/ui/soft_town_sheet.py <out>` -> Town_Wide/Near/Kinds.png.
+  Town of 30: now 32 957 tris, style 5 16 282, style 11 26 550 (one pass, level 1). WAITING: 5, 11 or a mix. Not measured on a phone.
 - Pilot language: swooping sagging roofs of fat scalloped tiles in 3 tones, thick ridge + cream barge boards, fat round
   logs with pale ends, lilac round stones, oversized arched doors, warm lit windows, warm sun + lilac ambient, light rim.
 - Not solved: 4.7-6.5k tris against 0.5-1k now (must come down before the game; phones + install < 99 MB); the new light
