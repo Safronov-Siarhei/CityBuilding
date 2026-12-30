@@ -45,6 +45,7 @@
   against 4 207 / 3 084 / 1 304 / 1 407 / 832; most of it is the shingles, which can be painted. the user's word
   2026-12-30: «Прежние формы» -- the new designs are DROPPED; the restyle keeps the current building forms in style 11 (round 6,
   `soft_buildings.py`). Next: thin the heavy ones, level 1 into the game with the new light, phone check; then levels 2-5.
+  Later 2026-12-30: PARKED -- «пока что оставляем стиль который и так в игре»; the user turned to the release. Nothing of it goes into the game.
 - Pilot language: swooping sagging roofs of fat scalloped tiles in 3 tones, thick ridge + cream barge boards, fat round
   logs with pale ends, lilac round stones, oversized arched doors, warm lit windows, warm sun + lilac ambient, light rim.
 - Not solved: 4.7-6.5k tris against 0.5-1k now (must come down before the game; phones + install < 99 MB); the new light
