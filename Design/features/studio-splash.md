@@ -4,6 +4,8 @@
 «Чернильное перо» is BUILT INTO UNITY as the build's first scene `Splash.unity` (setup run; not seen in the
 game, not on a phone).
 
+**For another project (2027-01-01):** `Design/branding/depigo/README.md` (Russian: files, colours, how it was made, moving the splash).
+
 ## Rules the user decided
 - Logo = variant A (petals + dots + chevrons), wordmark DEPIGO / GAMES drawn as strokes (no font licence).
 - Splash = «Чернильное перо», chosen because it is neutral: warm paper, dark-brown ink, nothing game-specific.
